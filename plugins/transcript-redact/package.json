@@ -1,6 +1,0 @@
-{
-  "name": "opencode-transcript-redact",
-  "private": true,
-  "type": "module",
-  "exports": { ".": "./index.js" }
-}
