@@ -986,18 +986,12 @@
     // decides which models appear; the package ships a separate build for
     // OpenCode 2.x.
     "@magpie-community/opencode-commandcode-auth@0.1.26",
-    "./plugins/verify",
-    // Refuses an `edit`/`write` whose path resolves outside the session's
-    // worktree and is not under /tmp (card #1113). The `permissions` path
-    // denies above never fired in this build, so a plugin is the only door: a
-    // throw from `execute.before` is the refusal. The shipped plan agent's
-    // `~/.opencode/plan` stays writable; the canonical checkout does not.
-    "./plugins/worktree-guard",
-    // Refuses a read, or a dispatch prompt, that carries a credential-shaped
-    // line in a diff handed to a review lane. The `*.env` ask matches a file
-    // name, so a `.diff` carrying an added `.env` line reaches the model
-    // provider unprompted (card #1212). This one reads the content, not the
-    // name, and refuses only text whose own bytes are a unified diff.
-    "./plugins/diff-secret-guard"
+    // The plugins in `plugins/` are not listed here. OpenCode discovers that
+    // directory automatically under the config directory, and this file is
+    // also the project config when a session works in this repository:
+    // listing them loads each one twice and the TUI reports
+    // "Duplicate plugin ID". A `plugins/` directory beside a project-root
+    // `opencode.jsonc` is not discovered, only one under the config
+    // directory, which is where the stack is linked (`~/.config/opencode`).
   ],
 }
