@@ -15,9 +15,14 @@
     // The base URL is local and the stack is one container plus a database
     // (`docker compose up -d` in that folder). If it is down every lane fails
     // at once, which is what `./setup use debug` is for.
+    //
+    // The key is a virtual key, not the master key: its `models` list is the
+    // wallet switch, so the gateway can refuse a wallet this client is not
+    // allowed to spend. `LITELLM_MASTER_KEY` stays in the stack's `.env` for
+    // the admin API and the pacing job, and is never handed to a session.
     "gateway": {
       "name": "LiteLLM gateway",
-      "env": ["LITELLM_MASTER_KEY"],
+      "env": ["LITELLM_OPENCODE_KEY"],
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": {
       },
