@@ -12,3 +12,4 @@ jobs:
         with:
           node-version: 22
       - run: node --test plugins/*/*.test.mjs
+      - run: sh bin/test-credential-helper.sh

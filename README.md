@@ -20,6 +20,7 @@ secret; anything that names a host belongs in the instance overlay, never here.
 | `cli.json`, `tui.jsonc`, `opencode-mem.jsonc` | the terminal and memory configuration |
 | `opencode-quota/settings.jsonc` | the quota panel's own settings |
 | `bin/ruff-gate` | the formatter gate the config references |
+| `bin/git-credential-github` | the git credential helper for `github.com`: prints the token from the environment, fails loudly when it is unset |
 
 It is installed at a pinned tag by `config`'s `./setup`, which links the checkout at
 `~/.config/opencode`. The instance keeps its own overlay at `~/.opencode/opencode.jsonc`, which
