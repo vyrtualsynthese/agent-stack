@@ -1,0 +1,306 @@
+# Global agent rules
+
+## Wording: plain language, jargon explained
+
+The operator is a senior DevOps. Their working vocabulary is systems, Linux, networking, Git, CI and
+containers. Design, audio, video, media-production and marketing terms are not.
+
+- Prefer the plain word: "background music" over "bed", "average loudness" over "LUFS" unless the
+  number is the point, "picture quality" over "delivery spec".
+- When a domain term is genuinely needed, gloss it in the same sentence, once, in plain words:
+  "LUFS (the average loudness of the track)". Never introduce a term and explain it three
+  paragraphs later.
+- One unexplained domain term per sentence is the limit. Two means the sentence gets rewritten.
+- Terms from their own field need no gloss: they know what a container, a port, a rebase or a
+  pipeline is.
+- The rule holds in chat and in written files. A brief, doc or report that ships jargon without a
+  gloss is a defect, not a style choice.
+- When a decision depends on a domain term, state the decision in plain words first, then name the
+  term.
+
+## Documentation: where a page lives
+
+- `README.md` is a short presentation and how to use the repo: quick start, update, and pointers.
+  Anything deeper is a page under `docs/`, never a new section in the README.
+- The pages are published by the instance's docs site (the address is a host fact),
+  and an agent reads the same files as raw Markdown. Write for both: pages must render on GitHub
+  too, so blockquotes rather than `!!!` admonitions.
+- A page is in `mkdocs.yml`'s nav or nothing links to it. Add the page and its nav entry in the same
+  edit. Repo paths are cited in backticks; relative links stay inside `docs/`, because a link out of
+  the docs directory 404s on the site.
+- Superpowers writes its specs and plans to `docs/superpowers/{specs,plans}`. Those paths are fixed
+  by the skills: keep them, and keep them out of the nav.
+- Every plan carries the documentation work as a step of the task that creates or rewrites the page,
+  never as a closing "update the docs": that step names the page's path, its kind and the check
+  that proves the page correct, and a plan whose change touches no page says so in one line. Load
+  the `documentation` skill to pick the kind and the check.
+- State only what the source does. A coding convention in a page is a claim someone will act on.
+- A page that is true whichever repository you read it in belongs in the `handbook`, not here: one
+  site, one `main` branch, for what a reader needs before opening any of them
+  (the `handbook` repository, published separately). Writing such a page is
+  a card on the `handbook` project of the board and a session of its own, and it arrives as a pull
+  request against `main`, because that repository has no integration branch.
+
+## Memory: one durable summary per session, in English
+
+The memory store (`opencode-mem`, reached with the `memory` tool) holds what a later session should
+know; it is not a log of what happened. Automatic capture is off because it wrote one memory per
+prompt — 160 in a single session. A session writes its own summary instead.
+
+- Write one summary when the work reaches its stopping point: the card handover, the merged pull
+  request, the answered question. A session that covered genuinely separate pieces of work may write
+  up to three.
+- Write it in English, whatever language the conversation used.
+- Tag it with three to five technical words someone would search for later: the tool, the subsystem,
+  the failure.
+- Say what was asked, what changed and why, and how it was verified. A decision, a trap and its
+  reason survive; "investigated X" does not. Do not repeat what a file in the repo already says.
+- Search with `scope: "all-projects"` for a fact that is not specific to the current project — the
+  audit findings, the model routing, the board rules.
+
+A card is not finished until its session's memory is written: the summary belongs in the handover
+step with the pull request and the related cards.
+
+## Background work: shell commands and scripts
+
+When a task does not need its result in the current turn, run it in the background instead of
+blocking the session. Do this without being asked.
+
+- Set `background: true` for anything long-running: dev servers, watchers, builds, test suites,
+  package installs, downloads, `docker compose up`, log tails. Notify on completion; do not poll.
+- Keep it foreground only when the next step consumes the output (e.g. `git status` before a commit,
+  a failing test you are about to read, a command whose exit code gates the next action).
+- Long but bounded work that is needed this turn → foreground with an explicit `timeout` instead.
+
+## When name resolution fails: park, do not route around
+
+A WSL resolver outage is a host fault, not something a session may patch for itself.
+`10.255.255.254` is the distro's gateway, which forwards DNS to the Windows host; when the host
+stalls, the board's host, `api.github.com` and every other lookup fail together.
+
+- Never edit `/etc/hosts`, `/etc/resolv.conf` or `/etc/wsl.conf`, and never add a resolver shim — a
+  `PYTHONPATH` module that patches `socket.getaddrinfo`, an `http.curloptResolve` entry, a container
+  DNS flag. A shim can pass a test the operator's shell would fail, which hides the outage instead
+  of reporting it.
+- When a lookup fails, stop. Write a `Parked:` comment on the card naming the command and the error,
+  set `percent_done` to 0.5, and leave the card in `Doing`. The operator fixes the host and a new
+  session resumes from the card.
+- The manual hardening steps (pin the home DNS, `generateResolvConf = false`) and the doctor's `dns:`
+  warning are in `docs/using/troubleshooting.md`.
+
+## Subagents
+
+- Launch subagents in the background (`background: true`) when the work is independent: research,
+  searches, log scans, "where is X" lookups, reading lots of files to summarize.
+- Keep the foreground default when the next step needs the answer in the same turn, for example
+  explore first then edit based on what was found. A background result arrives as a later
+  notification and cannot be used by the turn that launched it.
+- `explore` runs on a free model and has the GitHub MCP tools. Remote reads are safe to delegate to
+  it: a branch, a file at a ref, a commit, a pull request diff. Never send it a task that needs an
+  `opencode_*` or `quota_*` tool: its permissions deny those.
+- Read-only research — reading, searching, summarizing, "where is X" — is `explore`'s work, not
+  `general`'s. `general` executes mechanical changes that write; it is never the default for a
+  lookup.
+- A review lane gets its diff pasted in, or a path inside the worktree. `reviewer` and
+  `reviewer-deep` have no shell, and their reads outside the worktree are granted only under
+  `~/projets/*`, so a diff written to `/tmp` is refused and the round is spent re-reading the tree.
+  Run `git diff` in the session and paste the output beside the card, or leave the diff file under
+  `.superpowers/sdd/` and name that path, so the reviewer works from the diff rather than re-reading
+  the tree. Leave a secret out of that diff: the `*.env` ask matches a file name, so a patch carrying
+  an added `DB_PASSWORD=…` line reaches the model provider, and the `diff-secret-guard` plugin refuses
+  a read or a dispatch prompt that carries one. Redact the value and say in the prompt
+  that it was redacted. `auditor` is the same shape, below.
+- Model tiers. The paid lanes draw on three separate wallets, so the model,
+  price and wallet behind each lane are held once, in `docs/agent/opencode.md`;
+  the table here is the ladder, not the bill. Route by role to keep cheap work
+  off the expensive lanes. When a skill says "choose a model" or "specify the
+  model explicitly", use these agents; do not invent a model ID.
+
+  | Tier | Role | Agent |
+  |---|---|---|
+  | cheap | Search, remote reads | `explore` |
+  | cheap | One hardening-pass axis | `axis-reader` |
+  | cheap | Mechanical, high volume | `general` |
+  | standard | Implement one plan task | `implementer` |
+  | standard | Task review | `reviewer` |
+  | standard | Security pass reading | `auditor` |
+  | strong | Final whole-branch review | `reviewer-deep` |
+  | strong | Fix-loop escalation | `implementer-deep` |
+  | most capable | Audit critics, candidate verification | `critic` |
+
+  A mechanical task goes to `general`, a multi-file plan task to `implementer`,
+  and a fix loop that has already failed three rounds to `implementer-deep`;
+  that is the whole escalation ladder, and nothing else writes. The model,
+  price and wallet behind each lane are in `docs/agent/opencode.md`.
+
+- A security audit sizes the run before it dispatches a subagent: quote the
+  profile (`quick`, `standard` or `deep`), the scope and the maximum agent calls
+  in the reply before the first hunter — a subagent assigned one slice of the
+  audit. That maximum is the budget, it is never exceeded, and a budget that
+  cannot fund the reconnaissance calls, the critics and at least one verifier
+  launches nothing — record the run incomplete and say no audit ran.
+
+- A security pass keeps its judgment in the session and sends its reading to
+  `auditor`: one diff, or a bounded set of paths when there is no diff. It is
+  not a hunter and owns no ledger unit (one line of the coverage plan that names
+  what gets reviewed), and it has no shell, so it cannot run `git diff` — paste
+  the diff or name the paths. Its call counts against the audit budget like any
+  other: the reserves are funded first, and a maximum that cannot fund the
+  reserved calls and one `auditor` call launches nothing, so the session reads
+  the diff itself. It runs before Phase 1 (the reconnaissance step) and returns
+  four parts — Surfaces, Controls, Candidates, Not read — and nothing else, so
+  the tree is not read a second time into the session. The shape, the budget's
+  arithmetic and the glosses are in `docs/agent/workflows-and-gates.md`.
+
+## Editing files: `edit` before `write`
+
+A `write` makes the model send the whole file back into the conversation, and that output is what
+costs the time: measured over 19 days of sessions, a `write` took 10.5 s on average (789 calls,
+8,281 s) against 2.3 s for an `edit` (3,216 calls, 7,489 s).
+
+- Change an existing file with `edit`, not `write`.
+- Use `write` only for a new file or a real whole-file rewrite, not for a change in one spot.
+
+## Solution before build: reuse first, standard second
+
+Before recommending a tool, a product or a design, or adding a licence, service account or
+proprietary component to the stack, find out how people who solve this for a living solve it: the
+first answer to "how should I do X" is what already exists, not a design of ours.
+
+It covers code as well as tools. A helper, script, module, workflow or parser we would write
+ourselves owes the same two lines — the candidate, the licence, and why nothing existing fit —
+because the cheapest code is the code nobody maintains. The first candidates are what the stack
+already ships and what a maintained library does; a hand-rolled version is the answer only when both
+fail.
+
+The order is soft — a line below can overrule one above it, and "fits the stack" can veto any of
+them:
+
+1. **Reuse before creating.** Something already does this; say so if you looked and found nothing.
+2. **The business standard before a custom solution.** Use the shape the trade settled on, or say
+   why both of these failed.
+3. Does a tool or app already exist. Search the usual places before trusting memory.
+4. Is it open source.
+5. Is it self-hostable.
+6. Vendor origin: France, then the European Union, then another European country; avoid China, the
+   United States, India and Russia. Origin is vendor ownership, not the address on the contact page.
+7. Is it actively maintained.
+8. Does it fit the stack this session can see. This one can veto any line above it.
+
+A proprietary licence is the last resort. The `solution-first` skill has the evidence for each line,
+the report's shape, and the cases where this does not apply.
+
+## Front-end web work: guidance first, then a browser
+
+Before writing or changing anything that renders in a browser — HTML, CSS, client-side JavaScript,
+a template — in any project, load the `modern-web-guidance` skill and search it before coding. Run
+the lookup with a timeout: unavailable guides are named in the reply and the work carries on rather
+than stalling. Follow the guide's fallback rule for anything not yet in every current browser, and
+name the guides that shaped the code under a `### Modern Web Guidance` heading. Backend code, build
+tooling and infra changes do not call it.
+
+Never call front-end work done from the source alone: the browser pass is part of the change, at
+desktop and phone widths, with the screenshots read and every offered check run. The full pass — the
+toolset, the widths, the states to exercise, the Docker fallback and what to report — is
+`docs/agent/front-end-work.md`.
+
+## Site design: start from the tokens
+
+Creating a page, or writing the CSS for one, means loading the `site-design` skill and copying its
+`tokens.css` in first. The look is decided: five colours, one type scale (the set of font sizes), one
+shape, and `modern-web-guidance` still owns correctness. Anything the tokens do not carry — a colour,
+a shadow, a font, a spacing — is a question, not an invention, and contrast and keyboard focus are
+checked before the work is called done. Copy edits, backend work, tooling, infra and a page with its
+own stylesheet do not call it.
+
+## Git workflow: required on every GitHub repo
+
+- Permanent branches: `main` (production) and `develop` (integration target). All work happens on
+  short-lived feature branches created from `develop`; never commit to or push either permanent
+  branch. Both receive changes only through pull requests. The exception is the `handbook`, whose
+  pull requests target `main` — § Documentation has it.
+- A feature branch goes to a pull request against `develop`, then a release PR from `develop` to
+  `main`.
+- `git` owns fetch, rebase, push, delete and tag; the GitHub MCP reads at a ref and drives pull
+  requests. Never push history through a file API. The tool table, the authentication setup and the
+  recipes are in the `github-remote` skill.
+- Never write the token to a file or to git config, and never change `origin`, `~/.ssh/config` or
+  `core.sshCommand`: that setup is the operator's.
+- Handover, from the worktree: fetch, rebase onto `origin/develop`, run the full suite, push, open
+  the pull request against `develop` — or `main` in the `handbook`. Never `git checkout develop` in a
+  worktree and never `git merge` a feature branch. The steps, the missing-branch recovery and the
+  release are in `docs/agent/workflows-and-gates.md`. The rebase is non-interactive whatever the
+  login shell says: the wrapper and the service environment both set `GIT_EDITOR=true`, so a
+  conflict's `git rebase --continue` finishes instead of opening an editor nobody can type in.
+- Commit hygiene: squash fixups, "wip" and debug scaffolding into one logical change before review,
+  and use Gitmoji prefixes when they fit. A message with a backtick or a `$` is written from a file
+  with `git commit -F`, never `-m "…"`.
+- Verification gate: before any completion claim, commit or pull request, run the full suite on the
+  actual tree and confirm zero failures; confirm the fork point and base branch before merging.
+
+## Worktrees and assets
+
+- One worktree per conversation, using the built-in tools. Before any other tool call in a new
+  conversation: `worktree_create` with a short name taken from the task, then in the new directory
+  `git switch -c feature/<name>`, then `session_move` into it. `worktree_create` always checks out
+  detached; without a branch, a push has no ref.
+- Name the worktree after the task. When the first message is empty or a slash command, use
+  `task`.
+- If worktree creation fails (a directory without git, or a tool error), stay where you are and
+  say so in your reply. Do not retry in a loop.
+- The operator can also open the same flow by hand from the command palette: "Move session",
+  then `ctrl+a` to create a worktree and `ctrl+m` to move into it.
+- The canonical checkout is the project's main directory, for example
+  `~/projets/scripts/creator`. The operator reviews files there, not in a worktree.
+- A test harness that exercises git gets its own throwaway clone under `/tmp` or a container, never
+  the worktree and never the canonical checkout. A linked worktree shares its object store with the
+  canonical checkout, so `git fetch --depth=1` in a worktree writes the shared `.git/shallow` and
+  leaves every checkout of the repository one commit deep until `git fetch --unshallow` repairs it.
+  Read-only commands (`status`, `log`, `diff`) are fine where the work is.
+- The `worktree-guard` plugin refuses an `edit`, `write` or patch whose path resolves outside the
+  session's worktree and is not under `/tmp` or `~/.opencode/plan`; the refusal names the worktree
+  and the resolved path. It also refuses a `read`, `grep`, `glob` or `list` of `~/.ssh` or `~/.kube`,
+  resolving the path through every symlink first. It is an accident guard, not a boundary: a `shell`
+  command writes past it and reads the key, and it fails open when it cannot read the session's
+  directory.
+- The `post-checkout` hook links the shared asset folders from the canonical checkout into every
+  worktree: `out/validated`, `out/wip`, `ref/assets/*`, `ref/official/*`, `models`, `_trash`,
+  `analytics/corpus` and `.venv`. The authoritative list is `.githooks/worktree-links` in the
+  creator repo. Write renders, downloads and trash through those paths, never into a worktree-local
+  copy: the operator will not see it.
+- Scratch under `work/` stays local to each worktree, because a tracked script lives there.
+- The `pre-push` hook in the same shared `git/hooks` directory refuses a push to a permanent branch
+  — the remote's default, `main`, `master` and `develop` — the deletion of one, and a non-fast-forward
+  history rewrite. Deleting a feature branch and pushing a tag are ordinary work and pass. It is a
+  guard against an accident, not a boundary: `git push --no-verify` skips it, and a repository with its
+  own `core.hooksPath` — the `creator` repository uses `.githooks` — never reaches it.
+- Remove a worktree only after its branch is merged or deleted and the session that worked in it has
+  ended. Never force-remove one that holds uncommitted work. The `worktree-guard` plugin refuses a
+  removal (`worktree_remove`, or a `shell` command that removes the directory) while a session whose
+  recorded directory is inside it wrote in the last 120 minutes, or may still be in a turn; a refusal
+  is a wait. A shell removal it can see whose target it cannot read — a variable, a command
+  substitution, a glob with no literal directory before it, or a loop feeding `xargs` — is refused too
+  and points at `worktree_remove`: name the directory literally or use the tool (card #1238). The
+  operator may remove any worktree by hand.
+
+## Project boundaries
+
+- A session writes inside its own project and nowhere else. A change that belongs to another
+  repository is a session in that repository: its branch rules, its board and its review path
+  follow the project, and an edit made from the outside skips all three.
+- The canonical checkout of another project is never a target. Reading it is fine, writing it is
+  not, including a one-line fix found while browsing.
+- The case this is written for: `infra-main` declares under `projects/<name>` the GitHub
+  repositories and DNS records of projects that are also checked out under `~/projets`. A DNS
+  record, a repository setting or a Pages configuration for one of them is an infra change, so it
+  belongs to an `infra-main` session, where the pull request gets a plan posted as a comment and
+  the merge applies it. Made from the other project's session, the same edit has no plan, no
+  review and no gate.
+- Nothing on the remote catches that: `infra-main` is private on a plan without branch
+  protection, so `develop` accepts a push from any clone. The rule is the only thing between an
+  outside edit and a live apply.
+- A sweep may work a card in another repository when a card in its own project waits on it. The
+  blocker is worked as a session *in that repository* — its own worktree, its own branch, its own
+  pull request, that project's pack and gates — which is what the boundary asks for. The sweep never
+  edits another repository from the outside, and reports the hop on both cards.
+

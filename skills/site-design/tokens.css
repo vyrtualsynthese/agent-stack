@@ -1,0 +1,185 @@
+/* The site-design baseline. Copy this file into the project and link it before
+   the project's own CSS. Every value below was decided once; changing one
+   changes every page that copies it. */
+
+:root {
+  /* Dark by decision, whatever the operating system prefers. */
+  color-scheme: dark;
+
+  /* Palette: these five are the whole colour vocabulary. */
+  --void: #0a0f1e;
+  --paper: #f4efe6;
+  --muted: #a3abbc;
+  --accent: #f2545b;
+  --hairline: rgba(244, 239, 230, 0.16);
+
+  /* Type and measure. */
+  --text: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --measure: 27rem;
+  --measure-wide: 38rem;
+  --space: 1.5rem;
+}
+
+html {
+  box-sizing: border-box;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* A targeted reset, never a rule on *: a page or a web component can override
+   any of this without a specificity fight. An element missing from this list
+   keeps content-box, so add it here rather than reaching for *. */
+:where(html, body, div, header, footer, main, nav, section, article, aside, p, h1, h2, h3, ul, li,
+  figure, figcaption, a, img, form, fieldset, table, blockquote, dl, dd, button, input, select,
+  textarea) {
+  box-sizing: inherit;
+  margin: 0;
+  padding: 0;
+}
+
+/* Lists keep a readable indent, because the reset above zeroed it. */
+ul,
+ol {
+  padding-inline-start: 1.25rem;
+}
+
+body {
+  background: var(--void);
+  color: var(--paper);
+  font-family: var(--text);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  max-inline-size: 14ch;
+}
+
+h2 {
+  font-size: clamp(1.5rem, 3.5vw, 2rem);
+}
+
+h3 {
+  font-size: 1.25rem;
+}
+
+p,
+li {
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+a {
+  color: inherit;
+}
+
+a:hover {
+  color: var(--accent);
+}
+
+/* The current page in the nav: weight and a rule, never colour alone. */
+[aria-current] {
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.hairline {
+  border-block-end: 1px solid var(--hairline);
+}
+
+/* The one-column shape: centred, capped at the wide measure, with its own
+   gutter so the focus ring never sits against the viewport edge. */
+.page {
+  max-inline-size: var(--measure-wide);
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+/* Vertical rhythm inside a text column, so no page invents its own margins. */
+.stack > * + * {
+  margin-block-start: var(--space);
+}
+
+.kicker {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.lede {
+  max-inline-size: var(--measure);
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+}
+
+.split__copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(2.5rem, 8vw, 5rem) clamp(1.25rem, 4vw, 3.5rem);
+}
+
+.artwork {
+  position: relative;
+  overflow: hidden;
+}
+
+.artwork img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+
+/* The only gradient allowed: the artwork dissolving into the page. `transparent`
+   interpolates in premultiplied alpha, so the fade keeps --void's colour. */
+.artwork::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--void) 0%, transparent 70%);
+}
+
+@media (max-width: 52rem) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+
+  .artwork {
+    order: -1;
+    min-block-size: 34svh;
+  }
+
+  .artwork::after {
+    background: linear-gradient(180deg, transparent 30%, var(--void) 100%);
+  }
+}

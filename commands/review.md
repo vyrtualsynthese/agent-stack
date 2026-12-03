@@ -1,0 +1,12 @@
+---
+description: Review this branch against origin/develop, or origin/main in the handbook
+---
+
+Review the work on this branch. Target: $ARGUMENTS — empty means the branch's own range
+`git merge-base origin/develop HEAD`..`HEAD` (`origin/main` in the `handbook`, which has no
+integration branch — § Git workflow); a pull request number, a path or a commit range narrows
+it to that.
+
+Follow the `requesting-code-review` skill. The branch names a card (`feature/<id>-...`): its body is
+the requirement, and it is pasted into the reviewer's prompt beside the diff, because the `reviewer`
+subagent has neither shell nor board access.

@@ -1,0 +1,6 @@
+{
+  "name": "opencode-verify",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./index.js" }
+}

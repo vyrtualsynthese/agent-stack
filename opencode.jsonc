@@ -1,0 +1,1003 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // Main model — best available (OpenCode Go)
+  "model": "gateway/build#low",
+
+  // Local Ollama (docker-compose service `local-llm`, published on host port 8081)
+  "providers": {
+    // The LiteLLM gateway on this host: one OpenAI-compatible endpoint in front
+    // of every wallet, so a lane names what it needs and the gateway decides
+    // who pays. Chains, free twins and the metered last hop live in
+    // ~/projets/scripts/litellm/config.yaml, not here: keep this block to the
+    // lane names the agents below use.
+    //
+    // The base URL is local and the stack is one container plus a database
+    // (`docker compose up -d` in that folder). If it is down every lane fails
+    // at once, which is what `./setup use debug` is for.
+    "gateway": {
+      "name": "LiteLLM gateway",
+      "env": ["LITELLM_MASTER_KEY"],
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+      },
+      "models": {
+        // Writers: free twin first, then Go, CommandCode, metered last.
+        "build": {
+          "name": "build (twin -> Go -> CC -> metered)",
+          "limit": { "context": 1000000, "output": 384000 },
+          "variants": [
+            { "id": "low", "settings": { "reasoningEffort": "low" } },
+            { "id": "high", "settings": { "reasoningEffort": "high" } },
+            { "id": "max", "settings": { "reasoningEffort": "max" } },
+          ],
+        },
+        "build-paid": {
+          "name": "build, paid first (no free hop)",
+          "limit": { "context": 1000000, "output": 384000 },
+          "variants": [
+            { "id": "low", "settings": { "reasoningEffort": "low" } },
+            { "id": "high", "settings": { "reasoningEffort": "high" } },
+            { "id": "max", "settings": { "reasoningEffort": "max" } },
+          ],
+        },
+        "general": {
+          "name": "general (MiMo Flash twin, then paid)",
+          "limit": { "context": 1000000, "output": 131072 },
+        },
+        "summary": {
+          "name": "summary (MiMo Flash twin, then paid)",
+          "limit": { "context": 1000000, "output": 131072 },
+        },
+        "search": {
+          "name": "search (free twin, then free Go, then paid)",
+          "limit": { "context": 1000000, "output": 131072 },
+        },
+        "title": {
+          "name": "title (free twin, then free Go)",
+          "limit": { "context": 1000000, "output": 131072 },
+        },
+        // Readers: paid only, no free hop, no cross-family fallback.
+        "review": {
+          "name": "review (MiMo Pro)",
+          "limit": { "context": 1048576, "output": 131072 },
+        },
+        "deep": {
+          "name": "review-deep (MiMo Pro)",
+          "limit": { "context": 1048576, "output": 131072 },
+        },
+        "audit": {
+          "name": "audit (MiMo Pro)",
+          "limit": { "context": 1048576, "output": 131072 },
+        },
+        // Opus 5.5 on two wallets; the fallback never changes model family.
+        "opus": {
+          "name": "opus 5.5 (Console, then CommandCode)",
+          "limit": { "context": 1000000, "output": 128000 },
+        },
+      },
+    },
+    // Burned $1.00 in 155 steps (7-day stats). Hidden so they cannot be picked by accident.
+    "opencode-go": {
+      "models": {
+        "qwen3.8-max": { "disabled": true },
+        "qwen3.7-plus": { "disabled": true },
+        // Cached-read price is 10x DeepSeek's. One long session used $18 of its
+        // $60 monthly allowance, so hide it from accidental selection.
+        "glm-5.3-flash": { "disabled": true },
+      },
+    },
+    // The two strays the 2026-11-17 audit found outside the Go pool (card
+    // #299). `codestral-latest` cost $1.92 for 10 sessions, the highest per
+    // session in the 30 days to that date. The 2026-11-09 decision deprecated
+    // qwen3.7-plus, and the Go copy was hidden then, but the kilo and
+    // openrouter copies stayed selectable and carried 15 sessions. Hiding a
+    // model here removes it from the picker and from subagent resolution.
+    // Hiding one id does not hide its aliases: `codestral-latest` is what the
+    // audit saw, but `codestral-2508` is the same model under the id the
+    // providers actually serve, and it stayed in the picker. Every id a
+    // provider lists is named here, checked against `opencode models`.
+    "mistral": {
+      "models": {
+        "codestral-latest": { "disabled": true },
+        "codestral-2508": { "disabled": true },
+      },
+    },
+    "kilo": {
+      "models": {
+        "qwen/qwen3.7-plus": { "disabled": true },
+        "mistralai/codestral": { "disabled": true },
+        "mistralai/codestral-2508": { "disabled": true },
+      },
+    },
+    "openrouter": {
+      "models": {
+        "qwen/qwen3.7-plus": { "disabled": true },
+        "mistralai/codestral-2508": { "disabled": true },
+      },
+    },
+    // The Command Code lane lists the same deprecated qwen as `Qwen/Qwen3.7-Plus`.
+    "commandcode": {
+      "models": {
+        "Qwen/Qwen3.7-Plus": { "disabled": true },
+      },
+    },
+    // Local Ollama, the `local-llm` compose service in ~/projets/scripts/llm.
+    // Nothing listens on 8081 unless that stack is up, and an unreachable
+    // provider logs "failed to discover Ollama models" on every server start:
+    // about 720 warnings in five days on 2026-11-17. Uncomment the block after
+    // `docker compose up -d` there.
+    // "ollama": {
+    //   "settings": {
+    //     "baseURL": "http://127.0.0.1:8081/v1",
+    //   },
+    //   "models": {
+    //     "qwen3.5:9b": {
+    //       "name": "qwen3.5:9b (local)",
+    //       "limit": {
+    //         "context": 32768,
+    //         "output": 8192,
+    //       },
+    //     },
+    //   },
+    // },
+  },
+
+  // Heavy trees are never interesting to the file watcher, and watching them
+  // exhausts the inotify budget: with 128 instances and one location per
+  // worktree, the server logged ~155 `inotify_add_watch` failures in five days
+  // and silently stopped applying config changes with it.
+  "watcher": {
+    "ignore": [
+      "**/node_modules/**",
+      "**/.venv/**",
+      "**/__pycache__/**",
+      "**/out/**",
+      "**/_trash/**",
+      "**/models/**",
+      "**/ref/assets/**",
+      "**/analytics/corpus/**",
+    ],
+  },
+
+  // Post-edit formatting, gated on the edited file's own Ruff configuration
+  // (card 1046). Ruff rewrites the whole file, so a repository written to a
+  // different width had its first edit restyled end to end: one hunk in
+  // homelab's build.py came out as 111/33 lines. `ruff-gate` runs the same
+  // pinned formatter only where `ruff.toml`, `.ruff.toml` or `[tool.ruff]`
+  // already governs the file, and exits 0 doing nothing where none does.
+  // Measurements and the rejected language-server half: docs/agent-formatter-lsp-trial.md.
+  "formatter": {
+    "ruff": {
+      "command": ["ruff-gate", "$FILE"],
+      "extensions": [".py", ".pyi"],
+    },
+  },
+
+  // Free native websearch provider (no API key required) [1]
+  "websearch": {
+    "provider": "tinyfish",
+  },
+
+  // Context cost. Every tool result enters the conversation and stays there;
+  // 6.75B of the 7.5B tokens read in the 30 days to 2026-11-17 were cached
+  // re-reads of that conversation. Truncate command and fetch output at the
+  // tool boundary instead: the full output is still kept in the managed file
+  // its notice names, so nothing is lost, it is only left out of the prompt.
+  // Defaults are 2000 lines and 51200 bytes, which lets one `find` or test log
+  // add thousands of lines to every later request. `read` is not affected: it
+  // keeps its own 2000-line, 50 KiB page (measured 2026-11-17).
+  "tool_output": {
+    "max_lines": 400,
+    "max_bytes": 12288,
+  },
+
+  // Compaction keeps 8k tokens of recent conversation verbatim beside the
+  // summary, and the summary is written by a cheap model rather than the
+  // session's (agents.compaction below). It was 24k (card 293); that is 24k of
+  // a 40k trigger on the free twin's 200k window, where the kept tail plus the
+  // summary and the prompt already measured 35k, so each compaction fired
+  // again on the next turn (14 in 8.7 minutes on 2026-12-01). 8k leaves ~20k
+  // of a turn's room. The buffer is the share of the window kept free, so
+  // compaction starts at 80% of it: ~200k on the 1M-token Go models instead of
+  // ~850k at the default 15%. Measured 2026-11-18: 58.6% of the period's spend
+  // sat above 200k of context, and the pool was pacing to empty before the
+  // 2026-12-03 reset.
+  "compaction": {
+    "keep": {
+      "tokens": 8000,
+    },
+    "buffer": "80%",
+  },
+
+  // Shell commands run as the operator, so kubectl rides the admin kubeconfig
+  // (~/.kube/config) and holds cluster-admin. Allowed on purpose since
+  // 2026-11-20: agents act on the cluster, they no longer only read it through
+  // the MCP. Policies are hard denies that project config cannot re-allow, so
+  // no rule below may name kubectl again.
+  //
+  // Re-measured on v2.4.4, 2026-12-03 (card #1284), the note that used to sit
+  // here was wrong in both directions:
+  // - `read:` does fire for the `read` tool: `read:*/.kube/*` refused an
+  //   absolute path with "Blocked by configuration policy".
+  // - it does not fire for `grep` (its resource is the search pattern, upstream
+  //   #64059), and it does not fire through a symlink (upstream #58638:
+  //   `FileAccess.resolve` never calls `realpath`).
+  // - `permissions` `read` rules still never fire, whether the path is absolute
+  //   or has a wildcard (upstream #46133: matching is workspace-relative).
+  // - `edit:` and `shell:` work as they did.
+  // So a `read:` rule here covers one of the three readers. The `read`, `grep`,
+  // `glob` and `list` tools are refused in worktree-guard, which resolves the
+  // path through every symlink first; the commented rule below is left as it is
+  // because uncommenting it would claim more coverage than it delivers.
+  "permissions": [],
+  "policies": [
+    // Measured 2026-12-03 on v2.4.4: fires for `read`, not for `grep`; `glob`
+    // was not probed. Redundant beside the guard for `read`.
+    // { "action": "tool.use", "resource": "read:*/.kube/*", "effect": "deny" },
+
+    // Logseq graph (Windows side) is read-only for agents. `edit:` covers
+    // edit/write/patch, and `*` spans subdirectories (verified). Shell patterns
+    // are best-effort; the real net is Syncthing's _.stversions. Nothing here
+    // matches reads, so rg/read keep working.
+    { "action": "tool.use", "resource": "edit:/mnt/c/Users/ashuv/Documents/logseq/*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:rm *logseq*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:mv *logseq*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:tee *logseq*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:sed -i *logseq*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:truncate *logseq*", "effect": "deny" },
+
+    // The operator's SSH setup. Agents must not rewrite a remote, an identity,
+    // the agent, or the client config in the repository, which is the live
+    // file: ~/.ssh/config is a symlink to ssh/config here. Hard denies, so no
+    // agent rule or saved approval lifts them.
+    //
+    // The read side is different since 2026-12-03 (card #1284): worktree-guard
+    // refuses a `read`, `grep`, `glob` or `list` whose path resolves into
+    // ~/.ssh or ~/.kube, through a symlink too, in the session and in every
+    // subagent. The shell denies below stay as the second layer for a command
+    // the scanner can name; shell itself is still best-effort, so `bash -lc`, a
+    // script file or `eval` still reaches the key. The real boundary remains a
+    // separate Unix user, which this repository cannot install.
+    // Measured 2026-11-25: `shell:chmod */.ssh*`
+    // refuses a chmod on a throwaway path, so the wildcard and the scanner both
+    // fire, including mid-command in a `&&` chain. The path is `*/.ssh*` rather
+    // than `$HOME/.ssh/*`, because a home-relative form is matched literally
+    // here and never matches: measured 2026-11-27 on v2.4.2, `$HOME` and `~` in
+    // a `tool.use` resource are not expanded, while a `permissions` edit rule
+    // expands both (cards #71, #361).
+    { "action": "tool.use", "resource": "edit:*/.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:*ssh/config", "effect": "deny" },
+    // git's own remote writers and config families. The scanner matches the
+    // command line literally and does not decompose wrappers (measured
+    // 2026-11-27 on v2.4.2: a canary deny blocked `canary_inner probe`, and the
+    // bash -c, sh -c, zsh -c and env spellings of it all ran). Every family
+    // therefore repeats for those four spellings. Still best-effort: `bash
+    // -lc`, a script file or `eval` gets through.
+    { "action": "tool.use", "resource": "shell:git remote set-url *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git -C * remote set-url *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git --git-dir=* remote set-url *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:bash -c *remote set-url*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:sh -c *remote set-url*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:zsh -c *remote set-url*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:env *remote set-url*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git config *remote.*.url*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git -C * config *remote.*.url*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git --git-dir=* config *remote.*.url*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:bash -c *config *remote.*.url*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:sh -c *config *remote.*.url*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:zsh -c *config *remote.*.url*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:env *config *remote.*.url*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git config *insteadOf*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git -C * config *insteadOf*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git -c *insteadOf*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:bash -c *config *insteadOf*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:sh -c *config *insteadOf*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:zsh -c *config *insteadOf*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:env *config *insteadOf*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git config *core.sshCommand*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git -C * config *core.sshCommand*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git --git-dir=* config *core.sshCommand*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git config *core.sshcommand*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git -C * config *core.sshcommand*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git --git-dir=* config *core.sshcommand*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:bash -c *config *core.sshCommand*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:bash -c *config *core.sshcommand*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:sh -c *config *core.sshCommand*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:sh -c *config *core.sshcommand*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:zsh -c *config *core.sshCommand*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:zsh -c *config *core.sshcommand*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:env *config *core.sshCommand*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:env *config *core.sshcommand*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:ssh-keygen *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:ssh-add *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:ssh-agent *", "effect": "deny" },
+    // Reads of the identity. Common tools only; see the note above.
+    { "action": "tool.use", "resource": "shell:cat */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:head */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:tail */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:less */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:more */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:grep */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:rg */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:sed */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:awk */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:cut */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:sort */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:uniq */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:strings */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:od */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:xxd */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:hexdump */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:base64 */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:openssl */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:diff */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:cmp */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:cp */.ssh* *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:scp */.ssh* *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:rsync */.ssh* *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:tar */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:zip */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:dd */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:find */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:python* */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:node */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:perl */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:ruby */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:php */.ssh*", "effect": "deny" },
+
+    // Writes into ~/.ssh, and a `cd` into it so a second command cannot use a
+    // relative name.
+    { "action": "tool.use", "resource": "shell:rm */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:mv */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:cp * */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:tee */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:chmod */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:chown */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:truncate */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:shred */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:cd */.ssh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*>*/.ssh*", "effect": "deny" },
+
+    // The live client config in the repository. Editing it is editing ~/.ssh,
+    // so the same write denies apply to the path; reading it stays allowed.
+    { "action": "tool.use", "resource": "shell:rm *ssh/config", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:mv *ssh/config", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:cp * *ssh/config", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:tee *ssh/config", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:sed -i *ssh/config", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:chmod *ssh/config", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:chown *ssh/config", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:truncate *ssh/config", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*>*ssh/config", "effect": "deny" },
+  ],
+
+  // MCP servers. This file is the source of truth: a server runs when
+  // `disabled` is false and stays off when it is true. `/mcps` connects a
+  // disabled server at runtime and that survives a reload, so the catalog
+  // drifts from the file (measured 2026-11-17: three of five servers ran
+  // against the config). Never enable a server from `/mcps`; edit this file,
+  // then `opencode reload`, and `opencode mcp list` prints what will run.
+  // Run that command twice. The first call in a directory the background
+  // server has not opened yet boots the directory, then answers "No MCP
+  // servers configured" before the servers connect; the second call lists
+  // them (measured 2026-11-18 on v2.3.0). A cold answer means "not booted
+  // yet", never "nothing configured": upstream anomalyco/opencode#54192.
+  "mcp": {
+    // Timeouts are milliseconds. A slow first start must not be reported as a
+    // dead server: v2.3.0 defaults to 30 s startup, 30 s catalog, 12 h a call.
+    "timeout": {
+      "startup": 20000,
+      "catalog": 20000,
+      "execution": 600000,
+    },
+    "servers": {
+      "github": {
+        "disabled": false,
+        "type": "local",
+        // Native binary instead of the Docker image: Docker Desktop's WSL
+        // bridge drops the container's stdio pipe (exit 125, "unexpected EOF")
+        // and takes the MCP down with it. The binary is installed at
+        // ~/.local/opt/github-mcp-server/.
+        // The catalogue is cut down on purpose. In the six days to 2026-11-30
+        // the full 46 tools carried 574 calls from 5 tools, and 8% of them
+        // failed; the failures were a guessed name (`get_repository`,
+        // `actions_list`, `delete_branch`) or a missing required key, and a
+        // shorter catalogue removes the names that can be guessed. `default` is
+        // the upstream set (context, copilot, issues, pull_requests, repos,
+        // users) and `actions` adds the four workflow tools, which the MCP used
+        // to lack while the agent guessed `list_workflow_runs` twice. The
+        // excludes are the writes a wrong guess cannot undo — a repository, a
+        // file pushed over the API, a copilot agent — plus the org tools no
+        // call reached; git moves files, and a pull request reaches branch
+        // protection. Measured at 39 tools against 46.
+        "command": [
+          "{env:HOME}/.local/opt/github-mcp-server/github-mcp-server",
+          "stdio",
+          "--toolsets=default,actions",
+          "--exclude-tools=create_repository,delete_repository,fork_repository,push_files,create_or_update_file,delete_file,assign_copilot_to_issue,request_copilot_review,get_teams,get_team_members,list_repository_collaborators,ui_get",
+        ],
+        "environment": {
+          "GITHUB_PERSONAL_ACCESS_TOKEN": "{env:GITHUB_PERSONAL_ACCESS_TOKEN}",
+        },
+        // One connection shared by every open worktree instead of one per
+        // worktree: before this, six processes (190-244 MB in two measurements
+        // on 2026-11-17) served the same 46 tools. After the merge, six open
+        // locations held one process of 48 MB (audit section 10). Pooling needs
+        // a fixed working directory, because the default is the project folder
+        // and that differs per worktree. `auto` probes for the 2026-07-28
+        // revision and falls back to the classic handshake; the fallback still
+        // pools in v2.3.0.
+        "pool": true,
+        "protocol": "auto",
+        "cwd": "{env:HOME}",
+      },
+      // Grafana, Prometheus, Loki and Alertmanager through one read-only MCP.
+      // Before this the agent hand-rolled the HTTP API with `curl | jq` —
+      // 1,035 shell commands over nine active days — and every query, alert
+      // rule and dashboard read cost a process and a parse. The binary is the
+      // Apache-2.0 `grafana/mcp-grafana` release at ~/.local/opt/mcp-grafana/.
+      // `--disable-write` drops the create/update tools; the token is a
+      // dedicated Viewer service account (`opencode-mcp`), so the role is the
+      // second layer rather than the only one. The dashboard token in
+      // GRAFANA_TOKEN stays separate: it keeps dashboard writes working.
+      "grafana": {
+        "disabled": false,
+        "type": "local",
+        "command": [
+          "{env:HOME}/.local/opt/mcp-grafana/mcp-grafana",
+          "--disable-write"
+        ],
+        "environment": {
+          "GRAFANA_SERVICE_ACCOUNT_TOKEN": "{env:GRAFANA_MCP_TOKEN}"
+        },
+        // Same pooling as github: one server process shared by every worktree,
+        // with a fixed cwd so the sharing is possible.
+        "pool": true,
+        "protocol": "auto",
+        "cwd": "{env:HOME}",
+      },
+      // Both remote servers are off: least used (113 and 16 execute-script
+      // mentions in 30 days) and longest instructions in every request. The
+      // `disabled` here is the switch; do not flip it from `/mcps`.
+      "context7": {
+        "disabled": true,
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp",
+      },
+      "firecrawl": {
+        "disabled": true,
+        "type": "remote",
+        "url": "https://mcp.firecrawl.dev/v2/mcp-oauth",
+      },
+    },
+  },
+
+  // V2 ships todos off and compaction blocking the session.
+  "experimental": {
+    "todo": true,
+    "background_compaction": true,
+  },
+
+  // Agents — DeepSeek V4.1 Flash for reasoning. Subagents inherit the parent
+  // model when unset, so pin them. High-volume mechanical work goes off-lane.
+  //
+  // The writer lanes run at `#low` effort (2026-12-03). Measured on the same
+  // 17k-token context: 989 reasoning tokens at the default, 287 at `#low` —
+  // 29 % — with an answer of the same substance, and reasoning is 18–28 % of a
+  // wallet day. The readers keep their own effort: judgment over a diff is what
+  // they are for. `compaction` and `summary` keep the default because a summary
+  // that loses the drop poisons every turn after it.
+  "agents": {
+    "build": { "model": "gateway/build#low" },
+    // Plan writes nothing but its own plan files. The shipped array denies
+    // edits and allows questions, but the base policy allows everything it does
+    // not name, so denying `shell` closed the command line and left Code Mode
+    // open: `execute` carries every MCP tool, the GitHub writes
+    // included (card #89). The same inversion as `explore` — deny
+    // everything first, then name the read surface — is what closes it.
+    "plan": {
+      "model": "gateway/build#low",
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        // Restored: `read: *` is appended after the base policy and shadows its
+        // two `.env` approvals, as in `explore` below.
+        { "action": "read", "resource": "*.env", "effect": "ask" },
+        { "action": "read", "resource": "*.env.*", "effect": "ask" },
+        { "action": "read", "resource": "*.env.example", "effect": "allow" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "allow" },
+        { "action": "skill", "resource": "*", "effect": "allow" },
+        { "action": "webfetch", "resource": "*", "effect": "allow" },
+        { "action": "websearch", "resource": "*", "effect": "allow" },
+        { "action": "external_directory", "resource": "*", "effect": "allow" },
+        { "action": "execute", "resource": "*", "effect": "allow" },
+        // Plan mode is a conversation. The shipped agent allows questions, and
+        // the default deny above would otherwise have taken that away.
+        { "action": "question", "resource": "*", "effect": "allow" },
+        // The one write it keeps, in the directory the shipped plan prompt
+        // names. `~` is expanded for `edit` rules, so this is the same absolute
+        // path the built-in allow resolves to.
+        { "action": "edit", "resource": "~/.opencode/plan/*", "effect": "allow" },
+        // Code Mode reaches every MCP tool, so the servers are denied first and
+        // the GitHub reads re-allowed, as in `explore` below.
+        { "action": "github_*", "resource": "*", "effect": "deny" },
+        { "action": "github_get_*", "resource": "*", "effect": "allow" },
+        { "action": "github_list_*", "resource": "*", "effect": "allow" },
+        { "action": "github_search_*", "resource": "*", "effect": "allow" },
+        { "action": "github_issue_read", "resource": "*", "effect": "allow" },
+        { "action": "github_pull_request_read", "resource": "*", "effect": "allow" },
+        { "action": "github_ui_get", "resource": "*", "effect": "allow" },
+        { "action": "opencode_*", "resource": "*", "effect": "deny" },
+        { "action": "quota_*", "resource": "*", "effect": "deny" },
+      ],
+    },
+    // Subagent: multi-step mechanical work, kept on the cheap Go tier. The
+    // description is what the session reads when it picks an agent, and the
+    // built-in one offers "researching complex questions": that sent read-only
+    // research to the paid lane, where `general` ran 441 times against
+    // `explore`'s 26 in the 30 days to 2026-11-27 (card #299).
+    "general": {
+      "model": "gateway/general",
+      "steps": 30,
+      "description": "Executes mechanical, high-volume work: bulk edits, repetitive checks, scripted changes. Not for read-only research or search; use explore.",
+    },
+    // Subagent: one plan task end to end. Multi-file work, tests, commits.
+    // Primary: the sweep's driver. One per conversation: it takes a card off the
+    // board with `vk take` and hands it to a fresh `controller` session, one card
+    // at a time, until nothing is startable. It writes no code itself, which is
+    // why it carries the same surface as `controller` rather than a narrower one:
+    // a card that belongs to another repository is still a card it has to hand
+    // over, and a checkout it cannot reach is a card nobody starts.
+    //
+    // It may dispatch, unlike every leaf below it, and that is the whole reason
+    // the tier exists: a driver that cannot dispatch is a session that does each
+    // card itself, which is the context accumulation the sweep removes. The
+    // allow is explicit because the deny-all header above covers `subagent` too.
+    "sweeper": {
+      "model": "gateway/build#low",
+      "description": "Drives a backlog sweep: takes one card at a time and hands each to a fresh card session. Writes no code itself.",
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "deny" },
+        // Re-allowed over the header, and the whole reason this tier exists: an
+        // `O_EXCL`-style deny-all covers `subagent` too, so without this line the
+        // sweeper is a session that does each card itself — the context
+        // accumulation this design removes.
+        { "action": "subagent", "resource": "*", "effect": "allow" },
+        { "action": "edit", "resource": "*", "effect": "allow" },
+        { "action": "shell", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "allow" },
+        { "action": "skill", "resource": "*", "effect": "allow" },
+        { "action": "webfetch", "resource": "*", "effect": "allow" },
+        { "action": "websearch", "resource": "*", "effect": "allow" },
+        // The board, the worktree and the session move all go through Code Mode,
+        // and the MCP servers behind it are the only route to `vk`'s writes.
+        { "action": "execute", "resource": "*", "effect": "allow" },
+        // A sweep asks the operator a question and stops; it never guesses. The
+        // answer arrives on the card, which is why the card session is fresh.
+        { "action": "question", "resource": "*", "effect": "allow" },
+        { "action": "external_directory", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "*.env", "effect": "ask" },
+        { "action": "read", "resource": "*.env.*", "effect": "ask" },
+        { "action": "read", "resource": "*.env.example", "effect": "allow" },
+      ],
+    },
+    // Primary: one card's session. It is launched fresh by `sweeper` for each card,
+    // plans it, implements it, reviews it and hands it over, then exits — the
+    // context of the previous card is gone on purpose, never compacted.
+    //
+    // Primary rather than subagent because it is started as a session of its own
+    // (`opencode run`), not dispatched from a parent. It carries the full writing
+    // surface because it is the session that does the work: TDD, the review loop,
+    // the handover and the security reading all happen here.
+    "controller": {
+      "model": "gateway/build#low",
+      "description": "One card's session: plans, implements, reviews and hands over a single board card in a fresh context. Launched by sweeper.",
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "deny" },
+        // Re-allowed over the header: the card session dispatches per
+        // `subagent-driven-development`, which is what `build-it` names it for.
+        { "action": "subagent", "resource": "*", "effect": "allow" },
+        { "action": "edit", "resource": "*", "effect": "allow" },
+        { "action": "shell", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "allow" },
+        { "action": "skill", "resource": "*", "effect": "allow" },
+        { "action": "webfetch", "resource": "*", "effect": "allow" },
+        { "action": "websearch", "resource": "*", "effect": "allow" },
+        { "action": "execute", "resource": "*", "effect": "allow" },
+        { "action": "question", "resource": "*", "effect": "allow" },
+        // The handover names the session's memory summary on a `Memory:` line,
+        // and `opencode-mem` registers the tool that writes it. The deny header
+        // covered it, so card #1101 had to write its summary through a
+        // `general` subagent instead of its own session.
+        { "action": "memory", "resource": "*", "effect": "allow" },
+        { "action": "external_directory", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "*.env", "effect": "ask" },
+        { "action": "read", "resource": "*.env.*", "effect": "ask" },
+        { "action": "read", "resource": "*.env.example", "effect": "allow" },
+      ],
+    },
+    "implementer": {
+      "mode": "subagent",
+      "model": "gateway/build#low",
+      "steps": 30,
+      "description": "Implements one plan task end to end: edits, tests, commits. Cannot launch subagents.",
+      "permissions": [
+        // Fail closed, as `reviewer` does. A rule array only overrides what it
+        // names, so without this header the base allow-all leaves `execute`
+        // open — and Code Mode is the only route to the MCP servers, which
+        // carries every board write and every GitHub write.
+        { "action": "*", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "*", "effect": "allow" },
+        // A worktree removal is an `edit` on the directory it deletes: the
+        // harness registers `worktree_remove` under `edit` and asserts it on the
+        // target, so a rule naming the tool never matches (card #995). The deny
+        // is an `edit` rule on the absolute worktree root, after the allow
+        // because the last matching rule wins. A writer's own files resolve
+        // relative to its Location, so this narrows no ordinary edit; it keeps
+        // a writer from deleting another session's uncommitted work.
+        { "action": "edit", "resource": "~/.local/share/opencode/worktree/*", "effect": "deny" },
+        // The writer runs tests and git, so shell stays; `execute` denied above
+        // is what closes the MCP path, not a shell deny.
+        { "action": "shell", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "allow" },
+        { "action": "skill", "resource": "*", "effect": "allow" },
+        // Read-only web access, re-allowed over the header on purpose. Neither
+        // reaches an MCP; the escalation writer needs a library's docs.
+        { "action": "webfetch", "resource": "*", "effect": "allow" },
+        { "action": "websearch", "resource": "*", "effect": "allow" },
+        // The deny header takes `external_directory` away with everything else,
+        // and the writer needs it: renders, the memory store and the secrets
+        // file all sit outside the worktree. `plan` and `explore` re-allow it
+        // for the same reason. This grants no write — `edit` stays whole-tree.
+        { "action": "external_directory", "resource": "*", "effect": "allow" },
+        // `read: *` shadows the base policy's two `.env` approvals, so they are
+        // restored last, as `explore` and `plan` do.
+        { "action": "read", "resource": "*.env", "effect": "ask" },
+        { "action": "read", "resource": "*.env.*", "effect": "ask" },
+        { "action": "read", "resource": "*.env.example", "effect": "allow" },
+      ],
+    },
+    // Subagent: one task diff, read-only.
+    //
+    // MiMo V2.6 Pro, not the session's DeepSeek V4.1 Flash, because a review
+    // is judgment over text rather than code being written: the board that
+    // ranks what a model makes of software puts MiMo V2.6 Pro at #5 against
+    // DeepSeek V4.1 Flash's #25 (LMArena text, software-and-IT category, read
+    // 2026-11-22). On the boards that rank code it writes they are level
+    // (Terminal-Bench 4: 31.3% against 31.8%), which is why the writer stays
+    // where it is and only the reader moves. Measured over the 30 days to
+    // 2026-12-01: 369 sessions, $3.63 on DeepSeek against $8.10 on MiMo Pro,
+    // so the swap costs about $4.50 a month and takes 54% of MiMo Pro's $15
+    // Go allowance.
+    "reviewer": {
+      "mode": "subagent",
+      "model": "gateway/review",
+      "steps": 15,
+      "description": "Reviews one task diff for spec compliance and code quality. Read-only.",
+      "permissions": [
+        // Default deny, then allow only read-only tools. Without the first
+        // rule, the base allow-all leaves execute (and the GitHub write MCP
+        // tools behind it) reachable.
+        { "action": "*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "allow" },
+        { "action": "skill", "resource": "*", "effect": "allow" },
+        // Reviewing a page that moved between repositories means reading the
+        // checkout it moved from, which sits outside this one. The deny header
+        // took `external_directory` with it, so a lane with no shell still had
+        // no way to open a sibling project: measured 2026-12-01, two reviews in
+        // a row reported findings inferred from the diff alone because
+        // `~/projets/homelab` answered `permission.rejected`. Bounded to that
+        // root rather than `*`, so the grant is "the projects beside me", not
+        // "the filesystem" — a path outside it, `~/.ssh` and `~/.kube`
+        // included, still falls through to the deny above.
+        { "action": "external_directory", "resource": "~/projets/*", "effect": "allow" },
+        // `read: *` is appended after the base policy and shadows its two
+        // `.env` approvals, so they are restored last. Before this grant the
+        // audit cleared that shadowing precisely because these lanes denied
+        // `external_directory` and no `.env` outside the two could be reached;
+        // the grant removes that argument, so the prompts come back with it.
+        { "action": "read", "resource": "*.env", "effect": "ask" },
+        { "action": "read", "resource": "*.env.*", "effect": "ask" },
+        { "action": "read", "resource": "*.env.example", "effect": "allow" },
+      ],
+    },
+    // Subagent: fix-loop escalation, one tier above `implementer`. Superpowers
+    // sends rounds 4-5 of a stuck loop to a fresh writer that has not already
+    // failed at it; without this agent the escalation had no target and every
+    // round re-ran the same DeepSeek implementer. Claude Opus 5.5 is the
+    // strongest model on any of the three wallets, which is what a loop that
+    // has already failed three times needs, and it is a different family from
+    // the DeepSeek writer that got stuck. Writable like `implementer` — an
+    // escalation that could not edit would not be able to fix anything — and
+    // subagents stay denied, so a loop cannot fan out into more loops.
+    //
+    // It was Claude Sonnet 5.5 on GOAT. That lane is gone with the operator's
+    // rule of 2026-12-01: outside `critic` and this one, every paid lane must
+    // answer to the same model name on both subscriptions, so the wallet can be
+    // swapped without changing what runs. Opus is the named exception and is
+    // reached through the OpenCode Console (`opencode/`), because GOAT refuses
+    // it with MODEL_NOT_IN_PLAN. Measured at two runs a month it is about
+    // $3.60 against the Console balance, which is not a lane that can run dry.
+    "implementer-deep": {
+      "mode": "subagent",
+      "model": "gateway/opus",
+      "steps": 30,
+      "description": "Escalation writer for a fix loop that already failed three rounds. Edits, tests and commits like implementer; cannot launch subagents.",
+      "permissions": [
+        // Fail closed, same header as `implementer`. Without it the base
+        // allow-all keeps `execute` reachable, and Code Mode reaches every MCP
+        // write — the board and GitHub both.
+        { "action": "*", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "*", "effect": "allow" },
+        // Same worktree-removal deny as `implementer`, for the same mapping:
+        // the harness asserts `edit` on the directory, not the tool's name
+        // (card #995).
+        { "action": "edit", "resource": "~/.local/share/opencode/worktree/*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "allow" },
+        { "action": "skill", "resource": "*", "effect": "allow" },
+        // The escalation exists to unstick a loop by reading a library's docs,
+        // so read-only web access stays. Neither action reaches an MCP.
+        { "action": "webfetch", "resource": "*", "effect": "allow" },
+        { "action": "websearch", "resource": "*", "effect": "allow" },
+        // Same two restorations as `implementer`: the deny header takes
+        // `external_directory`, and `read: *` shadows the `.env` approvals.
+        { "action": "external_directory", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "*.env", "effect": "ask" },
+        { "action": "read", "resource": "*.env.*", "effect": "ask" },
+        { "action": "read", "resource": "*.env.example", "effect": "allow" },
+      ],
+    },
+    // Subagent: final whole-branch review. Expensive; once per branch.
+    //
+    // MiMo V2.6 Pro, on whichever wallet the profile selects: `opencode-go/`
+    // here and `commandcode/xiaomi/` in the GOAT profile. Naming the same model
+    // on both sides is the operator's rule of 2026-12-01 — a profile swap must
+    // not change what runs, only who bills it.
+    //
+    // It left Claude Sonnet 5.5 because $10 a month does not cover it: the
+    // measured review is 144K fresh input and 0.98M cache reads, $0.44 a branch
+    // across the 71 branches reviewed in the 30 days to 2026-12-01, which is
+    // $31 against that allowance. MiMo Pro is $0.07 a branch and ranks #5 on
+    // LMArena's software board against Sonnet 5.5's #31 (read 2026-11-22). A
+    // different family from the DeepSeek writer it reviews is the point, so the
+    // second pair of eyes is worth something.
+    "reviewer-deep": {
+      "mode": "subagent",
+      "model": "gateway/deep",
+      "steps": 20,
+      "description": "Final whole-branch review and architecture judgment. Expensive; use once per branch.",
+      "permissions": [
+        // Default deny, then allow only read-only tools. Without the first
+        // rule, the base allow-all leaves execute (and the GitHub write MCP
+        // tools behind it) reachable.
+        { "action": "*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "allow" },
+        { "action": "skill", "resource": "*", "effect": "allow" },
+        // As `reviewer`: a destination half cannot be judged without the
+        // source checkout it came from, and the whole-branch review is the one
+        // that most needs to read both sides of a move.
+        { "action": "external_directory", "resource": "~/projets/*", "effect": "allow" },
+        { "action": "read", "resource": "*.env", "effect": "ask" },
+        { "action": "read", "resource": "*.env.*", "effect": "ask" },
+        { "action": "read", "resource": "*.env.example", "effect": "allow" },
+      ],
+    },
+    // Subagent: adversarial judgment for a security audit's coverage critics
+    // and candidate verifiers. Claude Opus 5.5 is on neither Go nor GOAT: the
+    // Provider API refuses it with MODEL_NOT_IN_PLAN on a GOAT key. It is
+    // reached through the OpenCode Console instead (`opencode/`), which bills
+    // the Console balance and answered a live turn on 2026-11-30. A different
+    // model family from the DeepSeek hunters is the point: the critic exists
+    // to break the blind spots a single family shares with itself. Read-only
+    // on purpose — a critic reads source and proposes coverage, it never runs
+    // or writes a target — and its short calls are the only place a 67x cache
+    // read is worth paying. Not `anthropic/`: that provider is not listed on
+    // this install and answers `provider.no-route`.
+    "critic": {
+      "mode": "subagent",
+      "model": "gateway/opus",
+      "steps": 15,
+      "description": "Adversarial coverage critic and candidate verifier for security audits, and the hardening pass's second read on a priority 5 or 3 card. Read-only; the costliest lane, use for judgment only.",
+      "permissions": [
+        // Default deny, then allow only read-only tools, as `reviewer-deep`.
+        { "action": "*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "allow" },
+        { "action": "skill", "resource": "*", "effect": "allow" },
+      ],
+    },
+    // Subagent: the reading half of a security pass. The audit itself — the
+    // coverage ledger, the hunter assignments, the verification and the report
+    // — stays in the session; this lane reads a diff or a bounded set of paths
+    // and returns what it found, so a tree is read once outside the main
+    // context instead of once per phase (card #953). Read-only: no `shell`, so
+    // it cannot run `git diff` and the session pastes the diff or names the
+    // paths; no `execute`, so no MCP write sits behind Code Mode. Its `steps`
+    // sit above `reviewer`'s 15 because a path set read through glob/grep
+    // costs more than one pasted diff.
+    //
+    // MiMo V2.6 Pro for the same reason as `reviewer`, and the reason is
+    // sharper here: reading a path set for where a trust boundary breaks is
+    // the judgment half of the pass, not the writing half. At the measured
+    // three runs a month the swap costs pennies.
+    "auditor": {
+      "mode": "subagent",
+      "model": "gateway/audit",
+      "steps": 20,
+      "description": "Reads one diff or a bounded set of paths for the trust boundaries it touches and returns surfaces, controls, candidates and gaps. Read-only; writes nothing.",
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        // Restored: `read: *` is appended after the base policy and shadows its
+        // two `.env` approvals, as in `plan` and `explore`. A reviewer of one
+        // diff never needs them; this lane greps a whole path set, where a
+        // `.env` beside the code is exactly what it would open — ask, and the
+        // file no longer leaves for the provider unread by a human.
+        { "action": "read", "resource": "*.env", "effect": "ask" },
+        { "action": "read", "resource": "*.env.*", "effect": "ask" },
+        { "action": "read", "resource": "*.env.example", "effect": "allow" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "allow" },
+        { "action": "skill", "resource": "*", "effect": "allow" },
+      ],
+    },
+    // Card #1103: the hardening pass read five axes in one context and ran out
+    // before it filed. One reader per axis, dispatched together, keeps each
+    // reading fresh and leaves the session's context for the judgement, the
+    // ceiling and the cards. Shell is kept because every axis runs commands,
+    // and it runs with the session's authority: `edit`, `subagent` and the
+    // board MCP are denied, but the command line can still write a file, run
+    // `vk new` or `kubectl`, and read the session's credentials. Hardening-pass
+    // §4 says why that is accepted; the reader proposes and the session writes.
+    "axis-reader": {
+      "mode": "subagent",
+      "model": "gateway/build",
+      "steps": 40,
+      "description": "Reads one hardening-pass axis: findings with evidence, what it did not read, and the cards to file. Proposes cards and writes none; its shell runs with the session's authority (hardening-pass §4).",
+      "permissions": [
+        // Fail closed: the base policy allows everything, and this lane is a
+        // reader. Deny first, then name the surface.
+        { "action": "*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "allow" },
+        { "action": "skill", "resource": "*", "effect": "allow" },
+        { "action": "shell", "resource": "*", "effect": "allow" },
+        { "action": "webfetch", "resource": "*", "effect": "allow" },
+        { "action": "websearch", "resource": "*", "effect": "allow" },
+        // Code Mode is the only route to the GitHub reads, which §2 of the
+        // hardening-pass skill needs: never quote code the remote no longer has.
+        { "action": "execute", "resource": "*", "effect": "allow" },
+        { "action": "github_*", "resource": "*", "effect": "deny" },
+        { "action": "github_get_*", "resource": "*", "effect": "allow" },
+        { "action": "github_list_*", "resource": "*", "effect": "allow" },
+        { "action": "github_search_*", "resource": "*", "effect": "allow" },
+        { "action": "github_issue_read", "resource": "*", "effect": "allow" },
+        { "action": "github_pull_request_read", "resource": "*", "effect": "allow" },
+        { "action": "github_ui_get", "resource": "*", "effect": "allow" },
+        // The harness and the cluster are the session's, never a reader's.
+        { "action": "opencode_*", "resource": "*", "effect": "deny" },
+        { "action": "quota_*", "resource": "*", "effect": "deny" },
+        // `read: *` is appended after the base policy and shadows its two `.env`
+        // approvals; restore them last, as `explore`, `plan` and `auditor` do.
+        { "action": "read", "resource": "*.env", "effect": "ask" },
+        { "action": "read", "resource": "*.env.*", "effect": "ask" },
+        { "action": "read", "resource": "*.env.example", "effect": "allow" },
+      ],
+    },
+    // Subagent: read-only search, $0 and capped so a bad loop cannot burn quota.
+    // Code Mode (execute) is the only route to the MCP tools, so it is granted
+    // here and narrowed by denying the side-effecting namespaces.
+    //
+    // Pinned to a free-tier model, not to Kilo. `kilo/kilo-auto/free` was the
+    // pin until 2026-12-01, when Kilo started answering the stored key with
+    // `401 INVALID_TOKEN` — the key was still present and unexpired, so the
+    // provider had revoked it, and every `explore` dispatch died on its first
+    // step. A free model needs no separate wallet, is zero-retention, and
+    // survives either pool emptying. `opencode-go/beam-free` was the pin until
+    // 2026-12-02, when `opencode models` stopped listing it and every dispatch
+    // answered `Model unavailable` (card 1116).
+    "explore": {
+      "model": "gateway/search",
+      "steps": 20,
+      "permissions": [
+        // Fail closed. The shipped default for this agent allows shell, and a
+        // rule array that never names an action only overrides what it names:
+        // denying `edit` left commands running as the operator (card #69).
+        // Deny everything, then re-allow the read surface below.
+        { "action": "*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        // `read: *` is appended after the base policy and shadows its two
+        // `.env` approvals, so restore them: a search agent reads credentials
+        // only when asked, not because the array widened reads.
+        { "action": "read", "resource": "*.env", "effect": "ask" },
+        { "action": "read", "resource": "*.env.*", "effect": "ask" },
+        { "action": "read", "resource": "*.env.example", "effect": "allow" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "allow" },
+        { "action": "skill", "resource": "*", "effect": "allow" },
+        { "action": "webfetch", "resource": "*", "effect": "allow" },
+        { "action": "websearch", "resource": "*", "effect": "allow" },
+        { "action": "external_directory", "resource": "*", "effect": "allow" },
+        { "action": "execute", "resource": "*", "effect": "allow" },
+        // Fail closed. The server ships 47 tools, 20 of them mutating, and a
+        // deny list of write names left 11 reachable — delete_repository among
+        // them (card #68). Deny the server, then re-allow the read prefixes, so
+        // a tool upstream adds later starts denied instead of open.
+        { "action": "github_*", "resource": "*", "effect": "deny" },
+        { "action": "github_get_*", "resource": "*", "effect": "allow" },
+        { "action": "github_list_*", "resource": "*", "effect": "allow" },
+        { "action": "github_search_*", "resource": "*", "effect": "allow" },
+        { "action": "github_issue_read", "resource": "*", "effect": "allow" },
+        { "action": "github_pull_request_read", "resource": "*", "effect": "allow" },
+        { "action": "github_ui_get", "resource": "*", "effect": "allow" },
+        { "action": "opencode_*", "resource": "*", "effect": "deny" },
+        { "action": "quota_*", "resource": "*", "effect": "deny" },
+      ],
+    },
+    // Hidden maintenance agent (was small_model): titles only. On the same
+    // free-tier model as `explore`, for the same reason — Kilo's key stopped
+    // working, and `beam-free` left the model list.
+    "title": { "model": "gateway/title" },
+    // Compaction summaries are bulk mechanical writing over a long
+    // conversation, so they run on the cheap tier instead of the session's
+    // DeepSeek. If the model cannot be resolved, OpenCode falls back to the
+    // session's model.
+    "compaction": { "model": "gateway/summary" },
+    // Hidden maintenance agent for session summaries. It ships unpinned, so it
+    // inherited the session's model, which is the expensive one. MiMo V2.6
+    // Flash for the same reason as `compaction`: both are bulk mechanical
+    // writing over a long conversation.
+    "summary": { "model": "gateway/summary" },
+  },
+
+  "plugins": [
+    "superpowers@git+https://github.com/obra/superpowers.git#2ce8aa15d05bd57213e6f746f953aafb7ded7a8b",
+    "opencode-mem@2.39.0",
+    "@slkiser/opencode-quota@6.1.0",
+    // Reports session activity to wakatime.com. The plugin downloads
+    // wakatime-cli itself; the key is WAKATIME_API_KEY in keys.env, read by
+    // bin/wakatime-key, which `~/.wakatime.cfg` names as its vault command.
+    "@wakatime/opencode-wakatime@1.0.0",
+    // Command Code plans (GOAT here) as a model provider. It reaches Command
+    // Code's Provider API — the pay-per-token endpoint Command Code publishes
+    // for outside clients, which the Go plan does not include. Open models
+    // answer on chat completions and Claude models on Anthropic's Messages
+    // API, and the plugin chooses between them per model, so one entry covers
+    // both. The key is pasted once with `/connect`, and the account's plan
+    // decides which models appear; the package ships a separate build for
+    // OpenCode 2.x.
+    "@magpie-community/opencode-commandcode-auth@0.1.26",
+    "./plugins/verify",
+    // Refuses an `edit`/`write` whose path resolves outside the session's
+    // worktree and is not under /tmp (card #1113). The `permissions` path
+    // denies above never fired in this build, so a plugin is the only door: a
+    // throw from `execute.before` is the refusal. The shipped plan agent's
+    // `~/.opencode/plan` stays writable; the canonical checkout does not.
+    "./plugins/worktree-guard",
+    // Refuses a read, or a dispatch prompt, that carries a credential-shaped
+    // line in a diff handed to a review lane. The `*.env` ask matches a file
+    // name, so a `.diff` carrying an added `.env` line reaches the model
+    // provider unprompted (card #1212). This one reads the content, not the
+    // name, and refuses only text whose own bytes are a unified diff.
+    "./plugins/diff-secret-guard"
+  ],
+}

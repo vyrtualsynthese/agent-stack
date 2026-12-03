@@ -1,0 +1,29 @@
+#!/bin/sh
+# The post-edit Ruff formatter, gated on the edited file's own configuration.
+#
+# Ruff's rules are the project's, not this repository's: it rewrites the whole
+# file, so a repository written to another width has its first edit restyled
+# end to end (card 1046). This runs the pinned formatter only where the file is
+# already governed by a Ruff config — `ruff.toml`, `.ruff.toml`, or `[tool.ruff]`
+# in `pyproject.toml`, in the file's directory or a parent.
+#
+# Which config governs the file is Ruff's answer, not ours: `check --show-settings`
+# prints a `Settings path:` line only when one is found, so discovery cannot
+# drift from the formatter it gates. Ruff reads that config from the directory
+# it runs in, not from the file it is given — measured on 0.14.5, a file under a
+# configured tree asked about from elsewhere answers with the caller's config —
+# so the query and the format both run in the file's own directory, and the
+# question and the rewrite cannot disagree.
+#
+# Every path exits 0. A non-zero exit makes OpenCode try the next formatter, the
+# built-in `uv`, which formats `.py` as well — "not opted in" must be a success
+# that did nothing. Measurements: docs/agent-formatter-lsp-trial.md.
+#
+# `--` on both commands and `dirname`/`basename` themselves, because a file may
+# be named `-odd.py`: without it `dirname` reports an option error, and Ruff
+# reads the name as a flag.
+[ -n "$1" ] && [ -f "$1" ] || exit 0
+dir=$(dirname -- "$1") && base=$(basename -- "$1") || exit 0
+cd "$dir" || exit 0
+uvx ruff@0.14.5 check --show-settings -- "$base" 2>/dev/null | grep -q '^Settings path:' || exit 0
+uvx ruff@0.14.5 format --quiet -- "$base" || exit 0
