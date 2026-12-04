@@ -1,53 +1,74 @@
 # agent-stack
 
-The OpenCode stack: the standing rules, the skills, the agent definitions, the plugins and the
-commands. Host facts — the model gateway, the secret paths, the board rules — and the instance's
-own OpenCode configuration (the server config, the terminal config, the profiles, the themes and
-the quota panel's settings) live in the `config` repository that installs this one.
+The standing rules, the skills, the subagent roles, the harness adapters, the plugins and the
+commands. It is plain Markdown: nothing is generated, nothing is built, and a skill body lives in one
+place forever.
 
-The skills are centralised here, including the ones that name the board, a homelab or a stream.
-A private customisation is a wrapper skill in the instance overlay, and a project loads only the
-extra skills its own `skills` array lists.
+It runs on OpenCode and on the other well-known coding agents, because a skill names an action —
+*read a file*, *dispatch a role* — and an adapter page says what that action is called on your
+harness. A harness with no way to start a subagent still runs every workflow: it says so once, then
+does the steps itself.
 
-Some skills still carry this instance's paths and board names; they are migrated as they are, and
-templating them is tracked on the board.
+## For humans
 
-## What is here
+**What it is.** A shared agent stack: rules a session reads (`AGENTS.md`), skills it loads when the
+description matches, roles a workflow can hand a step to, and one page per harness translating the
+actions. The instance-specific half — the model gateway, the secret paths, the board, the OpenCode
+configuration — is not here; the `config` repository owns it and installs this one at a pinned tag.
 
-| path | what it holds |
+**Read first.** [`docs/skills/index.md`](docs/skills/index.md) lists every skill and when to use it.
+[`docs/workflows/index.md`](docs/workflows/index.md) lists the orders a piece of work can take, each
+with a flow graph. [`docs/harnesses/index.md`](docs/harnesses/index.md) says which agents are
+supported and how well.
+
+**Install.** `config` owns the instance: it pins this repository at a tag in
+`config/vendor/agent-stack`, links the shareable files into its own `opencode/` directory, and
+supplies the machine's own configuration — `opencode.jsonc`, `cli.json`, `opencode-mem.jsonc`,
+`profiles/`, `themes/` and `opencode-quota/` — beside them. OpenCode reads the merged result from
+`~/.config/opencode`, so a shared rule and a host fact never share a file. To install on another
+harness, follow that harness's page under `adapters/`.
+
+**Update.** A change lands on a feature branch and reaches `main` by pull request; a release is a tag
+`vX.Y.Z`. The instance moves its pin deliberately, one tag at a time. This repository has no
+`develop` branch.
+
+**Run the checks.** `npm test` — the plugins' tests plus `tests/stack.test.mjs`, which guards the
+invariants a reviewer would otherwise have to remember.
+
+### Dependencies
+
+Three things are dependencies, not part of this repository. A workflow names them at the step that
+needs them; nothing here restates what they say.
+
+| dependency | owns |
 |---|---|
-| `AGENTS.md` | the standing rules, read at the start of every session |
-| `skills/` | the skills, including the ones that name the board, a homelab or a stream |
-| `plugins/` | `verify`, `worktree-guard` and `diff-secret-guard` |
-| `commands/` | the slash commands |
+| **superpowers** | brainstorming, writing plans, test-driven development, the review loop, verification, finishing a branch |
+| **`security-audit`** | every security reading, its profiles and its budget. Cloned at a pinned commit by the instance. |
+| **`modern-web-guidance`** | every browser-facing rule: HTML, CSS, client-side JavaScript, accessibility, performance. Copied into the instance's overlay. |
 
-The OpenCode configuration files are not here. `opencode.jsonc`, `opencode-mem.jsonc`, `cli.json`,
-the profiles, the themes and `opencode-quota/settings.jsonc` belong to the instance, so `config`
-owns them.
+## For agents
 
-It is installed at a pinned tag by `config`'s `./setup`. The live `~/.config/opencode` directory and
-the instance's own configuration files are `config`'s, not this repository's; this repository
-supplies only the shareable files listed above.
+**Where the skills are.** `skills/<name>/SKILL.md`. Read the frontmatter `description` and load the
+body when it matches the work; that description is the routing key, and this repository keeps no
+second copy of it that could disagree.
 
-## Develop
+**The action vocabulary.** `skills/dispatch-roles/SKILL.md` lists the twelve actions a skill or a
+workflow may name — `read a file`, `run a shell command`, `load a skill`, `dispatch a role`, and the
+rest. A skill body never names a harness tool. Your harness's page under `adapters/` is the authority
+on what each action is called there.
 
-```sh
-node --test plugins/*/*.test.mjs
-```
+**Roles.** A role is a subagent contract in `skills/dispatch-roles/references/<role>.md`. An agent
+file for any harness is a header plus one line: load the `dispatch-roles` skill and follow the role's
+reference. Never copy the body — two copies mean one is stale and nobody knows which ran.
 
-The two upstream skills this stack used to pin as submodules now belong to the instance: `config`
-copies `modern-web-guidance` into its own overlay and clones `security-audit` at a recorded commit.
-A refresh of either is a change in `config`, not here.
+**No nesting.** OpenCode and Gemini CLI both refuse to let a subagent start another one, so a
+workflow never nests. The session that runs the workflow does every dispatch.
 
-A change lands on a feature branch and reaches `develop` by pull request; `develop` reaches `main`
-by a release pull request, and a release is a tag `vX.Y.Z`. The instance moves its pin
-deliberately, one tag at a time.
+**When there is no dispatcher.** Say once, *running inline — this workflow works better with
+subagents*, then do the step in the session. Signal, never stop.
 
-## Install
-
-`config` owns the instance. It pins this repository at a tag in
-`config/vendor/agent-stack`, links or copies the shareable files into its own `opencode/` directory,
-and supplies the machine's own OpenCode configuration — `opencode.jsonc`, `cli.json`,
-`opencode-mem.jsonc`, `profiles/`, `themes/` and `opencode-quota/` — from that directory. OpenCode
-reads the merged result from `~/.config/opencode`, so a shared rule and a host fact never share a
-file.
+**The invariants are tested.** `npm test` checks that every role reference is complete and leaf-only,
+that every agent file is a pointer rather than a copy, that every adapter page carries its fact
+table, that no shared skill names a personal path, that the catalogue lists every skill with its own
+description, that every workflow page's table and graph agree, and that this README serves humans
+before agents.

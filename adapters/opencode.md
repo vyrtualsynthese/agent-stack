@@ -1,0 +1,35 @@
+# OpenCode
+
+Proven on this machine.
+
+| fact | value |
+|---|---|
+| skills | project `.opencode/skills`, user `~/.config/opencode/skills` (also reads `.claude/skills`, `.agents/skills`) |
+| agent file | `.opencode/agents/<id>.md`; user `~/.config/opencode/agents/<id>.md` |
+| dispatch | the `subagent` tool, with `agent` and `prompt` |
+| nesting | no: a child cannot dispatch another child |
+| permissions | ordered `{action, resource, effect}` rules; last match wins |
+| instructions | `AGENTS.md` |
+
+When this harness has no dispatch action for the step at hand, say "running inline — this workflow
+works better with subagents" once and run the step in the session.
+
+## Agent file
+
+```markdown
+---
+description: <the role's own description, verbatim>
+mode: subagent
+---
+
+Load the `dispatch-roles` skill and follow its `<role>` reference. You are that role.
+```
+
+The model and permissions are not in this file. The instance's `opencode.jsonc` sets `agents.<id>`
+with `model` and the permission list, and OpenCode merges the two when the ids match.
+
+## Install
+
+Install the skills where the `skills` row names, and write one agent file per role from the block
+above. Nothing here is generated: copy the text, change the header, keep the body to the single
+pointer line.

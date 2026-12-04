@@ -16,11 +16,13 @@ no reach.
 
 ## Read first
 
-1. `/home/vsynthese/projets/scripts/creator/analytics/context.md`: the numbers, the hard no list,
-   what the data cannot answer. Check the snapshot date; if it is over a month old, run
-   `python3 scripts/analytics/fetch.py` before writing.
-2. `/home/vsynthese/projets/scripts/creator/brand/voice.md` and `voice-examples.md`: the registers.
-3. `/home/vsynthese/projets/scripts/creator/texts/`: the shipped copy, for the tone already in use.
+Read these from the project root. The project's own `AGENTS.md` names where the project lives; this
+skill carries no personal path, so it runs wherever that project is checked out.
+
+1. `analytics/context.md`: the numbers, the hard no list, what the data cannot answer. Check the
+   snapshot date; if it is over a month old, run `python3 scripts/analytics/fetch.py` before writing.
+2. `brand/voice.md` and `brand/voice-examples.md`: the registers.
+3. `texts/`: the shipped copy, for the tone already in use.
 
 ## Scope
 
