@@ -144,7 +144,7 @@ stalls, the board's host, `api.github.com` and every other lookup fail together.
   directory, outside the audited target and outside `docs/`. The docs site only
   says how to ask the operator for a copy. This is the instance's publishing
   policy, not the upstream skill's line, which is why it lives here now that the
-  skill arrives as a submodule.
+  skill is a clone `config` records and pins outside its tree.
 
 - A security pass keeps its judgment in the session and sends its reading to
   `auditor`: one diff, or a bounded set of paths when there is no diff. It is
