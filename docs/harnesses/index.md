@@ -28,5 +28,5 @@ acceptance test; tier 2 gets a page and native mode; tier 3 gets the skills and 
 so in its page. **Proven** is what has actually been run. The two are different questions, which is
 why a tier-1 row can read "unverified here" and still be tier 1.
 
-Tier 1 is claimed only after its acceptance run passes: a fresh session, a small task, and the first
+An acceptance run is what earns the "proven here" value: a fresh session, a small task, and the first
 dispatch naming the role the workflow names. Until then the page keeps the marker.

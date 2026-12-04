@@ -9,7 +9,7 @@ a slot as it frees. The order itself is the `backlog-sweep` skill; this page is 
 
 ## Steps
 
-| step | skill it loads | gate (the edge label) | artifact | role |
+| step | skill it loads | gate | artifact | role |
 |---|---|---|---|---|
 | 1 | `backlog-sweep` | the operator names the number of sessions | the order and the slot count | `explore` |
 | 2 | `task-workflow` | `vk take` answers a card and it is claimed (**instance**) | the card and its worktree | `implementer` |

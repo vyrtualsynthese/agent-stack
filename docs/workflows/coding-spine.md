@@ -10,7 +10,7 @@ this page only says the order and who does what.
 
 ## Steps
 
-| step | skill it loads | gate (the edge label) | artifact | role |
+| step | skill it loads | gate | artifact | role |
 |---|---|---|---|---|
 | 1 | `brainstorming` | the operator agrees on what is being built, before a line of code | the agreed problem | `explore` |
 | 2 | `writing-plans` | the plan names each file, the test that proves it and the commit | the plan | `explore` |
@@ -32,9 +32,9 @@ flowchart TD
   R -->|no blocking finding| V[<b>implementer</b><br/>goal: verification on the actual tree]
   V -->|tree passes| D[<b>reviewer-deep</b><br/>goal: does the branch hold against its spec]
   D -->|approved| F[<b>implementer</b><br/>goal: rebased, pushed, pull request open]
-  I -. loads .-> SK1[test-driven-development]
-  R -. loads .-> SK2[requesting-code-review]
-  V -. loads .-> SK3[verification-before-completion]
+  I -. loads .-> SK3
+  R -. loads .-> SK4
+  V -. loads .-> SK5
   subgraph loaded [skills this workflow loads]
     SK1[brainstorming]
     SK2[writing-plans]

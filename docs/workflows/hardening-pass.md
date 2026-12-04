@@ -10,7 +10,7 @@ its shape.
 
 ## Steps
 
-| step | skill it loads | gate (the edge label) | artifact | role |
+| step | skill it loads | gate | artifact | role |
 |---|---|---|---|---|
 | 1 | `hardening-pass` | the scope and the axes are written before a reader starts | the axis list and the budget | `explore` |
 | 2 | `hardening-pass` | each axis has one reader and is read once | one findings block per axis | `axis-reader` |
