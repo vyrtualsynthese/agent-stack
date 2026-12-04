@@ -21,8 +21,6 @@ templating them is tracked on the board.
 | `vendor/` | pinned upstream skills as submodules: `modern-web-guidance` (GoogleChrome, Apache-2.0) and `security-audit` (Cloudflare, MIT) |
 | `plugins/` | `verify`, `worktree-guard` and `diff-secret-guard` |
 | `commands/` | the slash commands |
-| `bin/ruff-gate` | the formatter gate the config references |
-| `bin/git-credential-github` | the git credential helper for `github.com`: prints the token from the environment, fails loudly when it is unset |
 
 The OpenCode configuration files are not here. `opencode.jsonc`, `opencode-mem.jsonc`, `cli.json`,
 the profiles, the themes and `opencode-quota/settings.jsonc` belong to the instance, so `config`
