@@ -119,6 +119,10 @@ Skills and workflows use these verbs and nothing else:
 `find files by name` · `fetch a URL` · `search the web` · `load a skill` · `create a todo` ·
 **`dispatch a role`** · `ask the human a question`
 
+A skill whose whole subject is one harness's runner is **harness-coupled**: it says so in its opening
+paragraph, and that marking is the only exception to "a skill body never names a tool". Today two are
+marked, `backlog-sweep` and `hardening-pass`; porting them is separate work.
+
 "Dispatch a role" carries the role id and the prompt. The adapter says what that is on its harness,
 or that there is none.
 
@@ -284,6 +288,10 @@ incidents, and the regression test in 9.4 compares the effective rules, not just
 
 **Tier 1** gets a pointer file, an adapter page and an acceptance test. **Tier 2** gets an adapter
 page and native mode. **Tier 3** gets the skills and native mode, and the docs say so.
+
+A tier is the support this repository commits to; it is not a claim that the test has run. Every
+table therefore carries a second column, "proven here", and a page keeps "unverified here" until the
+acceptance run is recorded in a pull request.
 
 Codex is tier 2 until its agent file format is verified. Only OpenCode, Claude Code and Codex are
 installed on this machine, so only those can pass a test in v1; the rest are written from their docs
