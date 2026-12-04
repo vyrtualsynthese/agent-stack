@@ -371,14 +371,16 @@ so an open finding on another card does not fail this handover. This scopes the 
 waive the project audit: `--project <id>` without `--task` still judges the whole board and remains
 the full-board pass.
 
-**The audit.** `opencode/skills/vikunja-board/audit.py` is read-only. From a session in another
-repository it is `python3 ~/.opencode/skills/vikunja-board/audit.py`, because
-`~/.config/opencode` is a symlink to this repository's `opencode/`; `vk move` finds it the same way,
-from its own location. `--project <id|name>` checks one project, `--all` checks every board project
-except `alerts`, and `--project <p> --task <id>` checks one card together with the project-level
-findings that apply to every card; exit 1 is a finding, 0 is clean, 2 is a missing token or a target
-that is not a board. It never fixes anything — the recipes above do. A finding the operator accepted
-lives in `waivers.txt` beside it.
+**The audit.** `skills/vikunja-board/audit.py` is read-only. From a session in the instance it is
+`python3 ~/.opencode/skills/vikunja-board/audit.py`. The board modules it imports — `cardstate`,
+`cardbody`, `handover`, `pager` and `waiting` — stay in the instance's `opencode/board`, so the script
+looks for them in this order: `$VIKUNJA_BOARD_DIR`, the old in-repo `opencode/board`, the `board`
+directory beside the installed `vk` command, then `~/.opencode/board`. `vk move` finds the audit the
+same way, from its own location. `--project <id|name>` checks one project, `--all` checks every board
+project except `alerts`, and `--project <p> --task <id>` checks one card together with the
+project-level findings that apply to every card; exit 1 is a finding, 0 is clean, 2 is a missing token
+or a target that is not a board. It never fixes anything — the recipes above do. A finding the
+operator accepted lives in `waivers.txt` beside it.
 
 **Bodies are strict** (`additionalProperties: false`): one field too many is a `422`. The bucket move
 takes `task_id` **only** — the column and the view are in the URL.

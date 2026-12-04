@@ -13,6 +13,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import sys
 import urllib.error
 import urllib.request
@@ -21,9 +22,37 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, NamedTuple, Optional, Set, Tuple
 
 BASE = "https://vikunja.kub.internal/api/v2"
+# The board modules are the instance's, not this repository's: `audit.py` is the
+# shared skill and the code it checks the board with stays private. Name that
+# directory with `VIKUNJA_BOARD_DIR`, or let one of the conventional homes
+# answer: the old in-repo layout, the `board` beside the installed `vk`, then
+# the instance's `~/.opencode/board` link.
+def _board_dir() -> Optional[Path]:
+    candidates: List[Path] = []
+    if os.environ.get("VIKUNJA_BOARD_DIR"):
+        candidates.append(Path(os.environ["VIKUNJA_BOARD_DIR"]).expanduser())
+    candidates.append(Path(__file__).resolve().parents[2] / "board")
+    vk = shutil.which("vk")
+    if vk:
+        candidates.append(Path(vk).resolve().parents[1] / "board")
+    candidates.append(Path.home() / ".opencode" / "board")
+    for candidate in candidates:
+        if (candidate / "cardstate.py").is_file():
+            return candidate
+    return None
+
+
+_BOARD = _board_dir()
+if _BOARD is None:
+    print(
+        "audit: no board modules found; set VIKUNJA_BOARD_DIR to the directory "
+        "holding cardstate.py (the instance's opencode/board)",
+        file=sys.stderr,
+    )
+    raise SystemExit(2)
 # The one statement of what "done" means, shared with `vk`. The column is the
 # authority and the raw flag is only a hint; see `cardstate`.
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "board"))
+sys.path.insert(0, str(_BOARD))
 import cardbody  # noqa: E402 — beside `packs` and `workflow`, imported after the path
 import cardstate  # noqa: E402 — beside `packs` and `workflow`, imported after the path
 import handover  # noqa: E402 — the facts and their shapes, shared with `vk`
