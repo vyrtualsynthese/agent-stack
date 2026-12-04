@@ -22,13 +22,17 @@ from typing import Any, Callable, Dict, Iterable, List, NamedTuple, Optional, Se
 # The board modules are the instance's, not this repository's: `audit.py` is the
 # shared skill and the code it checks the board with stays private. Name that
 # directory with `VIKUNJA_BOARD_DIR`, or let one of the conventional homes
-# answer: the old in-repo layout, the `board` beside the installed `vk`, then
-# the instance's `~/.opencode/board` link.
+# answer: `board/` or `opencode/board/` at any ancestor of this file (the
+# in-repo layout, and the checkout that carries this skill as a submodule), the
+# `board` beside the installed `vk`, then the instance's `~/.opencode/board`.
 def _board_dir() -> Optional[Path]:
     candidates: List[Path] = []
     if os.environ.get("VIKUNJA_BOARD_DIR"):
         candidates.append(Path(os.environ["VIKUNJA_BOARD_DIR"]).expanduser())
-    candidates.append(Path(__file__).resolve().parents[2] / "board")
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        candidates.append(parent / "opencode" / "board")
+        candidates.append(parent / "board")
     vk = shutil.which("vk")
     if vk:
         candidates.append(Path(vk).resolve().parents[1] / "board")
