@@ -1,8 +1,8 @@
 """audit — the read-only check of the board contract.
 
-One door: the REST v2 API with the bot's token. The loader turns Vikunja's
-JSON into plain card dicts; the checks are pure functions over those dicts,
-so every rule is tested from a fixture with no network.
+One door: the shared `client.Api` transport, with the bot's token. The loader
+turns Vikunja's JSON into plain card dicts; the checks are pure functions over
+those dicts, so every rule is tested from a fixture with no network.
 
 Exit 0 when the board is clean, 1 on any active finding, 2 when the token is
 missing or the target is not a board. It fixes nothing: the skill's recipes
@@ -10,18 +10,15 @@ do, and a waiver in `waivers.txt` records a finding the operator accepted.
 """
 
 import argparse
-import json
 import os
 import re
 import shutil
 import sys
 import urllib.error
-import urllib.request
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, NamedTuple, Optional, Set, Tuple
 
-BASE = "https://vikunja.kub.internal/api/v2"
 # The board modules are the instance's, not this repository's: `audit.py` is the
 # shared skill and the code it checks the board with stays private. Name that
 # directory with `VIKUNJA_BOARD_DIR`, or let one of the conventional homes
@@ -55,6 +52,7 @@ if _BOARD is None:
 sys.path.insert(0, str(_BOARD))
 import cardbody  # noqa: E402 — beside `packs` and `workflow`, imported after the path
 import cardstate  # noqa: E402 — beside `packs` and `workflow`, imported after the path
+import client  # noqa: E402 — the board's one transport, shared with `vk`
 import handover  # noqa: E402 — the facts and their shapes, shared with `vk`
 import pager  # noqa: E402 — the board read both `vk` and the audit use
 import waiting  # noqa: E402 — the gate for a card that cannot start yet
@@ -786,21 +784,6 @@ def apply_waivers(
     return active, waived, stale
 
 
-def fetch_json(path: str) -> Any:
-    token = os.environ["VIKUNJA_MCP_TOKEN"]
-    request = urllib.request.Request(
-        BASE + path,
-        headers={"Authorization": "Bearer " + token, "Accept": "application/json"},
-    )
-    try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            return json.loads(response.read().decode("utf-8"))
-    except urllib.error.HTTPError as error:
-        body = error.read().decode("utf-8", "replace")[:300]
-        print("GET %s answered %s: %s" % (path, error.code, body), file=sys.stderr)
-        raise SystemExit(2)
-
-
 def _all_tasks(fetch: Fetcher, project_id: int) -> List[Dict[str, Any]]:
     path = "/projects/%d/tasks?per_page=1000" % project_id
     data = fetch(path)
@@ -910,11 +893,11 @@ def main(argv: Optional[Iterable[str]] = None, fetch: Optional[Fetcher] = None) 
     board refusing a card, so a DNS or connection failure that exits 1 with an
     empty stdout makes a handover report "the audit refuses card N:" with
     nothing after it (#1311). The read is therefore wrapped here, where both a
-    real `fetch_json` and a stubbed `fetch` pass through.
+    real `Api.get` and a stubbed `fetch` pass through.
     """
     try:
         return _run(argv, fetch)
-    except urllib.error.URLError as error:
+    except (client.BoardError, urllib.error.URLError) as error:
         print("the audit could not reach the board: %s" % error, file=sys.stderr)
         return 2
 
@@ -941,7 +924,7 @@ def _run(argv: Optional[Iterable[str]] = None, fetch: Optional[Fetcher] = None) 
             file=sys.stderr,
         )
         return 2
-    fetch = fetch or fetch_json
+    fetch = fetch or client.Api().get
 
     projects = pager.items(fetch("/projects"))
     tasks_by_project = {}
