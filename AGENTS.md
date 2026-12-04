@@ -140,6 +140,12 @@ stalls, the board's host, `api.github.com` and every other lookup fail together.
   cannot fund the reconnaissance calls, the critics and at least one verifier
   launches nothing — record the run incomplete and say no audit ran.
 
+- A full security audit's record is never published: it stays in its output
+  directory, outside the audited target and outside `docs/`. The docs site only
+  says how to ask the operator for a copy. This is the instance's publishing
+  policy, not the upstream skill's line, which is why it lives here now that the
+  skill arrives as a submodule.
+
 - A security pass keeps its judgment in the session and sends its reading to
   `auditor`: one diff, or a bounded set of paths when there is no diff. It is
   not a hunter and owns no ledger unit (one line of the coverage plan that names
