@@ -204,6 +204,12 @@ file and the line, the same way the security axis's findings do. It gives four f
 A page under `docs/` that is in no nav entry is a finding of its own: nothing on the site links to it
 (R14, in the rules page linked below).
 
+`docs/superpowers/` is a record directory, not a page set: a design or plan stays only while a live
+page, a test or code cites its path (the rule is in `docs/development.md`). Count the records no file
+outside the directory names and file one card to retire the uncited ones — never delete one in the
+pass, which changes nothing. A record carrying the pass's own date was written by a running session
+and is left out of the count.
+
 **The documentation axis has a report.** In a project repository that carries the scripts,
 `python3 hack/check_docs_staleness.py` prints every page whose sources moved after the date the page
 was verified; file one card per pair it prints, and never refresh the page in the pass. The rule is R15
@@ -216,9 +222,10 @@ describes, and say in the report which pages were read.
 
 **The board axis is the audit.** Run
 `python3 ~/.opencode/skills/vikunja-board/audit.py --project <id>` read-only when the axis
-starts — the absolute path, because the pass runs in another repository's checkout — and file one card
-per finding it prints — or cite the card that already covers it, under the same dedupe as every other
-axis. The audit is the axis's reading, not only the count in the closing report, because its checks
+starts — the absolute path, because the pass runs in another repository's checkout — and file its
+strongest one or two findings as cards — or cite the card that already covers one, under the same
+dedupe as every other axis — putting every other finding it prints into the roll-up card (§8). The
+audit is the axis's reading, not only the count in the closing report, because its checks
 are board findings: check 11 is a card's place in the column, above a card it waits on or below a
 higher-priority one, and `vk move` refuses a card the audit flags. A pass that leaves those unnamed
 leaves the next session stuck on a board the pass said was clean.
@@ -376,14 +383,19 @@ The title is one imperative sentence: "Protect main and develop on GitHub".
 
 **A priority 5 or 3 card is read a second time before it is filed.** Write the card's title, body and
 priority, then dispatch one `critic` with that text and the repository path, and with no sight of the
-axis report it came from. It is read-only and has no shell, so the text has to carry the evidence it
-is asked to check; it answers in one line, `Confirm:` or `Reject: <reason>`, on three questions:
+axis report it came from. The card does not exist on the board yet: hold the title, body and priority
+in the session, and do not run `vk new` until the critic has answered — unchanged on `Confirm:`,
+corrected on `Reject:`. Filing first and repairing the card afterwards leaves the board briefly
+carrying the high card the pass did not mean to file, which is the failure the second read exists to
+prevent. It is read-only and has no shell, so the text has to carry the evidence it is asked to
+check; it answers in one line, `Confirm:` or `Reject: <reason>`, on three questions:
 whether the finding is still in the tree it can read, whether the evidence the card cites says what
 the card says, and whether the priority is the one §6 gives it.
 
 A `Confirm:` files the card with `vk new` unchanged. A `Reject:` is the session's to act on before
 filing — correct the body or the priority, or drop the card and say so in the report — and it buys no
-second call. One call per card at most: a `critic` that returns nothing or fails is recorded as
+second call: the corrected card is filed on the session's judgement, and the correction is not a
+second read. One call per card at most: a `critic` that returns nothing or fails is recorded as
 `not re-read` rather than retried. Cards at priority 2 and 1 are not re-read; severity is where a
 wrong card costs a session, and one call per card at most is the ceiling this section sets.
 
@@ -418,6 +430,10 @@ session files at most the profile's number across all five axes, and the "remain
 counts inside that total — when it is needed it is the last card, so a twelve-card pass is eleven
 findings plus the roll-up.
 
+The ceiling buys the reading the operator asked for, and board meta-work never takes it. The board
+axis's cap is in §4: its overflow goes to the roll-up card even when the pass is far under the
+ceiling, one line each, never cards of its own, and it counts inside the total like every other card.
+
 If you have to stop before the ceiling, file what is in hand before stopping.
 
 ## 9. Report back
@@ -428,8 +444,9 @@ reader returns those lines as its `Posture:` block, and the report copies them u
 pass did not answer is a check it did not read.
 
 Run `python3 ~/.opencode/skills/vikunja-board/audit.py --project <id>` again after filing, and
-name every finding it prints in the report, filed or cited, with the card that covers it: a count on
-its own leaves the finding nobody filed blind, which is how a column came to refuse moves.
+name every finding it prints in the report, filed, cited, or in the roll-up, with the card that
+covers it: a count on its own leaves the finding nobody filed blind, which is how a column came to
+refuse moves.
 
 Before the report, write the pass's own record to the memory store: the date, the profile, the
 repository, the card ids filed, the weight, and what was deliberately skipped, tagged `hardening-pass`
@@ -442,3 +459,20 @@ existing cards you cited instead of duplicating. It also carries the second read
 priority 5 or 3, `re-read — confirm`, `re-read — rejected, <what changed>` or `not re-read — <why>`,
 and one line naming the cards at priority 2 or 1 that were not re-read because severity does not fund
 it. A pass with three priority-5 cards therefore spends three extra calls and says so in three lines.
+
+## 10. Continuous improvement
+
+The pass does not end with the report. Its last step reads the pass itself: which step was skipped,
+reordered or paid for twice, and what would have made this run cheaper or more correct? The answer is
+part of the deliverable, not a note left in the session.
+
+- Name the step and its cost in one line, with the evidence: the empty submodule that made 146 tests
+  look broken, the card filed before its second read, the axis skill not loaded.
+- File a card in the repository that owns the fix, under the same dedupe and priority rules as any
+  other finding. A pass mechanic belongs to the board that carries this skill; a `vk` behaviour
+  belongs to the `vikunja-board` board; a harness defect belongs to the board that already tracks the
+  harness.
+- Do not edit this skill in the same pass unless the operator asked for the change. A pass that fixes
+  its own rule produces a diff nobody chose, which is the rule at the top of this page. When the
+  operator does ask, make the edit on a branch, run the suite, and hand it over like any other change.
+- Put the lesson in the memory record's trap line, so the next pass reads it before its first command.
