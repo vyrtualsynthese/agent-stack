@@ -1,0 +1,33 @@
+# Workflows
+
+A workflow is the order a piece of work takes: which step runs when, which role does it, the skill
+that step loads, and the gate that lets the next one start. A page here carries the order and the
+flow graph, never the prompt text — that lives in the skill the step names, once.
+
+Every page opens with the same rule:
+
+> **Capability check.** Dispatch a role when this harness has one. When it does not, say once
+> "running inline — this workflow works better with subagents", then do each step yourself in this
+> session, keeping the order, the gates and the report.
+
+## The workflows
+
+| workflow | what it does | owned by |
+|---|---|---|
+| [Backlog sweep](backlog-sweep.md) | works many cards at once, one fresh session per card | `backlog-sweep` skill, the board |
+| [Hardening pass](hardening-pass.md) | reads a repository across axes and files cards; changes nothing | `hardening-pass` skill |
+| [Task workflow](task-workflow.md) | takes one card from read to handover | `task-workflow` skill, the board |
+| [Coding spine](coding-spine.md) | brainstorm, plan, build, review, verify, finish | superpowers |
+
+## What "role" means
+
+A role is a subagent with a written contract. The contract is `skills/dispatch-roles/references/<role>.md`,
+loaded through the `dispatch-roles` skill. The workflow names the role; the harness says how to start
+one. A workflow never nests: the session that runs it does every dispatch, and the role it starts
+does the work inline.
+
+## Instance steps
+
+Some steps are the instance's, not this repository's: claiming a card, moving it, writing the memory
+summary, opening the pull request. They are marked **instance** below and link to the instance's
+`AGENTS.md`, which owns them. This repository ships the skills; it does not ship the board.
