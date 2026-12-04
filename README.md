@@ -18,7 +18,6 @@ templating them is tracked on the board.
 |---|---|
 | `AGENTS.md` | the standing rules, read at the start of every session |
 | `skills/` | the skills, including the ones that name the board, a homelab or a stream |
-| `vendor/` | pinned upstream skills as submodules: `modern-web-guidance` (GoogleChrome, Apache-2.0) and `security-audit` (Cloudflare, MIT) |
 | `plugins/` | `verify`, `worktree-guard` and `diff-secret-guard` |
 | `commands/` | the slash commands |
 
@@ -33,12 +32,12 @@ supplies only the shareable files listed above.
 ## Develop
 
 ```sh
-git submodule update --init --recursive
 node --test plugins/*/*.test.mjs
 ```
 
-The two submodules are pinned commits, not branches: refresh one by checking out the new commit
-inside `vendor/<name>` and committing the changed gitlink here.
+The two upstream skills this stack used to pin as submodules now belong to the instance: `config`
+copies `modern-web-guidance` into its own overlay and clones `security-audit` at a recorded commit.
+A refresh of either is a change in `config`, not here.
 
 A change lands on a feature branch and reaches `develop` by pull request; `develop` reaches `main`
 by a release pull request, and a release is a tag `vX.Y.Z`. The instance moves its pin
