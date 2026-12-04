@@ -1,0 +1,985 @@
+"""audit — the read-only check of the board contract.
+
+One door: the REST v2 API with the bot's token. The loader turns Vikunja's
+JSON into plain card dicts; the checks are pure functions over those dicts,
+so every rule is tested from a fixture with no network.
+
+Exit 0 when the board is clean, 1 on any active finding, 2 when the token is
+missing or the target is not a board. It fixes nothing: the skill's recipes
+do, and a waiver in `waivers.txt` records a finding the operator accepted.
+"""
+
+import argparse
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.request
+from html.parser import HTMLParser
+from pathlib import Path
+from typing import Any, Callable, Dict, Iterable, List, NamedTuple, Optional, Set, Tuple
+
+BASE = "https://vikunja.kub.internal/api/v2"
+# The one statement of what "done" means, shared with `vk`. The column is the
+# authority and the raw flag is only a hint; see `cardstate`.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "board"))
+import cardbody  # noqa: E402 — beside `packs` and `workflow`, imported after the path
+import cardstate  # noqa: E402 — beside `packs` and `workflow`, imported after the path
+import handover  # noqa: E402 — the facts and their shapes, shared with `vk`
+import pager  # noqa: E402 — the board read both `vk` and the audit use
+import waiting  # noqa: E402 — the gate for a card that cannot start yet
+
+KIND_LABELS = ("task", "feature", "story")
+OPEN_COLUMNS = ("Backlog", "Doing", "Validation")
+CONTRACT_BUCKETS = ("Idea", "Shaping", "Backlog", "Doing", "Validation", "Done")
+# Vikunja flips `done` from the move alone, by comparing the target bucket to the
+# view's `done_bucket_id`; check 15 is what keeps that id pointing at this bucket.
+DONE_BUCKET = "Done"
+CHANGE_DATE = "2026-11-26"
+# The handover-facts rule ships after the cards already in Validation wrote
+# theirs, so it judges only what is written from 2026-12-01 on.
+HANDOVER_FACTS_DATE = "2026-11-30"
+ALERTS = ("alerts", 9)
+EMPTY_DATE = "0001-"
+FROZEN_COLOUR = "6e7781"
+OPERATOR_ID = 1
+DURABLE_REFS = ("develop", "main", "master")
+GITHUB_REF = re.compile(
+    r"github\.com/[^/\s\"'<>]+/[^/\s\"'<>]+/(?:tree|blob)/([^/\s\"'<>?#]+)"
+)
+TASK_LINK = re.compile(r"/tasks/(\d+)")
+# The retired five-line block: the four keys as a header or a bold bullet, and
+# `docs` only as the migration's bold bullet, because a plain `Docs:` line is
+# still part of the contract.
+REMOVED_BLOCK_LINE = re.compile(
+    r"^\s*(?:[-*+]\s+)?(?:\*\*|__)?(repo|site|branch|pr)(?:\*\*|__)?:",
+    re.IGNORECASE,
+)
+REMOVED_BLOCK_BULLET = re.compile(
+    r"^\s*[-*+]\s+(?:\*\*|__)(docs)(?:\*\*|__)?:",
+    re.IGNORECASE,
+)
+# Both hosts: the board moved to kub.internal, and an older card still names kub.local.
+ABSOLUTE_TASK_LINKS = ("vikunja.kub.internal/tasks/", "vikunja.kub.local/tasks/")
+
+Fetcher = Callable[[str], Any]
+
+
+class Finding(NamedTuple):
+    """One defect: a card id (0 for a project) and the check that saw it."""
+
+    task_id: int
+    check: int
+    message: str
+
+
+def _is_empty_date(value: Any) -> bool:
+    return not value or str(value).startswith(EMPTY_DATE)
+
+
+def _as_list(value: Any) -> List[Any]:
+    return list(value) if value else []
+
+
+def normalize_task(
+    raw: Dict[str, Any],
+    bucket_titles: Dict[int, str],
+    description_markdown: Optional[str] = None,
+) -> Dict[str, Any]:
+    """One API task as the card dict every check reads.
+
+    `description` is the stored HTML, which check 2 needs to tell a converted
+    link from one written as characters. `description_markdown` is the same body
+    read with `?format=markdown`, which is what the operator edits and what the
+    budget counts; it falls back to the HTML when no such read was made.
+    """
+    related = raw.get("related_tasks") or {}
+    description = raw.get("description") or ""
+    return {
+        "id": int(raw["id"]),
+        "title": raw.get("title") or "",
+        "description": description,
+        "description_markdown": description
+        if description_markdown is None
+        else description_markdown,
+        "priority": int(raw.get("priority") or 0),
+        "percent_done": float(raw.get("percent_done") or 0.0),
+        "hex_color": raw.get("hex_color") or "",
+        "start_date": ""
+        if _is_empty_date(raw.get("start_date"))
+        else raw["start_date"],
+        "due_date": "" if _is_empty_date(raw.get("due_date")) else raw["due_date"],
+        "done": bool(raw.get("done")),
+        "done_at": "" if _is_empty_date(raw.get("done_at")) else raw["done_at"],
+        "reminders": _as_list(raw.get("reminders")),
+        "assignees": _as_list(raw.get("assignees")),
+        "labels": _as_list(raw.get("labels")),
+        "bucket": bucket_titles.get(raw.get("bucket_id"), ""),
+        "position": float(raw.get("position") or 0.0),
+        "related_tasks": {
+            "blocked": _as_list(related.get("blocked")),
+            "blocking": _as_list(related.get("blocking")),
+        },
+        "comments": [],
+    }
+
+
+def kind_of(card: Dict[str, Any]) -> Optional[str]:
+    for label in card["labels"]:
+        if label.get("title") in KIND_LABELS:
+            return label["title"]
+    return None
+
+
+def is_task(card: Dict[str, Any]) -> bool:
+    """A card the agent's surface owns — a kindless card counts as a task."""
+    return kind_of(card) not in ("feature", "story")
+
+
+def is_frozen(card: Dict[str, Any]) -> bool:
+    return any(label.get("title") == "frozen" for label in card["labels"])
+
+
+def is_open(card: Dict[str, Any]) -> bool:
+    """An open column and not already done: a finished card keeps no column rules.
+
+    The column is the authority and `done` is a hint (see `cardstate`), so a
+    card in `Backlog` or `Doing` that still carries a stale `done: true` is
+    audited like any other open card. A card in `Done` is history even when the
+    flag says false, which is the direction a dangling `done_bucket_id` leaves.
+    """
+    return card["bucket"] in OPEN_COLUMNS and not cardstate.is_done(
+        card["bucket"], card["done"]
+    )
+
+
+def check_1(card: Dict[str, Any]) -> List[Finding]:
+    if not is_open(card) or not is_task(card):
+        return []
+    missing = []
+    if kind_of(card) is None:
+        missing.append("no kind label")
+    if card["priority"] == 0:
+        missing.append("priority is 0")
+    if not missing:
+        return []
+    return [Finding(card["id"], 1, ", ".join(missing))]
+
+
+def check_12(project: Dict[str, Any]) -> List[Finding]:
+    if project["task_count"] == 0:
+        return []
+    if tuple(project["bucket_titles"]) == CONTRACT_BUCKETS:
+        return []
+    return [
+        Finding(
+            0,
+            12,
+            "project %r (%d): buckets are %s, expected the six in contract order"
+            % (project["title"], project["id"], project["bucket_titles"]),
+        )
+    ]
+
+
+def check_15(project: Dict[str, Any]) -> List[Finding]:
+    """The view's done bucket is its `Done` column, or `done` never flips.
+
+    Vikunja marks a card done from the move alone: `updateTaskBucket` compares
+    the target bucket against `ProjectView.DoneBucketID`, and a view whose id is
+    0 or names a bucket that no longer exists marks nothing. The move answers
+    200, the card sits in `Done`, and every read still says `done: false` — the
+    silent state a board was found in on 2026-12-01. Creating the six contract
+    buckets over a view's three seeded ones leaves exactly that: the seeded ids
+    dangle, so the check asks that the id names this view's own `Done` bucket.
+    """
+    if project["task_count"] == 0:
+        return []
+    if project["done_bucket_id"] == project["done_bucket"]:
+        return []
+    return [
+        Finding(
+            0,
+            15,
+            "project %r (%d): done_bucket_id is %d, not the view's Done bucket (%d); "
+            "a move into Done will not set the card done"
+            % (
+                project["title"],
+                project["id"],
+                project["done_bucket_id"],
+                project["done_bucket"],
+            ),
+        )
+    ]
+
+
+def check_2(card: Dict[str, Any]) -> List[Finding]:
+    """A description written without `format=markdown` stores Markdown as characters."""
+    description = card["description"]
+    if "](" in description and "<a " not in description:
+        return [Finding(card["id"], 2, "Markdown stored as characters, not a link")]
+    return []
+
+
+def check_3(card: Dict[str, Any]) -> List[Finding]:
+    """The block is gone: the project is the repository and the PR lives in a comment.
+
+    The stored HTML is read as text, so `<p>repo: …</p>` is seen, and the Markdown
+    body is scanned as written, so the bold bullet survives conversion without
+    taking a quoted `<p>repo: …</p>` example for a block line.
+    """
+    if not is_open(card) or not is_task(card):
+        return []
+    found = []
+    for body in (body_text(card["description"]), card["description_markdown"]):
+        for line in body.splitlines():
+            match = REMOVED_BLOCK_LINE.match(line) or REMOVED_BLOCK_BULLET.match(line)
+            if match:
+                key = match.group(1).lower() + ":"
+                if key not in found:
+                    found.append(key)
+    if not found:
+        return []
+    return [
+        Finding(
+            card["id"],
+            3,
+            "body carries the removed block line(s): %s" % ", ".join(found),
+        )
+    ]
+
+
+def check_10(card: Dict[str, Any]) -> List[Finding]:
+    """The body is 2,500 characters at most.
+
+    The measurement is `cardbody.problem`, the one `vk` refuses with, so the
+    writer and the audit agree; its docstring says what is counted and why.
+    """
+    if not is_open(card) or not is_task(card):
+        return []
+    # `normalize_task` fills this from the HTML when no Markdown read was made,
+    # so the fallback lives there once rather than again here.
+    found = cardbody.problem(card["description_markdown"])
+    return [Finding(card["id"], 10, found)] if found else []
+
+
+def check_4(card: Dict[str, Any]) -> List[Finding]:
+    """A branch has no durable URL, so a tree/blob link to one dies with the branch."""
+    body = card["description"]
+    refs: List[str] = []
+    for match in GITHUB_REF.finditer(body):
+        if match.group(1) in DURABLE_REFS:
+            continue
+        tail = re.match(r"[^\"'\s<>?#)]*", body[match.end() :])
+        ref = match.group(1) + (tail.group(0) if tail else "")
+        if ref not in refs:
+            refs.append(ref)
+    return [Finding(card["id"], 4, "links a branch `%s`" % ref) for ref in refs]
+
+
+def check_5(card: Dict[str, Any], instance_ids: Set[int]) -> List[Finding]:
+    """A card link is relative and resolves; the absolute host ties it to one machine."""
+    found: List[Finding] = []
+    body = card["description"]
+    host = next(
+        (link.split("/")[0] for link in ABSOLUTE_TASK_LINKS if link in body), ""
+    )
+    if host:
+        found.append(
+            Finding(
+                card["id"],
+                5,
+                "absolute %s link; a task link is /tasks/<id>" % host,
+            )
+        )
+    dead = sorted(
+        {
+            int(task_id)
+            for task_id in TASK_LINK.findall(body)
+            if int(task_id) not in instance_ids
+        }
+    )
+    if dead:
+        found.append(
+            Finding(
+                card["id"],
+                5,
+                "dead card link(s): %s"
+                % ", ".join("/tasks/%d" % task_id for task_id in dead),
+            )
+        )
+    return found
+
+
+def check_6(card: Dict[str, Any]) -> List[Finding]:
+    """Frozen records, on the card: when, until when, and a reminder that brings it back."""
+    if not is_frozen(card) or card["bucket"] == "Done":
+        return []
+    missing = []
+    if not card["start_date"]:
+        missing.append("start_date")
+    if not card["due_date"]:
+        missing.append("due_date")
+    if not any(
+        reminder.get("relative_period") == -86400
+        and reminder.get("relative_to") == "due_date"
+        for reminder in card["reminders"]
+    ):
+        missing.append("a reminder one day before due_date")
+    if card["hex_color"].lstrip("#").lower() != FROZEN_COLOUR:
+        missing.append("hex_color 6e7781")
+    if not any(assignee.get("id") == OPERATOR_ID for assignee in card["assignees"]):
+        missing.append("the operator as assignee")
+    if not missing:
+        return []
+    return [Finding(card["id"], 6, "frozen but missing %s" % ", ".join(missing))]
+
+
+def check_7(card: Dict[str, Any]) -> List[Finding]:
+    """A freeze says what holds it, in a relation or in a comment."""
+    if not is_frozen(card) or card["bucket"] == "Done":
+        return []
+    related = card["related_tasks"]
+    if related["blocked"] or related["blocking"]:
+        return []
+    if any(
+        "frozen" in comment.get("comment", "").lower() for comment in card["comments"]
+    ):
+        return []
+    return [Finding(card["id"], 7, "frozen with no relation and no freeze comment")]
+
+
+def handover_comments(card: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Comments that carry both a `PR:` line and a `Cards:` line."""
+    found = []
+    for comment in card["comments"]:
+        lines = [line.strip() for line in comment.get("comment", "").splitlines()]
+        if any(line.startswith("PR:") for line in lines) and any(
+            line.startswith("Cards:") for line in lines
+        ):
+            found.append(comment)
+    return found
+
+
+def _line_values(text: str, prefix: str) -> List[str]:
+    """Every value on a `PR:` or `Cards:` line — the contract allows several."""
+    return [
+        line.strip()[len(prefix) :].strip()
+        for line in text.splitlines()
+        if line.strip().startswith(prefix)
+    ]
+
+
+class _BodyText(HTMLParser):
+    """A description's text, with each block element kept on its own line.
+
+    The board stores a description as HTML, so `<p>Verification: …</p>` carries
+    the word at the start of a line. An inline tag leaves no break: the
+    `<code>Verification</code>` in a sentence is a mention, not the line.
+    """
+
+    BLOCKS = frozenset(
+        "address article aside blockquote br dd div dl dt figcaption figure "
+        "footer h1 h2 h3 h4 h5 h6 header hr li main nav ol p pre section table "
+        "tbody td tfoot th thead tr ul".split()
+    )
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.parts: List[str] = []
+
+    def handle_starttag(self, tag: str, attrs: Any) -> None:
+        if tag in self.BLOCKS:
+            self.parts.append("\n")
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in self.BLOCKS:
+            self.parts.append("\n")
+
+    def handle_data(self, data: str) -> None:
+        self.parts.append(data)
+
+
+def body_text(description: str) -> str:
+    """A card body as text, whether the board stored it as HTML or as characters."""
+    parser = _BodyText()
+    parser.feed(description or "")
+    parser.close()
+    return "".join(parser.parts)
+
+
+def check_8(card: Dict[str, Any], instance_ids: Set[int]) -> List[Finding]:
+    """A finished task hands over its PRs and its related cards, both clickable."""
+    if card["bucket"] != "Validation" or not is_task(card):
+        return []
+    handovers = handover_comments(card)
+    if not handovers:
+        return [
+            Finding(
+                card["id"],
+                8,
+                "in Validation without a handover comment "
+                "(a `PR:` line and a `Cards:` line)",
+            )
+        ]
+    found = []
+    for comment in handovers:
+        text = comment.get("comment", "")
+        for pr in _line_values(text, "PR:"):
+            if pr != "none" and "](http" not in pr and '<a href="http' not in pr:
+                found.append(
+                    Finding(
+                        card["id"],
+                        8,
+                        "handover `PR:` is neither a link nor `none`: %s" % pr,
+                    )
+                )
+        for cards in _line_values(text, "Cards:"):
+            if cards == "none":
+                continue
+            ids = [int(value) for value in TASK_LINK.findall(cards)]
+            if not ids:
+                found.append(
+                    Finding(
+                        card["id"], 8, "handover `Cards:` names no /tasks/<id> link"
+                    )
+                )
+            dead = sorted({value for value in ids if value not in instance_ids})
+            if dead:
+                found.append(
+                    Finding(
+                        card["id"],
+                        8,
+                        "handover links dead card(s): %s"
+                        % ", ".join("/tasks/%d" % value for value in dead),
+                    )
+                )
+    return found
+
+
+def check_9(card: Dict[str, Any]) -> List[Finding]:
+    """A task moved to Done after the change must already carry its handover."""
+    if not is_task(card):
+        return []
+    if card["bucket"] != "Done" or card["done_at"][:10] <= CHANGE_DATE:
+        return []
+    if handover_comments(card):
+        return []
+    return [
+        Finding(
+            card["id"],
+            9,
+            "moved to Done after %s without a handover comment" % CHANGE_DATE,
+        )
+    ]
+
+
+def check_11(
+    card: Dict[str, Any],
+    column_cards: List[Dict[str, Any]],
+    by_id: Dict[int, Dict[str, Any]],
+) -> List[Finding]:
+    """A card sits below every card it waits on in its column, and inside its band otherwise."""
+    if not is_open(card) or not is_task(card):
+        return []
+    index = {other["id"]: n for n, other in enumerate(column_cards)}
+    here = card["id"]
+    waits: Set[int] = set()
+    seen = {here}
+    todo = [here]
+    while todo:
+        current = todo.pop()
+        related = (by_id.get(current) or {}).get("related_tasks") or {}
+        for other in related.get("blocked") or []:
+            other_id = other["id"]
+            if other_id in seen:
+                continue
+            seen.add(other_id)
+            landed = by_id.get(other_id) or {}
+            # The column decides and the flag is only the hint for a blocker no
+            # board read placed (see `cardstate`), through the same call `vk`
+            # makes: `cardstate.blocker_holds`. The live board showed the two
+            # disagreeing in both directions — #299 sat in Done reading
+            # done: false, and #298 in Doing read done: true through its
+            # relation — so a flag arm alone either held a finished card or
+            # released an unfinished one.
+            if not cardstate.blocker_holds(
+                landed.get("bucket"), landed.get("done") or other.get("done")
+            ):
+                continue
+            todo.append(other_id)
+            if other_id in index and other_id != here:
+                waits.add(other_id)
+    if waits:
+        above = sorted(other_id for other_id in waits if index[other_id] >= index[here])
+        if above:
+            return [Finding(here, 11, "sits above #%d, which it waits on" % above[0])]
+        return []
+    lower = [
+        other
+        for other in column_cards[: index[here]]
+        if is_task(other)
+        and not cardstate.is_done(other["bucket"], other["done"])
+        and other["priority"] < card["priority"]
+    ]
+    if lower:
+        return [
+            Finding(
+                here, 11, "sits below #%d, which has a lower priority" % lower[0]["id"]
+            )
+        ]
+    return []
+
+
+def check_14(card: Dict[str, Any]) -> List[Finding]:
+    """A Validation card's handover carries every fact the gate requires."""
+    if card["bucket"] != "Validation" or not is_task(card):
+        return []
+    recent = [
+        comment
+        for comment in handover_comments(card)
+        if (comment.get("created") or "")[:10] > HANDOVER_FACTS_DATE
+    ]
+    if not recent:
+        return []
+    found = []
+    for comment in recent:
+        text = comment.get("comment") or ""
+        missing = handover.problems(text, body_text(card["description"]))
+        if missing:
+            found.append(Finding(card["id"], 14, "; ".join(missing)))
+    return found
+
+
+def opens_with_marker(text: str, markers: Tuple[str, ...]) -> bool:
+    """Whether a comment holds a block that opens with one of `markers`.
+
+    A comment may hold a reservation line and a claim under it, or the claim
+    alone, so every blank-line-separated block is read and the first that opens
+    with a marker counts. A line that merely mentions one is not a block.
+    """
+    block: List[str] = []
+    for line in (text or "").splitlines():
+        if line.strip():
+            block.append(line)
+            continue
+        if block:
+            if block[0].strip().startswith(markers):
+                return True
+            block = []
+    return bool(block) and block[0].strip().startswith(markers)
+
+
+def opens_with_claim(text: str) -> bool:
+    """Whether a comment holds a block that opens with `Claim:`."""
+    return opens_with_marker(text, ("Claim:",))
+
+
+def check_16(card: Dict[str, Any]) -> List[Finding]:
+    """A `Doing` card that already carries a handover is a move that never landed.
+
+    #298 sat in `Doing` at 0.5 with a merged PR and a `PR merged:` handover, so
+    `vk take` offered it as resumable work and a sweep would have redone it. The
+    picker is right to resume a `Doing` card — a crash before the claim writes
+    nothing — so the stale half is the column, and this is where every reader
+    sees it.
+
+    Check 13 is its sibling, not its duplicate: 13 reports the *progress* that
+    disagrees with the column (1.0 in `Doing`), and this reports a *handover* in
+    a column a handover leaves. The 1.0 card is 13's finding alone, so one defect
+    raises one finding.
+
+    `vk move` and the plugin run the audit *before* a card enters `Validation`,
+    so a rule that fired on every `Doing` handover would refuse the very move
+    that fixes the card. A `Claim:` written after the handover is the session
+    that has taken the card up again, which is the difference between a stale
+    board and a resumed card; the finding clears the moment a session claims it.
+    A `Parked:` block written after the handover clears it the same way: a card
+    waiting on the operator's answer stays where it got to, so its handover and
+    its `Doing` column agree.
+    A crash between the comment and the move writes the claim *before* its
+    handover, so that case still fires.
+    """
+    if card["bucket"] != "Doing" or not is_task(card):
+        return []
+    if card["percent_done"] >= 1.0:
+        return []
+    handovers = handover_comments(card)
+    if not handovers:
+        return []
+    newest = max((comment.get("created") or "") for comment in handovers)
+    resumed = any(
+        (comment.get("created") or "") > newest
+        for comment in card["comments"]
+        if opens_with_marker(comment.get("comment") or "", ("Claim:", "Parked:"))
+    )
+    if resumed:
+        return []
+    return [
+        Finding(
+            card["id"],
+            16,
+            "in Doing at %.2g but already carries a handover; "
+            "the finish moves to Validation" % card["percent_done"],
+        )
+    ]
+
+
+def check_17(card: Dict[str, Any]) -> List[Finding]:
+    """A waiting card's label and its reason agree.
+
+    The `waiting` label is the gate `vk take` reads; the `Waiting:` comment is
+    the reason a person reads. One without the other is the defect: a label with
+    no reason cannot be judged, and a reason with no label is invisible to the
+    picker. `vk wait` writes both and `vk wake` clears both, so the fix is one
+    command either way.
+    """
+    if card["bucket"] == "Done" or not is_task(card):
+        return []
+    problem = waiting.problem(card, card["comments"])
+    return [Finding(card["id"], 17, problem)] if problem else []
+
+
+def check_13(card: Dict[str, Any]) -> List[Finding]:
+    """Progress matches the column: none in Backlog, all of it by Validation."""
+    if not is_open(card) or not is_task(card):
+        return []
+    progress = card["percent_done"]
+    if card["bucket"] == "Backlog" and progress > 0:
+        return [Finding(card["id"], 13, "percent_done %.2g in Backlog" % progress)]
+    if card["bucket"] == "Doing" and progress >= 1.0:
+        return [
+            Finding(
+                card["id"],
+                13,
+                "percent_done 1.0 in Doing; a finish moves to Validation",
+            )
+        ]
+    if card["bucket"] == "Validation" and progress < 1.0:
+        return [Finding(card["id"], 13, "percent_done %.2g in Validation" % progress)]
+    return []
+
+
+def findings(
+    cards: List[Dict[str, Any]], project: Dict[str, Any], instance_ids: Set[int]
+) -> List[Finding]:
+    """Every finding one project's cards raise, sorted by check then card."""
+    out: List[Finding] = list(check_12(project))
+    out.extend(check_15(project))
+    columns: Dict[str, List[Dict[str, Any]]] = {}
+    for card in cards:
+        columns.setdefault(card["bucket"], []).append(card)
+    for column in columns.values():
+        column.sort(key=lambda c: c["position"])
+    by_id = {card["id"]: card for card in cards}
+    for card in cards:
+        out.extend(check_1(card))
+        out.extend(check_3(card))
+        out.extend(check_10(card))
+        out.extend(check_13(card))
+        out.extend(check_16(card))
+        out.extend(check_17(card))
+        out.extend(check_11(card, columns.get(card["bucket"], []), by_id))
+        if card["bucket"] != "Done":
+            out.extend(check_2(card))
+            out.extend(check_4(card))
+            out.extend(check_5(card, instance_ids))
+        if is_frozen(card) and card["bucket"] != "Done":
+            out.extend(check_6(card))
+            out.extend(check_7(card))
+        if card["bucket"] == "Validation":
+            out.extend(check_8(card, instance_ids))
+            out.extend(check_14(card))
+        if card["bucket"] == "Done":
+            out.extend(check_9(card))
+    return sorted(out, key=lambda f: (f.check, f.task_id))
+
+
+def format_finding(f: Finding) -> str:
+    if f.task_id:
+        return "#%d check %d: %s" % (f.task_id, f.check, f.message)
+    return "check %d: %s" % (f.check, f.message)
+
+
+def waivers_path() -> Path:
+    """`waivers.txt` sits beside this script, so one clone carries both."""
+    return Path(__file__).with_name("waivers.txt")
+
+
+def parse_waivers(path: Path) -> Dict[tuple, str]:
+    """`<task_id> <check> <reason>` per line; `#` comments and blanks ignored."""
+    if not path.is_file():
+        return {}
+    parsed: Dict[tuple, str] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split(" ", 2)
+        if len(parts) < 2:
+            continue
+        try:
+            key = (int(parts[0]), int(parts[1]))
+        except ValueError:
+            continue
+        parsed[key] = parts[2].strip() if len(parts) > 2 else ""
+    return parsed
+
+
+def apply_waivers(
+    found: List[Finding],
+    waivers: Dict[tuple, str],
+    scope: Optional[Set[int]] = None,
+) -> tuple:
+    """Split findings into (active, waived, stale); a project finding is never waived.
+
+    `scope` is the task ids this run read. A waiver for a task outside it belongs
+    to another project's run and is not stale here; `scope=None` is the `--all`
+    run, where every unmatched waiver is stale because no project could account
+    for it — that is how a waiver whose card is gone gets pruned.
+    """
+    active: List[Finding] = []
+    waived: List[tuple] = []
+    for finding in found:
+        reason = (
+            waivers.get((finding.task_id, finding.check)) if finding.task_id else None
+        )
+        if reason is None:
+            active.append(finding)
+        else:
+            waived.append((finding, reason))
+    matched = {(f.task_id, f.check) for f, _ in waived}
+    stale = sorted(
+        key
+        for key in waivers
+        if key not in matched and (scope is None or key[0] in scope)
+    )
+    return active, waived, stale
+
+
+def fetch_json(path: str) -> Any:
+    token = os.environ["VIKUNJA_MCP_TOKEN"]
+    request = urllib.request.Request(
+        BASE + path,
+        headers={"Authorization": "Bearer " + token, "Accept": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as error:
+        body = error.read().decode("utf-8", "replace")[:300]
+        print("GET %s answered %s: %s" % (path, error.code, body), file=sys.stderr)
+        raise SystemExit(2)
+
+
+def _all_tasks(fetch: Fetcher, project_id: int) -> List[Dict[str, Any]]:
+    path = "/projects/%d/tasks?per_page=1000" % project_id
+    data = fetch(path)
+    cards = pager.items(data)
+    total = int((data or {}).get("total") or len(cards))
+    page = 2
+    while len(cards) < total:
+        chunk = pager.items(fetch(path + "&page=%d" % page))
+        if not chunk:
+            break
+        cards.extend(chunk)
+        page += 1
+    return cards
+
+
+def _kanban_view(fetch: Fetcher, project_id: int) -> Optional[Dict[str, Any]]:
+    for view in pager.items(fetch("/projects/%d/views" % project_id)):
+        if view.get("view_kind") == "kanban":
+            return view
+    return None
+
+
+def _wants_comments(card: Dict[str, Any]) -> bool:
+    # `Doing` is here for check 16: a card whose handover never moved is only
+    # visible in its comments, and a `Doing` column holds a handful of cards.
+    if card["bucket"] in ("Validation", "Doing") and is_task(card):
+        return True
+    # Check 17 reads the reason beside the `waiting` label. The label itself is
+    # free in the board read; only a labelled card pays for its comments.
+    if waiting.is_waiting(card) and card["bucket"] != "Done":
+        return True
+    if is_frozen(card) and card["bucket"] != "Done":
+        return True
+    return card["bucket"] == "Done" and card["done_at"][:10] > CHANGE_DATE
+
+
+def _load_project(fetch: Fetcher, project: Dict[str, Any], task_count: int) -> tuple:
+    """The board view of one project: its project dict and normalized cards.
+
+    `GET …/buckets/tasks` answers buckets, each carrying its own `tasks`; a
+    task's `bucket_id` and `position` are populated by that read.
+    """
+    view = _kanban_view(fetch, project["id"])
+    buckets: List[Dict[str, Any]] = []
+    cards: List[Dict[str, Any]] = []
+    if view is not None:
+        buckets = pager.items(
+            fetch("/projects/%d/views/%d/buckets" % (project["id"], view["id"]))
+        )
+        titles = {b["id"]: b["title"] for b in buckets}
+        path = "/projects/%d/views/%d/buckets/tasks" % (project["id"], view["id"])
+        board = pager.board_pages(fetch, path)
+        # The same board again as Markdown, keyed by card: check 10's budget is
+        # counted on the text the operator edits, and the default read is HTML.
+        markdown: Dict[int, str] = {}
+        for bucket in pager.board_pages(fetch, path + "?format=markdown"):
+            for raw in bucket.get("tasks") or []:
+                markdown[int(raw["id"])] = raw.get("description") or ""
+        for bucket in board:
+            for raw in bucket.get("tasks") or []:
+                cards.append(normalize_task(raw, titles, markdown.get(int(raw["id"]))))
+    described = {
+        "id": project["id"],
+        "title": project["title"],
+        "bucket_titles": [b["title"] for b in buckets],
+        "task_count": task_count,
+    }
+    described["done_bucket"] = next(
+        (b["id"] for b in buckets if b["title"] == DONE_BUCKET), 0
+    )
+    described["done_bucket_id"] = int((view or {}).get("done_bucket_id") or 0)
+    return described, cards
+
+
+def parse_args(argv: Optional[Iterable[str]] = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Read-only audit of the Vikunja board contract."
+    )
+    group = parser.add_mutually_exclusive_group(required=False)
+    group.add_argument("--project", help="a board project's id or title")
+    group.add_argument(
+        "--all", action="store_true", help="every board project except alerts"
+    )
+    parser.add_argument(
+        "--task",
+        type=int,
+        default=None,
+        help="check one card only; needs --project",
+    )
+    parser.add_argument(
+        "--waivers",
+        default=None,
+        help="the accepted findings file (default: beside this script)",
+    )
+    args = parser.parse_args(list(argv) if argv is not None else None)
+    if not args.project and not args.all:
+        parser.error("one of the arguments --project --all is required")
+    if args.task is not None and not args.project:
+        parser.error("--task needs --project")
+    return args
+
+
+def main(argv: Optional[Iterable[str]] = None, fetch: Optional[Fetcher] = None) -> int:
+    """Exit 0 when the board is clean, 1 when it has findings, 2 when it could not run.
+
+    A transport failure is the third case: `run_audit` reads exit 1 as the
+    board refusing a card, so a DNS or connection failure that exits 1 with an
+    empty stdout makes a handover report "the audit refuses card N:" with
+    nothing after it (#1311). The read is therefore wrapped here, where both a
+    real `fetch_json` and a stubbed `fetch` pass through.
+    """
+    try:
+        return _run(argv, fetch)
+    except urllib.error.URLError as error:
+        print("the audit could not reach the board: %s" % error, file=sys.stderr)
+        return 2
+
+
+def _run(argv: Optional[Iterable[str]] = None, fetch: Optional[Fetcher] = None) -> int:
+    try:
+        args = parse_args(argv)
+    except SystemExit as exc:
+        return int(exc.code or 2)
+    if not os.environ.get("VIKUNJA_MCP_TOKEN"):
+        print(
+            "VIKUNJA_MCP_TOKEN is not set; the audit reads with the bot token",
+            file=sys.stderr,
+        )
+        return 2
+    target = (args.project or "").strip()
+    if args.task is not None and not target:
+        print("--task needs --project", file=sys.stderr)
+        return 2
+    if target.lower() == ALERTS[0] or target == str(ALERTS[1]):
+        print(
+            "the alerts project (9) belongs to Alertmanager, not to a session; "
+            "it is not audited",
+            file=sys.stderr,
+        )
+        return 2
+    fetch = fetch or fetch_json
+
+    projects = pager.items(fetch("/projects"))
+    tasks_by_project = {}
+    for project in projects:
+        tasks_by_project[project["id"]] = _all_tasks(fetch, project["id"])
+    instance_ids = {t["id"] for tasks in tasks_by_project.values() for t in tasks}
+
+    boards = [p for p in projects if not p.get("is_archived")]
+    if args.all:
+        targets = [
+            p for p in boards if p["id"] != ALERTS[1] and p["title"] != ALERTS[0]
+        ]
+    else:
+        targets = [p for p in boards if str(p["id"]) == target or p["title"] == target]
+        if not targets:
+            print("no board project named %r" % target, file=sys.stderr)
+            return 2
+
+    found: List[Finding] = []
+    seen_task_ids = set()
+    for project in targets:
+        described, cards = _load_project(
+            fetch, project, len(tasks_by_project[project["id"]])
+        )
+        for card in cards:
+            seen_task_ids.add(card["id"])
+            # A per-card run judges one card, so only that card's comments are
+            # read (card #1292). Every card paid a comment call before, which
+            # made `--task` cost as much as the whole board it filters.
+            if args.task is not None and card["id"] != args.task:
+                continue
+            if _wants_comments(card):
+                card["comments"] = pager.items(fetch("/tasks/%d/comments" % card["id"]))
+        found.extend(findings(cards, described, instance_ids))
+
+    if args.task is not None:
+        if args.task not in seen_task_ids:
+            print("no card #%d in that project" % args.task, file=sys.stderr)
+            return 2
+        # Project-level findings (task id 0) belong to every card's verdict: a
+        # board whose columns are not the contract six is a defect the audit
+        # exists to refuse, and dropping it would pass a per-card move the
+        # project run refuses.
+        found = [f for f in found if f.task_id in (0, args.task)]
+
+    waivers = parse_waivers(Path(args.waivers) if args.waivers else waivers_path())
+    # A scoped run reads one project's cards, so only their waivers are in
+    # scope; `--all` reads every board and leaves no waiver unaccounted for.
+    if args.all:
+        scope = None
+    elif args.task is not None:
+        scope = {args.task}
+    else:
+        scope = seen_task_ids
+    active, waived, stale = apply_waivers(found, waivers, scope)
+    for finding, reason in waived:
+        print("WAIVED %s (%s)" % (format_finding(finding), reason))
+    for finding in active:
+        print(format_finding(finding))
+    for task_id, check in stale:
+        print("note: stale waiver %d check %d" % (task_id, check))
+    print(
+        "findings: %d, waived: %d, stale waivers: %d"
+        % (len(found), len(waived), len(stale))
+    )
+    return 1 if active else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,145 @@
+{
+  "_note": "The Vikunja ids a session needs, read by opencode/bin/vk. Projects are keyed by title. alerts (9) is Alertmanager's project and is left out on purpose. labels maps a label to its id; priority/* (11-14) are retired and stay only so Done history keeps its chips.",
+  "projects": {
+    "agent-stack": {
+      "id": 24,
+      "view": 133,
+      "path": "/home/vsynthese/projets/agent-stack",
+      "buckets": {
+        "Idea": 243,
+        "Shaping": 244,
+        "Backlog": 245,
+        "Doing": 246,
+        "Validation": 247,
+        "Done": 248
+      }
+    },
+    "ashudev-website": {
+      "id": 5,
+      "view": 27,
+      "path": "/home/vsynthese/projets/ashudev-website",
+      "buckets": {
+        "Idea": 31,
+        "Shaping": 106,
+        "Backlog": 89,
+        "Doing": 32,
+        "Validation": 90,
+        "Done": 33
+      }
+    },
+    "ashuvidz-creator": {
+      "id": 8,
+      "view": 42,
+      "path": "/home/vsynthese/projets/scripts/creator",
+      "buckets": {
+        "Idea": 55,
+        "Shaping": 109,
+        "Backlog": 95,
+        "Doing": 56,
+        "Validation": 96,
+        "Done": 57
+      }
+    },
+    "ashuvidz-website": {
+      "id": 4,
+      "view": 22,
+      "path": "/home/vsynthese/projets/ashuvidz-website",
+      "buckets": {
+        "Idea": 23,
+        "Shaping": 105,
+        "Backlog": 87,
+        "Doing": 24,
+        "Validation": 88,
+        "Done": 25
+      }
+    },
+    "board-workflow": {
+      "id": 25,
+      "view": 137,
+      "path": "/home/vsynthese/projets/board-workflow",
+      "buckets": {
+        "Idea": 252,
+        "Shaping": 253,
+        "Backlog": 254,
+        "Doing": 255,
+        "Validation": 256,
+        "Done": 257
+      }
+    },
+    "config": {
+      "id": 3,
+      "view": 17,
+      "path": "/home/vsynthese/projets/config",
+      "buckets": {
+        "Idea": 84,
+        "Shaping": 104,
+        "Backlog": 85,
+        "Doing": 16,
+        "Validation": 86,
+        "Done": 17
+      }
+    },
+    "handbook": {
+      "id": 14,
+      "view": 84,
+      "path": "/home/vsynthese/projets/handbook",
+      "buckets": {
+        "Idea": 153,
+        "Shaping": 154,
+        "Backlog": 155,
+        "Doing": 156,
+        "Validation": 157,
+        "Done": 158
+      }
+    },
+    "homelab": {
+      "id": 2,
+      "view": 13,
+      "path": "/home/vsynthese/projets/homelab",
+      "buckets": {
+        "Idea": 10,
+        "Shaping": 97,
+        "Backlog": 13,
+        "Doing": 11,
+        "Validation": 14,
+        "Done": 12
+      }
+    },
+    "infra-main": {
+      "id": 12,
+      "view": 71,
+      "path": "/home/vsynthese/projets/infra-main",
+      "buckets": {
+        "Idea": 123,
+        "Shaping": 126,
+        "Backlog": 127,
+        "Doing": 124,
+        "Validation": 128,
+        "Done": 125
+      }
+    },
+    "vikunja-board": {
+      "id": 23,
+      "view": 128,
+      "path": "/home/vsynthese/projets/vikunja-board",
+      "buckets": {
+        "Idea": 231,
+        "Shaping": 232,
+        "Backlog": 233,
+        "Doing": 234,
+        "Validation": 235,
+        "Done": 236
+      }
+    }
+  },
+  "labels": {
+    "feature": 1,
+    "story": 2,
+    "task": 3,
+    "implementer": 6,
+    "reviewer": 7,
+    "frozen": 10,
+    "alert": 15,
+    "waiting": 16
+  }
+}

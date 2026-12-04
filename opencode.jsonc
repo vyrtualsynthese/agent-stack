@@ -1,6 +1,16 @@
 {
   "$schema": "https://opencode.ai/config.json",
 
+  // Third-party skills arrive as pinned submodules under `vendor/`, never as
+  // copies. The path follows the install link at `~/.config/opencode`, so
+  // `{env:HOME}` keeps the machine's home out of the file. A submodule that is
+  // not initialised simply adds no skill; `git submodule update --init
+  // --recursive` fills it.
+  "skills": [
+    "{env:HOME}/.config/opencode/vendor/modern-web-guidance/skills/modern-web-guidance",
+    "{env:HOME}/.config/opencode/vendor/security-audit-skill/skills/security-audit",
+  ],
+
   // Main model — best available (OpenCode Go)
   "model": "gateway/build#low",
 

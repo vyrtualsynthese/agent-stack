@@ -1,0 +1,27 @@
+# Findings the 2026-11-26 migration left open, accepted by the operator.
+# Two dead docs links (task #422's and #485's targets) are notes, not waivers:
+# no offline check can see a moved GitHub file, so a waiver line would print as
+# stale on every run. They are settled when those cards are next touched.
+
+# Format: <task_id> <check> <reason>. The audit prints each as WAIVED and keeps
+# it out of the exit code; a waiver whose finding is gone prints as a note.
+
+# check 1 — the card has no native priority to read, or no kind label
+# to copy from; guessing either is worse than leaving it for the operator.
+369 1 no priority label to read; the operator settles the tier
+371 1 no priority label to read; the operator settles the tier
+488 1 no priority label to read; the operator settles the tier
+490 1 no priority label to read; the operator settles the tier
+
+# check 6 — frozen before the protocol existed, with no review date to copy
+# from a blocker; only the operator can name one.
+468 6 frozen without a review date; the operator names it
+535 6 frozen without a review date; the operator names it
+591 6 frozen without a review date; the operator names it
+
+# check 10 — a legacy body still above 2,500 characters. The
+# migration dropped the metadata block and kept every word of the content;
+# shortening the prose is the author's decision, owed when the card is next
+# touched. The cap was 1,000 characters until card #1302 raised it, which is
+# what retired the rest: every other legacy body fits the current one.
+536 10 legacy body over budget; rewrite owed on the next touch

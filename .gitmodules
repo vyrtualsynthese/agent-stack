@@ -1,0 +1,6 @@
+[submodule "vendor/modern-web-guidance"]
+	path = vendor/modern-web-guidance
+	url = https://github.com/GoogleChrome/modern-web-guidance.git
+[submodule "vendor/security-audit-skill"]
+	path = vendor/security-audit-skill
+	url = https://github.com/cloudflare/security-audit-skill.git
