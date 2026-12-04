@@ -373,9 +373,11 @@ the full-board pass.
 
 **The audit.** `skills/vikunja-board/audit.py` is read-only. From a session in the instance it is
 `python3 ~/.opencode/skills/vikunja-board/audit.py`. The board modules it imports — `cardstate`,
-`cardbody`, `handover`, `pager` and `waiting` — stay in the instance's `opencode/board`, so the script
-looks for them in this order: `$VIKUNJA_BOARD_DIR`, the old in-repo `opencode/board`, the `board`
-directory beside the installed `vk` command, then `~/.opencode/board`. `vk move` finds the audit the
+`cardbody`, `client`, `handover`, `pager` and `waiting` — stay in the instance's `opencode/board`, so
+the script looks for them in this order: `$VIKUNJA_BOARD_DIR`, then `opencode/board` and `board` at
+every ancestor of the skill file (which covers the in-repo checkout and a repository that carries the
+skill as a submodule, and is what CI resolves), the `board` directory beside the installed `vk`
+command, then `~/.opencode/board`. `vk move` finds the audit the
 same way, from its own location. `--project <id|name>` checks one project, `--all` checks every board
 project except `alerts`, and `--project <p> --task <id>` checks one card together with the
 project-level findings that apply to every card; exit 1 is a finding, 0 is clean, 2 is a missing token
