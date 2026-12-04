@@ -19,7 +19,11 @@ configuration — is not here; the `config` repository owns it and installs this
 **Read first.** [`docs/skills/index.md`](docs/skills/index.md) lists every skill and when to use it.
 [`docs/workflows/index.md`](docs/workflows/index.md) lists the orders a piece of work can take, each
 with a flow graph. [`docs/harnesses/index.md`](docs/harnesses/index.md) says which agents are
-supported and how well.
+supported, at what tier, and which have actually been run here.
+
+**Tier, in one line.** Tier 1 is a pointer file, an adapter page and an acceptance test; tier 2 is an
+adapter page and inline mode; tier 3 is the skills and inline mode. "Proven here" is a separate
+column, because a harness can be supported before anyone has run the test on it.
 
 **Install.** `config` owns the instance: it pins this repository at a tag in
 `config/vendor/agent-stack`, links the shareable files into its own `opencode/` directory, and
@@ -54,8 +58,10 @@ second copy of it that could disagree.
 
 **The action vocabulary.** `skills/dispatch-roles/SKILL.md` lists the twelve actions a skill or a
 workflow may name — `read a file`, `run a shell command`, `load a skill`, `dispatch a role`, and the
-rest. A skill body never names a harness tool. Your harness's page under `adapters/` is the authority
-on what each action is called there.
+rest. A portable skill names an action, never a harness tool; the two skills that wrap this instance's
+own runner (`backlog-sweep`, `hardening-pass`) say so in their opening paragraph, and a test enforces
+that marking. Your harness's page under `adapters/` is the authority on what each action is called
+there — fourteen pages, tier 1 to tier 3, each marked with whether its acceptance run has happened.
 
 **Roles.** A role is a subagent contract in `skills/dispatch-roles/references/<role>.md`. An agent
 file for any harness is a header plus one line: load the `dispatch-roles` skill and follow the role's

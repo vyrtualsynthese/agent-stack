@@ -9,6 +9,11 @@ A pass reads one repository and everything it is wired to, then files what it fi
 changes nothing else: no branch, no pull request, no edit or move of a card that already exists. The
 board is the deliverable.
 
+**This skill is coupled to one harness in places.** The dispatch paragraph and the reader's tool
+denial list name this instance's agent runner, because the five axes are read by dispatched readers.
+On another harness, dispatching is the *dispatch a role* action of `adapters/<harness>.md`; the axis
+list, the block format and the card rules are portable.
+
 That is not modesty. A pass that also fixes things produces a diff nobody chose, and a board that no
 longer describes the repository.
 

@@ -12,23 +12,25 @@ the `implementer`**; this page says what that means here, and what to do when it
 
 A skill or a workflow uses these verbs and nothing else. It never names a tool.
 
-| action | OpenCode | Claude Code | Codex | the rest |
-|---|---|---|---|---|
-| read a file | `read` | `Read` | `read_file` | see the adapter page |
-| create a file | `write` | `Write` | `write_file` | see the adapter page |
-| edit a file | `edit` | `Edit` | `apply_patch` | see the adapter page |
-| run a shell command | `shell` | `Bash` | `shell` | see the adapter page |
-| search file contents | `grep` | `Grep` | `search` | see the adapter page |
-| find files by name | `glob` | `Glob` | `search` | see the adapter page |
-| fetch a URL | `webfetch` | `WebFetch` | `web_fetch` | see the adapter page |
-| search the web | `websearch` | `WebSearch` | `web_search` | see the adapter page |
-| load a skill | the `skill` tool | the `Skill` tool | read its `SKILL.md` | see the adapter page |
-| create a todo | the todo tool | `TodoWrite` | the plan file | see the adapter page |
-| dispatch a role | the `subagent` tool | the `Agent` tool | `spawn_agent` | see the adapter page |
-| ask the human a question | the `question` tool | plain text | plain text | plain text |
+| action | what it means |
+|---|---|
+| read a file | open a path and take its contents |
+| create a file | write a new path |
+| edit a file | change part of an existing path |
+| run a shell command | execute a command line |
+| search file contents | find a string across paths |
+| find files by name | match paths by a pattern |
+| fetch a URL | download one address |
+| search the web | run a query against the open web |
+| load a skill | open a `SKILL.md` and follow it |
+| create a todo | write down the steps of a longer task |
+| dispatch a role | start the role named in the prompt, on the harness |
+| ask the human a question | stop and ask, rather than guess |
 
-The per-harness detail — exact paths, field names, the permission grammar and the install — is in
-`adapters/<harness>.md`. This table is the index; the adapter is the authority.
+Every harness calls these something else. The translation — the exact name, the fields, the
+permission grammar — is in `adapters/<harness>.md`, one page per harness, and that page is the
+authority. This page never repeats it: two tables that both translate would disagree eventually, and
+the reader would have no way to know which ran.
 
 ## The role table
 

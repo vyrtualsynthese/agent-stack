@@ -1,6 +1,6 @@
 # Claude Code
 
-Proven on this machine.
+Installed on this machine; the acceptance transcript is written when the pull request runs it.
 
 | fact | value |
 |---|---|

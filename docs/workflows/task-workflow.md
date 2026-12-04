@@ -9,29 +9,40 @@ One card, from reading it to handing it back. The order, the stops and the claim
 
 ## Steps
 
-| step | skill it loads | gate | role |
-|---|---|---|---|
-| 1 | `task-workflow` | every prerequisite is checked against something real, not asserted | `explore` |
-| 2 | `writing-plans` | the plan is approved by the operator | `explore` |
-| 3 | `test-driven-development` | the failing test was watched failing, then the full suite passes | `implementer` |
-| 4 | `requesting-code-review` | no blocking finding is left open | `reviewer` |
-| 5 | `security-audit` | the reading is done, or the handover says why it was not | `auditor` |
-| 6 | `verification-before-completion` | the whole branch holds together against its spec | `reviewer-deep` |
-| 7 | `github-remote` | the pull request targets `main` and the checks are green | `implementer` |
+| step | skill it loads | gate (the edge label) | artifact | role |
+|---|---|---|---|---|
+| 1 | `task-workflow` | every prerequisite is checked against something real | the prerequisite line of the claim | `explore` |
+| 2 | `writing-plans` | the operator approves the plan | the plan, one task at a time | `explore` |
+| 3 | `test-driven-development` | the failing test was watched failing, then the suite passes | one commit | `implementer` |
+| 4 | `requesting-code-review` | no blocking finding is left open | findings by severity | `reviewer` |
+| 5 | `security-audit` | the reading is done, or the handover says why it was not | surfaces, controls, candidates, not read | `auditor` |
+| 6 | `verification-before-completion` | the tree as committed passes, and the claim has evidence | the verification output | `implementer` |
+| 7 | `requesting-code-review` | the branch holds together against its spec | a whole-branch verdict | `reviewer-deep` |
+| 8 | `github-remote` | the pull request targets `main` and its checks are green | the pull request | `implementer` |
 
 ## Flow
 
 ```mermaid
 flowchart TD
-  C[card<br/>read + claim instance] -->|claimed| E[<b>explore</b><br/>goal: prerequisites, checked for real]
-  E -->|all met| P[<b>explore</b><br/>goal: a plan the operator can approve]
+  C[card<br/>read, claim instance] -->|prerequisite checked| E[<b>explore</b><br/>goal: prerequisites, checked for real]
+  E -->|plan approved| P[<b>explore</b><br/>goal: a plan the operator can approve]
   P -->|plan approved| I[<b>implementer</b><br/>goal: one commit, tests green]
-  I -->|commit + report| R[<b>reviewer</b><br/>goal: findings by severity]
+  I -->|commit and suite green| R[<b>reviewer</b><br/>goal: findings by severity]
   R -->|blocking finding| I
   R -->|no blocking finding| A[<b>auditor</b><br/>goal: surfaces, controls, candidates, not read]
-  A -->|reading done| D[<b>reviewer-deep</b><br/>goal: whole-branch verdict]
-  D -->|approved| H[<b>implementer</b><br/>goal: pull request, checks green]
-  H -->|pull request open| Z[instance: handover<br/>move the card, write the memory]
+  A -->|reading done| V[<b>implementer</b><br/>goal: verification on the actual tree]
+  V -->|tree passes| D[<b>reviewer-deep</b><br/>goal: whole-branch verdict]
+  D -->|spec and code agree| H[<b>implementer</b><br/>goal: pull request, checks green]
+  H -->|checks green| Z[instance: handover<br/>move the card, write the memory]
+  subgraph loaded [skills this workflow loads]
+    SK1[task-workflow]
+    SK2[writing-plans]
+    SK3[test-driven-development]
+    SK4[requesting-code-review]
+    SK5[security-audit]
+    SK6[verification-before-completion]
+    SK7[github-remote]
+  end
 ```
 
 ## The stops
@@ -47,5 +58,5 @@ on the actual tree.
 
 ## Instance steps
 
-The claim, the moves, the memory summary and the pull request are the instance's. See the instance's
-`AGENTS.md`.
+The claim, the moves, the memory summary and the pull request are named by the instance's `AGENTS.md`,
+which supplies their commands and paths.

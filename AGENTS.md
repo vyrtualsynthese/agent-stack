@@ -226,7 +226,9 @@ own stylesheet do not call it.
   branch. Both receive changes only through pull requests. The exception is the `handbook`, whose
   pull requests target `main` — § Documentation has it.
 - A feature branch goes to a pull request against `develop`, then a release PR from `develop` to
-  `main`.
+  `main`. A repository whose remote has no `develop` — this stack's own is one — creates its feature
+  branches from `main` and opens them there; the integration branch is absent, not renamed, and
+  `main` is never pushed to directly either.
 - `git` owns fetch, rebase, push, delete and tag; the GitHub MCP reads at a ref and drives pull
   requests. Never push history through a file API. The tool table, the authentication setup and the
   recipes are in the `github-remote` skill.

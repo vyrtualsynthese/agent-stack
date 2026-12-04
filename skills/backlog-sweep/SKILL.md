@@ -9,6 +9,12 @@ The operator opens one session, says "sweep the backlog", and answers questions 
 up. This skill is the driver's order: take a card, hand it to a fresh session, and refill that slot
 when the session finishes.
 
+**This skill is coupled to one harness.** The launch lines below name this instance's own runner,
+because the sweep is what that runner does; the *order* — take, worktree, fresh session, refill — is
+portable, the command that starts a session is not. On another harness that command is the *dispatch
+a role* action of `adapters/<harness>.md`, and the prompt is the role reference plus the card id. The
+`--standalone` trap at the end is a fact about this runner, not about the sweep.
+
 **How many at once.** The operator's request sets the number of card sessions in flight: "sweep, four
 at once" means four, and an unqualified "sweep the backlog" means five. Naming zero — "0", "no cap",
 "unlimited" — removes the ceiling: keep taking until `vk take` answers nothing startable, and refill

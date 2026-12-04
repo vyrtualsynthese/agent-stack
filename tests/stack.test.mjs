@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = new URL("..", import.meta.url).pathname;
@@ -80,14 +80,31 @@ test("no shared skill or adapter carries a personal path", () => {
     };
     walk(dir);
   }
-  // `vikunja-board` carries this instance's board ids and their checkout paths. It is
-  // instance data awaiting the overlay migration the README tracks; everything else must
-  // stay portable, so a path here is a defect.
-  const INSTANCE_DATA = ["skills/vikunja-board/"];
   for (const f of files) {
-    if (INSTANCE_DATA.some((p) => f.startsWith(p))) continue;
     const text = readFileSync(join(ROOT, f), "utf8");
     assert.ok(!/\/home\/|~\/projets\//.test(text), `${f} names a personal path`);
+  }
+});
+
+const TOOL_NAMES = /\b(invoke_agent|spawn_agent|invoke_subagent|delegate_task|TodoWrite|WebFetch|WebSearch|apply_patch|write_file|read_file|Bash)\b/;
+
+test("a portable skill names actions, not harness tools", () => {
+  const walk = (p) => {
+    const out = [];
+    for (const e of readdirSync(join(ROOT, p))) {
+      const rel = `${p}/${e}`;
+      if (statSync(join(ROOT, rel)).isDirectory()) out.push(...walk(rel));
+      else if (rel.endsWith(".md")) out.push(rel);
+    }
+    return out;
+  };
+  for (const f of walk("skills")) {
+    const text = readFileSync(join(ROOT, f), "utf8");
+    const hit = text.match(TOOL_NAMES);
+    if (!hit) continue;
+    // A skill whose whole subject is one harness says so, in a sentence a reader cannot miss.
+    assert.match(text, /coupled to (one|this) harness/i,
+      `${f} names the tool ${hit[1]} without saying it is harness-coupled`);
   }
 });
 
@@ -130,4 +147,76 @@ test("the README serves humans first and names the dependencies", () => {
     assert.ok(text.includes(dep), `README misses ${dep}`);
   }
   assert.ok(text.includes("docs/"), "README points at no page");
+});
+
+
+test("the pointer in every adapter is the same one line", () => {
+  const POINTER = /^Load the `dispatch-roles` skill and follow its `<role>` reference\. You are that role\.$/m;
+  const HARNESSES = readdirSync(join(ROOT, "adapters"))
+    .filter((f) => f.endsWith(".md") && f !== "README.md");
+  assert.ok(HARNESSES.length >= 14, "an adapter page is missing");
+  for (const f of HARNESSES) {
+    const text = readFileSync(join(ROOT, "adapters", f), "utf8");
+    const block = text.match(/## Agent file\n([\s\S]*?)(?=\n## )/);
+    assert.ok(block, `${f}: no agent block`);
+    // A harness with no agent file says so where its pointer would be. That is a fact, not a gap.
+    if (/\| agent file \| (none|plugin subagents)/.test(text)) {
+      assert.match(block[1].trim(), /^(None\.|Unverified:)/, `${f}: no agent file and no reason`);
+      continue;
+    }
+    assert.match(block[1], POINTER, `${f}: the agent block is not the pointer line`);
+  }
+});
+
+test("a pointer's description is the role's own description", () => {
+  for (const role of ROLES) {
+    const { data: roleData } = readFrontmatter(`skills/dispatch-roles/references/${role}.md`);
+    const { data: agentData } = readFrontmatter(`agents/${role}.md`);
+    assert.equal(agentData.description, roleData.description, `${role}: description drifted`);
+  }
+});
+
+test("every relative link under docs resolves", () => {
+  const walk = (p) => {
+    const out = [];
+    for (const e of readdirSync(join(ROOT, p))) {
+      const rel = `${p}/${e}`;
+      if (statSync(join(ROOT, rel)).isDirectory()) out.push(...walk(rel));
+      else if (rel.endsWith(".md")) out.push(rel);
+    }
+    return out;
+  };
+  for (const f of walk("docs")) {
+    if (f.includes("docs/superpowers/")) continue;
+    const text = readFileSync(join(ROOT, f), "utf8");
+    for (const m of text.matchAll(/\]\(([^)#\s]+)\)/g)) {
+      const target = m[1];
+      if (/^(https?:|mailto:)/.test(target)) continue;
+      const resolved = join(ROOT, f, "..", target);
+      assert.ok(existsSync(resolved), `${f}: link ${target} does not resolve`);
+    }
+  }
+});
+
+test("the workflow graph and table agree in both directions", () => {
+  const DEPENDENCY_SKILLS = ["brainstorming", "writing-plans", "test-driven-development",
+    "requesting-code-review", "verification-before-completion", "finishing-a-development-branch",
+    "systematic-debugging", "security-audit", "modern-web-guidance", "subagent-driven-development",
+    "executing-plans", "using-git-worktrees", "receiving-code-review", "github-remote"];
+  for (const p of ["backlog-sweep", "hardening-pass", "task-workflow", "coding-spine"]) {
+    const text = readFileSync(join(ROOT, `docs/workflows/${p}.md`), "utf8");
+    const skills = [...text.matchAll(/^\|\s*\d+\s*\|\s*([^|]*)\|/gm)]
+      .flatMap((m) => [...m[1].matchAll(/`([a-z-]+)`/g)].map((x) => x[1]));
+    const graph = text.match(/```mermaid\n([\s\S]*?)```/)[1];
+    for (const skill of new Set(skills)) {
+      const shipped = existsSync(join(ROOT, "skills", skill, "SKILL.md"));
+      assert.ok(shipped || DEPENDENCY_SKILLS.includes(skill), `${p}: unknown skill ${skill}`);
+      assert.ok(graph.includes(skill), `${p}: graph omits the skill ${skill}`);
+    }
+    for (const role of ROLES) {
+      if (graph.includes(`<b>${role}</b>`)) {
+        assert.ok(text.includes("`" + role + "`"), `${p}: graph has ${role}, the table does not`);
+      }
+    }
+  }
 });
