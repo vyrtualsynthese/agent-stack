@@ -51,7 +51,9 @@ test("every agent file is a pointer, never a copy", () => {
   }
 });
 
-const HARNESSES = ["opencode","claude-code","codex","cursor","copilot-cli","gemini-cli","antigravity"];
+const HARNESSES = readdirSync(join(ROOT, "adapters"))
+  .filter((f) => f.endsWith(".md") && f !== "README.md")
+  .map((f) => f.slice(0, -3));
 
 test("every adapter page carries the fact table and the actions", () => {
   for (const h of HARNESSES) {
@@ -86,7 +88,7 @@ test("no shared skill or adapter carries a personal path", () => {
   }
 });
 
-const TOOL_NAMES = /\b(invoke_agent|spawn_agent|invoke_subagent|delegate_task|TodoWrite|WebFetch|WebSearch|apply_patch|write_file|read_file|Bash)\b/;
+const TOOL_NAMES = /\b(invoke_agent|spawn_agent|invoke_subagent|delegate_task|TodoWrite|WebFetch|WebSearch|apply_patch|write_file|read_file|Bash)\b|opencode run|--standalone|--agent |`(subagent|edit)`/;
 
 test("a portable skill names actions, not harness tools", () => {
   const walk = (p) => {
@@ -217,6 +219,20 @@ test("the workflow graph and table agree in both directions", () => {
       if (graph.includes(`<b>${role}</b>`)) {
         assert.ok(text.includes("`" + role + "`"), `${p}: graph has ${role}, the table does not`);
       }
+    }
+  }
+});
+
+test("a mermaid graph defines each node id once", () => {
+  for (const p of ["backlog-sweep", "hardening-pass", "task-workflow", "coding-spine"]) {
+    const text = readFileSync(join(ROOT, `docs/workflows/${p}.md`), "utf8");
+    const graph = text.match(/```mermaid\n([\s\S]*?)```/)[1];
+    const seen = new Map();
+    for (const m of graph.matchAll(/\b([A-Z][A-Z0-9]*)\[([^\]]*)\]/g)) {
+      if (seen.has(m[1])) {
+        assert.equal(seen.get(m[1]), m[2], `${p}: node ${m[1]} is defined twice with different labels`);
+      }
+      seen.set(m[1], m[2]);
     }
   }
 });

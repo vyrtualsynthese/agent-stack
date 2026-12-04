@@ -9,7 +9,7 @@ One card, from reading it to handing it back. The order, the stops and the claim
 
 ## Steps
 
-| step | skill it loads | gate (the edge label) | artifact | role |
+| step | skill it loads | gate | artifact | role |
 |---|---|---|---|---|
 | 1 | `task-workflow` | every prerequisite is checked against something real | the prerequisite line of the claim | `explore` |
 | 2 | `writing-plans` | the operator approves the plan | the plan, one task at a time | `explore` |

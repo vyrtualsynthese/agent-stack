@@ -423,8 +423,8 @@ repository it works in.
 
 The project ids, each project's kanban view, its `Backlog` bucket and where its checkout lives are
 in `ids.json` beside this skill, one row per project. Read that file rather than rediscovering an id,
-and add the row on the pass that creates a new project. It is the only copy: this page names no
-checkout path, so the skill stays portable and an instance's disk layout stays with the instance.
+and add the row on the pass that creates a new project. It is the only copy: this page names no checkout path, and an instance replaces
+`ids.json` with its own on install.
 
 `alerts` (9) is left out of `ids.json` on purpose: Alertmanager's project is never a session's, and
 the audit refuses it. The labels are `feature` 1, `story` 2, `task` 3, `implementer` 6, `reviewer` 7, `frozen` 10 for the
