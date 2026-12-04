@@ -419,26 +419,15 @@ takes `task_id` **only** — the column and the view are in the URL.
 The process is the contract in `~/.config/opencode/AGENTS.md` §Task board, shown with its specimens on
 `docs/agent/board-and-worktrees.md` of the `config` repo; the API enforces none of it. One project per
 non-archived GitHub repository, created with its first card, and a session uses the project of the
-repository it works in:
+repository it works in.
 
-| project | id | kanban view | Backlog bucket | checkout path |
-|---|---|---|---|---|
-| `homelab` | 2 | 13 | 13 | /home/vsynthese/projets/homelab |
-| `config` | 3 | 17 | 85 | /home/vsynthese/projets/config |
-| `ashuvidz-website` | 4 | 22 | 87 | /home/vsynthese/projets/ashuvidz-website |
-| `ashudev-website` | 5 | 27 | 89 | /home/vsynthese/projets/ashudev-website |
-| `ashuvidz-creator` | 8 | 42 | 95 | /home/vsynthese/projets/scripts/creator |
-| `infra-main` | 12 | 71 | 127 | /home/vsynthese/projets/infra-main |
-| `handbook` | 14 | 84 | 155 | /home/vsynthese/projets/handbook |
-| `vikunja-board` | 23 | 128 | 233 | /home/vsynthese/projets/vikunja-board |
-| `agent-stack` | 24 | 133 | 245 | /home/vsynthese/projets/agent-stack |
-| `board-workflow` | 25 | 137 | 254 | /home/vsynthese/projets/board-workflow |
+The project ids, each project's kanban view, its `Backlog` bucket and where its checkout lives are
+in `ids.json` beside this skill, one row per project. Read that file rather than rediscovering an id,
+and add the row on the pass that creates a new project. It is the only copy: this page names no
+checkout path, so the skill stays portable and an instance's disk layout stays with the instance.
 
-The table above is `ids.json` beside this skill, with every column's bucket id as well; its last column
-is where the project's checkout lives on disk. Read that file rather than rediscovering an id, and add
-the row on the pass that creates a new project. `alerts` (9)
-is left out on purpose: Alertmanager's project is never a session's, and the audit refuses it. The
-labels are `feature` 1, `story` 2, `task` 3, `implementer` 6, `reviewer` 7, `frozen` 10 for the
+`alerts` (9) is left out of `ids.json` on purpose: Alertmanager's project is never a session's, and
+the audit refuses it. The labels are `feature` 1, `story` 2, `task` 3, `implementer` 6, `reviewer` 7, `frozen` 10 for the
 operator alone, and `waiting` 16 for the gate described above, also in `ids.json`. The four
 `priority/*` labels (11–14) are retired: the tier lives in
 the native `priority`, and the labels stay only so `Done` history keeps its chips. The `agent` and

@@ -1,6 +1,6 @@
 # Codex
 
-Proven on this machine.
+Skills proven on this machine; the agent file format is unverified, so the role steps run inline.
 
 | fact | value |
 |---|---|

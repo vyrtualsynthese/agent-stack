@@ -10,24 +10,28 @@ its shape.
 
 ## Steps
 
-| step | skill it loads | gate | role |
-|---|---|---|---|
-| 1 | `hardening-pass` | the scope and the axes are written down before a reader starts | `explore` |
-| 2 | `hardening-pass` | each axis is read once, by one reader | `axis-reader` |
-| 3 | `hardening-pass` | a priority 5 or 3 finding gets a second read before it becomes a card | `critic` |
-| 4 | `hardening-pass` | the operator approves the cards | `general` |
-| 5 | the board's audit (**instance**) | every filed card passes the audit | `reviewer` |
+| step | skill it loads | gate (the edge label) | artifact | role |
+|---|---|---|---|---|
+| 1 | `hardening-pass` | the scope and the axes are written before a reader starts | the axis list and the budget | `explore` |
+| 2 | `hardening-pass` | each axis has one reader and is read once | one findings block per axis | `axis-reader` |
+| 3 | `hardening-pass` | a priority 5 or 3 finding is given a second read | confirmed or rejected candidates | `critic` |
+| 4 | `hardening-pass` | the operator approves the card list | the cards, as text before filing | `general` |
+| 5 | `vikunja-board` | every filed card passes `audit.py` (**instance**) | the audit verdict | `general` |
 
 ## Flow
 
 ```mermaid
 flowchart TD
-  S[scope<br/>axes and budget] -->|written before reading| E[<b>explore</b><br/>goal: map the repository]
+  S[scope<br/>axes and budget] -->|axes written before reading| E[<b>explore</b><br/>goal: map the repository]
   E -->|axes assigned| A[<b>axis-reader</b><br/>goal: findings with evidence]
   A -->|priority 5 or 3 finding| C[<b>critic</b><br/>goal: second read, is it real]
-  C -->|confirmed| F[<b>general</b><br/>goal: file the cards the operator approved]
-  A -->|lower priority| F
-  F -->|cards filed| R[<b>reviewer</b><br/>goal: the audit verdict on each card]
+  A -->|lower priority| F[<b>general</b><br/>goal: file the cards the operator approved]
+  C -->|confirmed or rejected| F
+  F -->|operator approved the card list| R[<b>general</b><br/>goal: the audit verdict on each card]
+  subgraph loaded [skills this workflow loads]
+    SK1[hardening-pass]
+    SK2[vikunja-board]
+  end
 ```
 
 ## What it may not do
@@ -42,4 +46,5 @@ each priority 5 or 3 finding the second read before filing the card. Slower, sam
 
 ## Instance steps
 
-Filing and auditing cards is the board's, which the instance owns. See the instance's `AGENTS.md`.
+Filing and auditing cards belongs to the board, which the instance owns: its `AGENTS.md` names the
+commands. The reading and the card text are this repository's.

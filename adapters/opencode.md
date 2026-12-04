@@ -1,6 +1,6 @@
 # OpenCode
 
-Proven on this machine.
+Used daily on this machine; the acceptance transcript is written when the pull request runs it.
 
 | fact | value |
 |---|---|
