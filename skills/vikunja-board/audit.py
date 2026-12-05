@@ -12,19 +12,19 @@ do, and a waiver in `waivers.txt` records a finding the operator accepted.
 import argparse
 import os
 import re
-import shutil
 import sys
 import urllib.error
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, NamedTuple, Optional, Set, Tuple
 
+
 # The board modules are the instance's, not this repository's: `audit.py` is the
 # shared skill and the code it checks the board with stays private. Name that
 # directory with `VIKUNJA_BOARD_DIR`, or let one of the conventional homes
 # answer: `board/` or `opencode/board/` at any ancestor of this file (the
-# in-repo layout, and the checkout that carries this skill as a submodule), the
-# `board` beside the installed `vk`, then the instance's `~/.opencode/board`.
+# in-repo layout, and the checkout that carries this skill as a submodule), then
+# the instance's `~/.opencode/board`.
 def _board_dir() -> Optional[Path]:
     candidates: List[Path] = []
     if os.environ.get("VIKUNJA_BOARD_DIR"):
@@ -33,9 +33,6 @@ def _board_dir() -> Optional[Path]:
     for parent in here.parents:
         candidates.append(parent / "opencode" / "board")
         candidates.append(parent / "board")
-    vk = shutil.which("vk")
-    if vk:
-        candidates.append(Path(vk).resolve().parents[1] / "board")
     candidates.append(Path.home() / ".opencode" / "board")
     for candidate in candidates:
         if (candidate / "cardstate.py").is_file():

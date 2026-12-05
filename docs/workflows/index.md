@@ -14,7 +14,6 @@ Every page opens with the same rule:
 
 | workflow | what it does | owned by |
 |---|---|---|
-| [Backlog sweep](backlog-sweep.md) | works many cards at once, one fresh session per card | `backlog-sweep` skill, the board |
 | [Hardening pass](hardening-pass.md) | reads a repository across axes and files cards; changes nothing | `hardening-pass` skill |
 | [Task workflow](task-workflow.md) | takes one card from read to handover | `task-workflow` skill, the board |
 | [Coding spine](coding-spine.md) | brainstorm, plan, build, review, verify, finish | superpowers |

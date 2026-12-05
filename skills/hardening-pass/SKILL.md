@@ -111,7 +111,7 @@ report says so.
 commands: `git` for the churn and the history, `uvx ruff` for the structure, `audit.py` for the board,
 `check_docs_staleness.py` for the pages. The lane is read-only by its brief and by the tools denied
 around it — `edit`, `subagent`, the board, the harness and the cluster MCP servers — not by its
-command line. A shell command can still write a file, run `vk new`, `git commit` or `kubectl`, and
+command line. A shell command can still write a file, file a card with `curl`, `git commit` or `kubectl`, and
 read any credential the session's environment carries, because a tool shell runs with the session's
 authority. `cat .env` in that shell asks nothing: the ask is a rule on the `read` tool. That is
 accepted rather than fenced. A narrow allowlist cannot cover `git`, `ruff` and the Python scripts
@@ -232,7 +232,7 @@ strongest one or two findings as cards — or cite the card that already covers 
 dedupe as every other axis — putting every other finding it prints into the roll-up card (§8). The
 audit is the axis's reading, not only the count in the closing report, because its checks
 are board findings: check 11 is a card's place in the column, above a card it waits on or below a
-higher-priority one, and `vk move` refuses a card the audit flags. A pass that leaves those unnamed
+higher-priority one, and the handover gate refuses a card the audit flags. A pass that leaves those unnamed
 leaves the next session stuck on a board the pass said was clean.
 
 **The refactor axis starts from churn, and weighs what the repository owns.** A small flaw in a file
@@ -249,8 +249,8 @@ product() {
 ```
 
 An extensionless file stays in, and that is the point: no extension marks it, so a ranking limited
-to one language's suffix never sees the code that costs the most. `opencode/bin/vk` is the case that
-taught this: it carried 2,610 lines before card #1288 split it, and the old `*.py` filter never
+to one language's suffix never sees the code that costs the most. The `vk` command line was the case
+that taught this: it carried 2,610 lines before card #1288 split it, and the old `*.py` filter never
 ranked it. Change the extension list for the tree in front of you, and say so in the report when you
 do.
 
@@ -348,25 +348,23 @@ critical or high card sends a session after a problem that is not there, or past
 File as you go, one card at a time, and **file each axis's cards before you open the next reader's
 report**. Do not accumulate findings to file at the end: the run has a bounded number of steps, and
 a pass that reads first and files last runs out with nothing on the board — that is the failure this
-rule exists for, and it has happened twice. File with `vk new`, one call per card:
+rule exists for, and it has happened twice. File with the API, one card per call: create it in
+`Backlog` with `POST /projects/{p}/tasks?format=markdown` (title, description, `bucket_id`,
+`priority`, and a provisional `position`), attach the `task` label with `POST /tasks/{id}/labels`,
+post each `blocked` relation with `POST /tasks/{id}/relations`, then write the real position with
+`PUT /tasks/{id}/position` — below what it waits on, or inside its band. The recipes are in the
+`vikunja-board` skill.
 
-```bash
-vk new config "Protect main and develop on GitHub" --body-file - --priority 3
-```
-
-It posts the card into `Backlog` with the native `priority` you give it, attaches the `task` label,
-records each `--blocked-by` relation, and places the card through the same `place()` the board uses —
-below what it waits on, or inside its band. Do not recompute a midpoint or carry the `Backlog` bucket
-id — the command settles all of it. The order the API accepts is not proof the card sits in its band:
-a pass that reimplemented the rule landed a batch upside down on `ashudev-website`, so read the
-column back, or run the audit in §9, and require check 11 to pass — priority 5 before 3, then 2, 1
-and 0, and a card nothing blocks inside its own band.
+The order the API accepts is not proof the card sits in its band: a pass that reimplemented the rule
+landed a batch upside down on `ashudev-website`, so read the column back, or run the audit in §9, and
+require check 11 to pass — priority 5 before 3, then 2, 1 and 0, and a card nothing blocks inside its
+own band.
 
 **The token is `$VIKUNJA_MCP_TOKEN`**, the bot's. Who wrote a card is the account that wrote it, so the
 pass files as `bot-opencode`; the operator's own token is not the one to use on the board.
 
 The body is an optional `Docs:` line, then what is wrong and the evidence — at most
-**2,500 characters**, and `vk new` refuses a body over that budget. Keep it to what is wrong and
+**2,500 characters**, the limit the audit reads. Keep it to what is wrong and
 the evidence: headings, blank lines and a command's output cost nothing beyond their characters.
 
 Every URL is a markdown label, never bare text, and a task link is relative (`[/tasks/704](/tasks/704)`)
@@ -389,7 +387,7 @@ The title is one imperative sentence: "Protect main and develop on GitHub".
 **A priority 5 or 3 card is read a second time before it is filed.** Write the card's title, body and
 priority, then dispatch one `critic` with that text and the repository path, and with no sight of the
 axis report it came from. The card does not exist on the board yet: hold the title, body and priority
-in the session, and do not run `vk new` until the critic has answered — unchanged on `Confirm:`,
+in the session, and do not write the card until the critic has answered — unchanged on `Confirm:`,
 corrected on `Reject:`. Filing first and repairing the card afterwards leaves the board briefly
 carrying the high card the pass did not mean to file, which is the failure the second read exists to
 prevent. It is read-only and has no shell, so the text has to carry the evidence it is asked to
@@ -397,7 +395,7 @@ check; it answers in one line, `Confirm:` or `Reject: <reason>`, on three questi
 whether the finding is still in the tree it can read, whether the evidence the card cites says what
 the card says, and whether the priority is the one §6 gives it.
 
-A `Confirm:` files the card with `vk new` unchanged. A `Reject:` is the session's to act on before
+A `Confirm:` files the card unchanged. A `Reject:` is the session's to act on before
 filing — correct the body or the priority, or drop the card and say so in the report — and it buys no
 second call: the corrected card is filed on the session's judgement, and the correction is not a
 second read. One call per card at most: a `critic` that returns nothing or fails is recorded as

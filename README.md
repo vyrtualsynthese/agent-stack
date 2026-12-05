@@ -58,9 +58,9 @@ second copy of it that could disagree.
 
 **The action vocabulary.** `skills/dispatch-roles/SKILL.md` lists the twelve actions a skill or a
 workflow may name — `read a file`, `run a shell command`, `load a skill`, `dispatch a role`, and the
-rest. A portable skill names an action, never a harness tool; the two skills that wrap this instance's
-own runner (`backlog-sweep`, `hardening-pass`) say so in their opening paragraph, and a test enforces
-that marking. Your harness's page under `adapters/` is the authority on what each action is called
+rest. A portable skill names an action, never a harness tool; the one skill that wraps this instance's
+own runner (`hardening-pass`) says so in its opening paragraph, and a test enforces that marking. Your
+harness's page under `adapters/` is the authority on what each action is called
 there — fourteen pages, tier 1 to tier 3, each marked with whether its acceptance run has happened.
 
 **Roles.** A role is a subagent contract in `skills/dispatch-roles/references/<role>.md`. An agent

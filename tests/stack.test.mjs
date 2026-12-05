@@ -124,7 +124,7 @@ test("the catalogue lists every shipped skill with its own description", () => {
 });
 
 test("every workflow page has a table and a graph that agree", () => {
-  const pages = ["backlog-sweep", "hardening-pass", "task-workflow", "coding-spine"];
+  const pages = ["hardening-pass", "task-workflow", "coding-spine"];
   for (const p of pages) {
     const text = readFileSync(join(ROOT, `docs/workflows/${p}.md`), "utf8");
     const tableRoles = [...text.matchAll(/^\|\s*\d+.*\|\s*`([a-z-]+)`\s*\|\s*$/gm)].map((m) => m[1]);
@@ -205,7 +205,7 @@ test("the workflow graph and table agree in both directions", () => {
     "requesting-code-review", "verification-before-completion", "finishing-a-development-branch",
     "systematic-debugging", "security-audit", "modern-web-guidance", "subagent-driven-development",
     "executing-plans", "using-git-worktrees", "receiving-code-review", "github-remote"];
-  for (const p of ["backlog-sweep", "hardening-pass", "task-workflow", "coding-spine"]) {
+  for (const p of ["hardening-pass", "task-workflow", "coding-spine"]) {
     const text = readFileSync(join(ROOT, `docs/workflows/${p}.md`), "utf8");
     const skills = [...text.matchAll(/^\|\s*\d+\s*\|\s*([^|]*)\|/gm)]
       .flatMap((m) => [...m[1].matchAll(/`([a-z-]+)`/g)].map((x) => x[1]));
@@ -224,7 +224,7 @@ test("the workflow graph and table agree in both directions", () => {
 });
 
 test("a mermaid graph defines each node id once", () => {
-  for (const p of ["backlog-sweep", "hardening-pass", "task-workflow", "coding-spine"]) {
+  for (const p of ["hardening-pass", "task-workflow", "coding-spine"]) {
     const text = readFileSync(join(ROOT, `docs/workflows/${p}.md`), "utf8");
     const graph = text.match(/```mermaid\n([\s\S]*?)```/)[1];
     const seen = new Map();
