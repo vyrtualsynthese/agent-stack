@@ -249,7 +249,7 @@ product() {
 ```
 
 An extensionless file stays in, and that is the point: no extension marks it, so a ranking limited
-to one language's suffix never sees the code that costs the most. The `vk` command line was the case
+to one language's suffix never sees the code that costs the most. The board's command line was the case
 that taught this: it carried 2,610 lines before card #1288 split it, and the old `*.py` filter never
 ranked it. Change the extension list for the tree in front of you, and say so in the report when you
 do.
@@ -472,8 +472,8 @@ part of the deliverable, not a note left in the session.
 - Name the step and its cost in one line, with the evidence: the empty submodule that made 146 tests
   look broken, the card filed before its second read, the axis skill not loaded.
 - File a card in the repository that owns the fix, under the same dedupe and priority rules as any
-  other finding. A pass mechanic belongs to the board that carries this skill; a `vk` behaviour
-  belongs to the `vikunja-board` board; a harness defect belongs to the board that already tracks the
+  other finding. A pass mechanic belongs to the board that carries this skill; a board-behaviour
+  defect belongs to the `vikunja-board` board; a harness defect belongs to the board that already tracks the
   harness.
 - Do not edit this skill in the same pass unless the operator asked for the change. A pass that fixes
   its own rule produces a diff nobody chose, which is the rule at the top of this page. When the

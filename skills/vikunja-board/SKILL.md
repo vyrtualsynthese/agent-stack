@@ -7,8 +7,8 @@ description: Use when reading or writing the Vikunja task board — listing card
 
 The REST **v2** API is the door. The v1 API is frozen and inverts the verbs (it creates with `PUT`
 and updates with `POST`; v2 is the opposite), so a call that answers `405` usually came from the wrong
-version. The `vikunja` MCP server was removed in card #1296 and the `vk` command line that replaced it
-in card #1410: what is left is this page, `ids.json` beside it, and `audit.py` as the check.
+version. The `vikunja` MCP server was removed in card #1296, and the command line that replaced it in
+card #1410: what is left is this page, `ids.json` beside it, and `audit.py` as the check.
 
 `ids.json` holds the project, its view, its six buckets and the label ids. Read it rather than
 rediscovering an id — that lookup cost 136 calls in the 30 days to 2026-11-28. The base URL is the
