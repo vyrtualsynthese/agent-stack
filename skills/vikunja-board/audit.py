@@ -12,19 +12,19 @@ do, and a waiver in `waivers.txt` records a finding the operator accepted.
 import argparse
 import os
 import re
-import shutil
 import sys
 import urllib.error
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, NamedTuple, Optional, Set, Tuple
 
+
 # The board modules are the instance's, not this repository's: `audit.py` is the
 # shared skill and the code it checks the board with stays private. Name that
 # directory with `VIKUNJA_BOARD_DIR`, or let one of the conventional homes
 # answer: `board/` or `opencode/board/` at any ancestor of this file (the
-# in-repo layout, and the checkout that carries this skill as a submodule), the
-# `board` beside the installed `vk`, then the instance's `~/.opencode/board`.
+# in-repo layout, and the checkout that carries this skill as a submodule), then
+# the instance's `~/.opencode/board`.
 def _board_dir() -> Optional[Path]:
     candidates: List[Path] = []
     if os.environ.get("VIKUNJA_BOARD_DIR"):
@@ -33,9 +33,6 @@ def _board_dir() -> Optional[Path]:
     for parent in here.parents:
         candidates.append(parent / "opencode" / "board")
         candidates.append(parent / "board")
-    vk = shutil.which("vk")
-    if vk:
-        candidates.append(Path(vk).resolve().parents[1] / "board")
     candidates.append(Path.home() / ".opencode" / "board")
     for candidate in candidates:
         if (candidate / "cardstate.py").is_file():
@@ -51,14 +48,14 @@ if _BOARD is None:
         file=sys.stderr,
     )
     raise SystemExit(2)
-# The one statement of what "done" means, shared with `vk`. The column is the
-# authority and the raw flag is only a hint; see `cardstate`.
+# The one statement of what "done" means. The column is the authority and the
+# raw flag is only a hint; see `cardstate`.
 sys.path.insert(0, str(_BOARD))
-import cardbody  # noqa: E402 — beside `packs` and `workflow`, imported after the path
-import cardstate  # noqa: E402 — beside `packs` and `workflow`, imported after the path
-import client  # noqa: E402 — the board's one transport, shared with `vk`
-import handover  # noqa: E402 — the facts and their shapes, shared with `vk`
-import pager  # noqa: E402 — the board read both `vk` and the audit use
+import cardbody  # noqa: E402 — imported after the board path is on sys.path
+import cardstate  # noqa: E402 — imported after the board path is on sys.path
+import client  # noqa: E402 — the board's one transport
+import handover  # noqa: E402 — the handover facts and their shapes
+import pager  # noqa: E402 — the board read, one page at a time
 import waiting  # noqa: E402 — the gate for a card that cannot start yet
 
 KIND_LABELS = ("task", "feature", "story")
@@ -283,8 +280,9 @@ def check_3(card: Dict[str, Any]) -> List[Finding]:
 def check_10(card: Dict[str, Any]) -> List[Finding]:
     """The body is 2,500 characters at most.
 
-    The measurement is `cardbody.problem`, the one `vk` refuses with, so the
-    writer and the audit agree; its docstring says what is counted and why.
+    The measurement is `cardbody.problem`, the one the skill's recipe counts
+    with, so the writer and the audit agree; its docstring says what is counted
+    and why.
     """
     if not is_open(card) or not is_task(card):
         return []
@@ -528,8 +526,8 @@ def check_11(
             seen.add(other_id)
             landed = by_id.get(other_id) or {}
             # The column decides and the flag is only the hint for a blocker no
-            # board read placed (see `cardstate`), through the same call `vk`
-            # makes: `cardstate.blocker_holds`. The live board showed the two
+            # board read placed (see `cardstate`), through `cardstate.blocker_holds`.
+            # The live board showed the two
             # disagreeing in both directions — #299 sat in Done reading
             # done: false, and #298 in Doing read done: true through its
             # relation — so a flag arm alone either held a finished card or
@@ -609,20 +607,19 @@ def opens_with_claim(text: str) -> bool:
 def check_16(card: Dict[str, Any]) -> List[Finding]:
     """A `Doing` card that already carries a handover is a move that never landed.
 
-    #298 sat in `Doing` at 0.5 with a merged PR and a `PR merged:` handover, so
-    `vk take` offered it as resumable work and a sweep would have redone it. The
-    picker is right to resume a `Doing` card — a crash before the claim writes
-    nothing — so the stale half is the column, and this is where every reader
-    sees it.
+    #298 sat in `Doing` at 0.5 with a merged PR and a `PR merged:` handover, so a
+    later session read it as resumable work and would have redone it. A `Doing`
+    card is right to resume — a crash before the claim writes nothing — so the
+    stale half is the column, and this is where every reader sees it.
 
     Check 13 is its sibling, not its duplicate: 13 reports the *progress* that
     disagrees with the column (1.0 in `Doing`), and this reports a *handover* in
     a column a handover leaves. The 1.0 card is 13's finding alone, so one defect
     raises one finding.
 
-    `vk move` and the plugin run the audit *before* a card enters `Validation`,
-    so a rule that fired on every `Doing` handover would refuse the very move
-    that fixes the card. A `Claim:` written after the handover is the session
+    The plugin runs the audit *before* a card enters `Validation`, so a rule that
+    fired on every `Doing` handover would refuse the very move that fixes the
+    card. A `Claim:` written after the handover is the session
     that has taken the card up again, which is the difference between a stale
     board and a resumed card; the finding clears the moment a session claims it.
     A `Parked:` block written after the handover clears it the same way: a card
@@ -659,11 +656,11 @@ def check_16(card: Dict[str, Any]) -> List[Finding]:
 def check_17(card: Dict[str, Any]) -> List[Finding]:
     """A waiting card's label and its reason agree.
 
-    The `waiting` label is the gate `vk take` reads; the `Waiting:` comment is
-    the reason a person reads. One without the other is the defect: a label with
-    no reason cannot be judged, and a reason with no label is invisible to the
-    picker. `vk wait` writes both and `vk wake` clears both, so the fix is one
-    command either way.
+    The `waiting` label is the gate a session filters on; the `Waiting:` comment
+    is the reason a person reads. One without the other is the defect: a label
+    with no reason cannot be judged, and a reason with no label is invisible to
+    the read. Attaching the label and posting the comment set both; detaching
+    the label and posting a `Woke:` block clear both.
     """
     if card["bucket"] == "Done" or not is_task(card):
         return []

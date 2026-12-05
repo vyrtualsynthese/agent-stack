@@ -1,83 +1,60 @@
 ---
 name: Vikunja Board
-description: Use when reading or writing the Vikunja task board — listing cards, filing a task, moving it between columns, changing its fields, relating it, labelling it, freezing or thawing it, gating it on a condition it waits to be re-checked, handing it over, ordering it, or running its audit — through `vk` or the REST API, and when a call answers 405, 422 or "unexpected additional properties"
+description: Use when reading or writing the Vikunja task board — listing cards, filing a task, moving it between columns, changing its fields, relating it, labelling it, freezing or thawing it, gating it on a condition it waits to be re-checked, handing it over, ordering it, or running its audit — through the REST API, and when a call answers 405, 422 or "unexpected additional properties"
 ---
 
 # Vikunja Board
 
-One door: `vk`, the command below. The REST **v2** API is the fallback for the jobs `vk` does not
-cover, and its recipes are further down. The v1 API is frozen and has inverted verbs, so a call that
-answers `405` usually came from the wrong version. The `vikunja` MCP server is gone (card #1296):
-`vk` is the one door, and there is nothing left to guess a tool name against.
+The REST **v2** API is the door. The v1 API is frozen and inverts the verbs (it creates with `PUT`
+and updates with `POST`; v2 is the opposite), so a call that answers `405` usually came from the wrong
+version. The `vikunja` MCP server was removed in card #1296, and the command line that replaced it in
+card #1410: what is left is this page, `ids.json` beside it, and `audit.py` as the check.
 
-## Which door
+`ids.json` holds the project, its view, its six buckets and the label ids. Read it rather than
+rediscovering an id — that lookup cost 136 calls in the 30 days to 2026-11-28. The base URL is the
+instance's, `https://vikunja.kub.internal/api/v2` here; another instance reads its own.
 
-| Need | Use |
-|---|---|
-| anything a verb covers — read, create, update, move, place, relate, comment, label | `vk` |
-| freeze a card, or thaw it | REST v2 — the fields and the reminder are a `PATCH` |
-| edit or delete one comment | REST v2 |
-| trash a card | REST v2 `DELETE /tasks/{id}` |
-| create a project with its board | REST v2 — project, view, six buckets |
-| check a card or a board | `python3 ~/.opencode/skills/vikunja-board/audit.py` |
-| anything these recipes do not cover | `curl -s http://…/api/v2/openapi.json` — the instance serves its own spec, matching the deployed version |
+## The token
 
-## The command, first
-
-`vk` is `~/.local/bin/vk`, from `opencode/bin/vk` in the `config` repo, and it is the cheap door for
-everything the verbs cover. It reads `ids.json` beside this skill, so it never asks the API for a
-project, a view or a bucket — that rediscovery was 136 calls in the 30 days to 2026-11-28.
-
-| Job | Call | API calls |
-|---|---|---|
-| the card to start | `vk next config` | 1 |
-| reserve the next card for a sweep | `vk take config --session ses_a [--slot N]` | 1, under a per-project lock; the only writer of a `Reservation:` |
-| one card with its labels and comments | `vk card config 999` | card + comments, no board read |
-| the board, or one column | `vk board config [--column Backlog]` | 1 |
-| the cards, open or assigned to me | `vk ls config [--open] [--mine]` | 1, plus `/user` for `--mine` |
-| move a task | `vk move config 950 Doing` | 1 |
-| comment on a card | `vk say config 950 "Started."` | 1 |
-| gate a card on a condition to re-check | `vk wait config 323 --reason "issue #54192 is open"` | 1 card read, a label, a comment |
-| clear that gate after re-checking it | `vk wake config 323 --note "#54192 closed"` | 1 card read, a label delete, a comment |
-| rewrite a description, fields kept | `vk body config 950 --body-file -` | 2 |
-| change title, priority or progress, fields kept | `vk update config 950 --title "…" --priority 2 --percent 0.5` | 1 (a patch, no read) |
-| attach a label, or detach one | `vk label config 950 reviewer` / `vk label config 950 reviewer --remove` | 1 |
-| record a relation, or remove it | `vk relate config 950 blocked 973` / `vk relate config 950 blocked 973 --remove` | 1 |
-| file a task in `Backlog`, or a split slice in `Idea` | `vk new config "Title" --body-file - --priority 2` / `vk new config "Slice" --idea --blocked-by 973` | 1 + a label, a relation each, and a place |
-| place one card under another, or in its band | `vk place config 1008 --below 972` / `--top-of-band` / `--bottom-of-band` | 2 board reads + 1 position write |
-| hand a task over | `vk move config 950 Validation --comment-file -` | comment, audit, move, `percent_done` |
-| is a parent finished | `vk roll-up config 972` | 1, and it moves nothing |
-| the workflow, or its page | `vk workflow` / `vk workflow --write` | 0 |
-| what this project adds | `vk gates` | 0 |
-
-The first argument is the project's title as `ids.json` spells it. `--body-file -` and
-`--comment-file -` read the text from stdin, which keeps a multi-line body out of the shell quoting.
-`vk update` refuses priority 4, which is the operator's, and `vk label` refuses `waiting`, `frozen`,
-`feature` and `story`, because each carries a decision or a second write the generic verb cannot make.
-
-A card whose blocker sits in `Idea` is split rather than waited on: file the dependent slice with
-`vk new <project> "<slice>" --idea --blocked-by <idea card>`, then move the relation with
-`vk relate <project> <original> blocked <idea card> --remove` and
-`vk relate <project> <original> related <new card>` to keep the two linked. The original keeps its
-column and its place.
-
-`vk workflow` prints `opencode/board/workflow.json` rendered, `--write` rewrites
-`docs/agent/board-workflow.md` from it, and `--check` fails when the page is stale. The moves and the
-checks a handover must pass live in that one file, and the `board-gate` plugin refuses a move using the
-same `requires` list, so one edit changes both. Do not edit the page by hand.
-
-`vk gates` names the shared checks and then whatever the repository's `.opencode/pack.json` adds; see
-[Project packs](https://github.com/vyrtualsynthese/config/blob/develop/docs/agent/project-packs.md).
-
-The token comes from the environment, so an agent shell sources it first and in the same command:
+`VIKUNJA_MCP_TOKEN` is the bot `bot-opencode`. Each shell call is a fresh process, so source it in the
+same command:
 
 ```bash
-set -a; . ~/.config/secrets/homelab.env; set +a; vk next config
+set -a; . ~/.config/secrets/homelab.env; set +a
+curl -s -H "Authorization: Bearer $VIKUNJA_MCP_TOKEN" \
+  "https://vikunja.kub.internal/api/v2/projects/3/views/17/buckets/tasks?page=1"
 ```
 
-Where no verb fits, the recipes below are still the door — and `ids.json` still holds the ids, so a
-manual call reads them from the file rather than fetching them again. Freeze, thaw, a comment edit or
-delete, a card's trip to the trash, and a new project's view and buckets are recipe-only.
+`$VIKUNJA_API_TOKEN` is the operator: a call that uses it writes cards as them, which is the defect
+this rule prevents. If a write fails with the bot token, report the permission gap; do not borrow the
+operator's identity.
+
+## The jobs, and the call that does each
+
+| job | call |
+|---|---|
+| the card to start | the board read, then the picker rule below: an open `Doing` card first, else the first `Backlog` task with no open blocker and no `waiting` label |
+| one card with its labels and comments | `GET /tasks/{id}`, `GET /tasks/{id}/comments`, `GET /tasks/{id}/labels` |
+| the board, or one column | `GET /projects/{p}/views/{v}/buckets/tasks?page=N` |
+| move a task | `PUT /projects/{p}/views/{v}/buckets/{col}/tasks` `{"task_id": N}` |
+| comment on a card | `POST /tasks/{id}/comments` `{"comment": "…"}` |
+| change title, priority or progress | `PATCH /tasks/{id}` with `Content-Type: application/merge-patch+json` |
+| rewrite a description, fields kept | Markdown read, edit, whole-task `PUT /tasks/{id}?format=markdown` |
+| attach a label, or detach one | `POST /tasks/{id}/labels` `{"label_id": N}` / `DELETE /tasks/{id}/labels/{label}` |
+| record a relation, or remove it | `POST /tasks/{id}/relations` / `DELETE /tasks/{id}/relations/{kind}/{other}` |
+| file a task | `POST /projects/{p}/tasks?format=markdown`, then the label, the relations and the position |
+| hand a task over | the four facts as a comment, the move, then `PATCH {"percent_done": 1.0}` |
+| check a card or a board | `python3 ~/.opencode/skills/vikunja-board/audit.py` |
+
+The recipes below are the calls in full. A job the recipes do not cover — freezing, thawing, editing
+or deleting one comment, a card's trip to the trash, a new project's view and buckets — is spelled out
+in the section that names it, and the instance serves its own spec at `/api/v2/openapi.json`.
+
+**A card whose blocker sits in `Idea` is split, not waited on.** Create the dependent slice in `Idea`
+with its own `blocked` relation, then `DELETE /tasks/{original}/relations/blocked/{idea}` and
+`POST /tasks/{original}/relations` `{"relation_kind": "related", "other_task_id": <new>}`. The
+original keeps its column and its place.
+
 
 ## REST v2 recipes
 
@@ -105,7 +82,7 @@ identity.
 | set a card's native state | `PATCH /tasks/{id}` with only the fields that change — `priority`, `percent_done`, `hex_color`, `start_date`, `due_date`, `reminders` → 200. A JSON Merge Patch writes the fields in the body and leaves the rest alone |
 | assign the operator | `POST /tasks/{id}/assignees` `{"user_id": 1}` → 201; read them back with `GET /tasks/{id}/assignees` |
 | change the title | `PATCH /tasks/{id}` `{"title": "…"}` — only the fields in the body are written; this endpoint cannot convert Markdown, so it never carries a description |
-| edit a description without breaking its links | `vk body`, or `GET /tasks/{id}?format=markdown`, edit the text, then `PUT /tasks/{id}?format=markdown` with the whole task → 200. A `PUT` carrying only `description` answers 200 and zeroes `priority` and `percent_done` |
+| edit a description without breaking its links | `GET /tasks/{id}?format=markdown`, edit the text, then `PUT /tasks/{id}?format=markdown` with the whole task → 200. A `PUT` carrying only `description` answers 200 and zeroes `priority` and `percent_done` |
 | remove a card | `DELETE /tasks/{id}` → 204 (trash); the bot gets `403` on `/permanent`, so the operator empties the trash |
 | record that a card waits on another | `POST /tasks/{id}/relations` `{"relation_kind": "blocked", "other_task_id": N}` → 201; the inverse `blocking` lands on the other card |
 | read what a card waits on | `GET /tasks/{id}` → `related_tasks.blocked`; the board read carries `related_tasks` on every card, but **not** inside a nested task |
@@ -119,7 +96,7 @@ not Markdown, so the body does not survive: verified 2026-11-27 on 2.8.0, the `P
 and stores an **empty description**. Read with `GET /tasks/{id}?format=markdown`, edit that object,
 and `PUT` the same object back. The write
 replaces the task, so a payload carrying only the field being repaired writes every other field back
-as its zero value; `vk body` sends the whole object for exactly this reason. A read that is not
+as its zero value; the repair sends the whole object for exactly this reason. A read that is not
 Markdown never feeds a whole-task `PUT`. That `PUT` also answers with `bucket_id: 0`,
 because the write has no view to place the card in, so the body and the move are two calls: write the
 body first, then place the card with the bucket endpoint.
@@ -127,9 +104,9 @@ body first, then place the card with the bucket endpoint.
 **A field change is a patch, not a whole-task write.** `PATCH /tasks/{id}` is a JSON Merge Patch
 (`Content-Type: application/merge-patch+json`): it writes the fields in the body and leaves every
 other field alone. It needs no read, so it has no read-to-write window in which another session's
-change can be put back as its old value. `vk update` and the `percent_done` a move writes take that
-route. The whole-task `PUT` is only for a description, whose Markdown the API has to convert; a
-`PATCH` ignores `format` and would store the Markdown as literal text.
+change can be put back as its old value. A field change takes that route, and so does the
+`percent_done` a handover writes. The whole-task `PUT` is only for a description, whose Markdown the
+API has to convert; a `PATCH` ignores `format` and would store the Markdown as literal text.
 
 **Placing a card.** `position` sorts ascending, and it is saved per view, so a create's `position` is
 not dependable on its own: create, record the dependency relations, then `PUT /tasks/{id}/position`,
@@ -138,19 +115,18 @@ on in that column, directly or through a chain. A card that waits on nothing in 
 the first card at or below its band — the bands are the native priority, **5 first and 0 last, ties in
 either order**. The column's order is its position order: `read_board` keeps whatever order the
 bucket endpoint answered and promises nothing, so sort the column by `position` before indexing it —
-`vk` and the audit both do:
+the audit does:
 
 The column is the authority on whether a card is finished, and `done` is only a hint: a card in
 `Done` whose flag lags is finished, and a card in `Doing` whose flag says done is still open (the
 audit's check 15 shows how the flag and the column drift apart). `cardstate.py` in `opencode/board/`
-is the one implementation, read by `vk` and the audit. Its `blocker_holds(column, flag)` is the
+is the one implementation, read by the audit. Its `blocker_holds(column, flag)` is the
 release rule the dependency walks share, so the snippet below imports it rather than restating which
 columns release.
 
-Moving one card by hand is `vk place config 1008 --below 972`, or `--top-of-band` /
-`--bottom-of-band` to put it at an edge of its own priority band. It writes that card's position and
-no other, refuses an anchor in another column, and reads the column back to print the card's new
-index. A repair that renumbers the column to fix one card erases every other writer's places.
+Moving one card by hand takes the column read, the two rules above and one `PUT /tasks/{id}/position`:
+write that card's position and no other, and read the column back to check its new index. A repair
+that renumbers the column to fix one card erases every other writer's places.
 
 ```python
 from cardstate import blocker_holds   # `opencode/board/cardstate.py`, the one release rule
@@ -204,41 +180,33 @@ shows a card you did not file, a card that changed column or a card that vanishe
 `Concurrent:` line in the handover. The line is best effort.
 
 Two filings in one batch are the case the discipline alone does not cover: a new card sits at a
-provisional place near the top of its column until its position write lands, so two `vk new` calls
-started together could each read the other's card there and treat a card at or below its own
-priority as the head of its band (#1291). `vk new` therefore holds the project's lock — the same one `vk take` holds —
-across the create, the board read and the position write, and a batch files one card after another.
-A later call can still fail after the create landed — the label, a relation, the board read or the
-position write — and leave the card at that provisional place. `vk new` catches it and makes one
-recovery write from a fresh board read, placing the card in its band; the command still exits
-non-zero and names the card. When the recovery write fails too, the error names a `vk place`
-command, and the card stays in its column so that command finds it; until it runs, a later filing can
-still read the provisional card. Once the recovery write lands, the next filing reads a placed card,
-not a provisional one (#1301).
-The long form is `docs/agent/board-and-worktrees.md`.
+provisional place near the top of its column until its position write lands, so two creates started
+together can each read the other's card there and treat a card at or below its own priority as the
+head of its band (#1291). File one card at a time: create, label, relate and position it, then read
+the column back before the next create. A create can also fail after the task landed — the label, a
+relation, the board read or the position write — leaving the card at that provisional place; finish
+it with a fresh board read and one position write, and do not file the next card until it is placed
+(#1301). The long form is `docs/agent/board-and-worktrees.md`.
 
 **Waiting on a condition outside the board.** A card that cannot start until an upstream release or a
-fixed tool version is re-checked carries the native `waiting` label and a `Waiting:` comment with the
-condition. Do not use a `blocked` relation: that names another card, and there is no card for an
+fixed tool version is re-checked carries the native `waiting` label (16) and a `Waiting:` comment with
+the condition. Do not use a `blocked` relation: that names another card, and there is no card for an
 upstream issue. Do not use `frozen`: that is the operator's date-and-reminder protocol. The label is
-what `vk take` and `vk next` read from the board, so the card costs no take and no session until the
-condition arrives, and it stays in its column with its reason.
+what the board read is filtered on, so the card costs no session until the condition arrives, and it
+stays in its column with its reason.
 
-```bash
-vk wait config 323 --reason "anomalyco/opencode#54192 is still open; re-check when it closes"
+```text
+POST /tasks/323/labels            {"label_id": 16}
+POST /tasks/323/comments          {"comment": "Waiting: anomalyco/opencode#54192 is still open; re-check when it closes"}
 
-# A re-check that still finds it open repeats the command with the new date/reason.
-vk wait config 323 --reason "re-checked 2026-12-02 on 2.4.3: #54192 still open"
-
-# The trigger arrived: one command removes the label and records what was found.
-vk wake config 323 --note "#54192 closed on 2026-12-10; 2.4.4 carries the fix"
+# A re-check that still finds it open posts another Waiting: comment with the new date.
+# The trigger arrived: remove the label and record what was found.
+DELETE /tasks/323/labels/16
+POST /tasks/323/comments          {"comment": "Woke: #54192 closed on 2026-12-10; 2.4.4 carries the fix"}
 ```
 
-A `Claim:` or a `Reservation:` after the marker does not clear it; only `vk wake` writes the `Woke:`
-block that does. The audit's check 17 fails a `waiting` label with no reason and a `Waiting:` reason
-with no label. Marking an existing card is `vk wait`; there is no separate migration. `vk label`
-refuses `waiting` and `frozen` for the same reason: each carries a second write the generic verb
-cannot make.
+A `Claim:` after the marker does not clear it; only the label removal and the `Woke:` block do. The
+audit's check 17 fails a `waiting` label with no reason and a `Waiting:` reason with no label.
 
 **Freezing a card.** The operator sets `frozen`; an agent does it only on an explicit instruction. The
 card then carries the three facts the contract names, and a reminder that brings it back:
@@ -260,8 +228,8 @@ card then carries the three facts the contract names, and a reminder that brings
 `start_date` and `reminders` by sending `null` for each, and a comment `Unfrozen — <what changed>.`. The relation stays if it is
 still true, and the assignee stays: the card is the operator's decision.
 
-**Handing over.** When a card moves to `Validation`, set `percent_done` to 1.0 with a `PATCH` — `vk
-move` does it for you — then comment:
+**Handing over.** Comment the four facts, move the card to `Validation`, then set `percent_done` to
+1.0 with a `PATCH`:
 
 ```text
 Handover
@@ -350,13 +318,14 @@ an existing board is the same `PUT`; the cards already parked in `Done` behind t
 `done: false`, so each one is then marked with `PATCH /tasks/{id}` `{"done": true}` — the move cannot
 retroactively mark them.
 
-**Repairing a body.** `vk body config <id> --body-file -` reads the card as Markdown, replaces only
-its description and writes the whole card back, so `priority`, `percent_done` and the rest keep their
-values. A body over the budget is refused before the read, with the count and the limit, so a repair
-cannot leave a card the audit will reject. A description written without `format=markdown` stores
-`[label](url)` as characters; a Markdown read hands them back unchanged, and the Markdown write
-rewrites them into anchors. A branch link becomes plain text, a dead card link is corrected or
-removed, and the block lines `repo`, `site`, `branch` and `pr` are dropped in the same rewrite.
+**Repairing a body.** Read the card as Markdown (`GET /tasks/{id}?format=markdown`), replace only its
+description in that object, and `PUT` the whole object back with `?format=markdown`, so `priority`,
+`percent_done` and the rest keep their values. Keep the description within the budget — 2,500
+characters of Markdown — so a repair cannot leave a card the audit will reject. A description written
+without `format=markdown` stores `[label](url)` as characters; a Markdown read hands them back
+unchanged, and the Markdown write rewrites them into anchors. A branch link becomes plain text, a dead
+card link is corrected or removed, and the block lines `repo`, `site`, `branch` and `pr` are dropped in
+the same rewrite.
 
 **Reading it back.** Fetch the column again through the view — not `GET /tasks/{id}`, which cannot see
 the bucket — and check six things: `created_by.username` is `bot-opencode`; one kind label is attached;
@@ -376,13 +345,11 @@ the full-board pass.
 `cardbody`, `client`, `handover`, `pager` and `waiting` — stay in the instance's `opencode/board`, so
 the script looks for them in this order: `$VIKUNJA_BOARD_DIR`, then `opencode/board` and `board` at
 every ancestor of the skill file (which covers the in-repo checkout and a repository that carries the
-skill as a submodule, and is what CI resolves), the `board` directory beside the installed `vk`
-command, then `~/.opencode/board`. `vk move` finds the audit the
-same way, from its own location. `--project <id|name>` checks one project, `--all` checks every board
-project except `alerts`, and `--project <p> --task <id>` checks one card together with the
-project-level findings that apply to every card; exit 1 is a finding, 0 is clean, 2 is a missing token
-or a target that is not a board. It never fixes anything — the recipes above do. A finding the
-operator accepted lives in `waivers.txt` beside it.
+skill as a submodule, and is what CI resolves), then `~/.opencode/board`. `--project <id|name>` checks
+one project, `--all` checks every board project except `alerts`, and `--project <p> --task <id>` checks
+one card together with the project-level findings that apply to every card; exit 1 is a finding, 0 is
+clean, 2 is a missing token or a target that is not a board. It never fixes anything — the recipes above
+do. A finding the operator accepted lives in `waivers.txt` beside it.
 
 **Bodies are strict** (`additionalProperties: false`): one field too many is a `422`. The bucket move
 takes `task_id` **only** — the column and the view are in the URL.
@@ -394,7 +361,7 @@ takes `task_id` **only** — the column and the view are in the URL.
 
 | Symptom | Cause |
 |---|---|
-| a `302`, or `jq: Cannot iterate over null` on a board read | the host was `vikunja.kub.local`, which redirects to `.internal`: the 302 body is not JSON, and `curl -L` follows the redirect without the `Authorization` header, so the answer is a `401` whose JSON has no `items`. Use the host in `vk`'s `BASE`. |
+| a `302`, or `jq: Cannot iterate over null` on a board read | the host was `vikunja.kub.local`, which redirects to `.internal`: the 302 body is not JSON, and `curl -L` follows the redirect without the `Authorization` header, so the answer is a `401` whose JSON has no `items`. Use `vikunja.kub.internal`. |
 | `405 Method Not Allowed` on a create | v1 creates with `PUT` and updates with `POST`; v2 is the inverse. Check the `/api/vN` prefix before the verb. |
 | `405` on `GET …/views/{v}/buckets/{b}/tasks` | that path is `PUT` only; read the board with `…/views/{v}/buckets/tasks` |
 | a board read hands you buckets where you expected tasks | `…/buckets/tasks` answers the columns, each with a `tasks` list; flatten it |
@@ -404,7 +371,7 @@ takes `task_id` **only** — the column and the view are in the URL.
 | v2 lists look empty | v2 wraps lists in `{"items": [...], "total": …}`; v1 returns a bare array |
 | a description shows `[label](url)` as characters | it was written without `format=markdown`; the API's default is `html`, and only `format` converts |
 | a whole-task `PUT` emptied the description | the read was HTML and the write asked for Markdown; read with `?format=markdown` and `PUT` that same object back |
-| a body repair left `priority` and `percent_done` at 0 | the `PUT` carried only `description`; `PUT /tasks/{id}` replaces the task, so use `vk body` or send the whole Markdown-read object back |
+| a body repair left `priority` and `percent_done` at 0 | the `PUT` carried only `description`; `PUT /tasks/{id}` replaces the task, so send the whole Markdown-read object back |
 | a field another session changed came back as its old value | the write was a whole-task `PUT` from a stale read; write only the field you changed with `PATCH /tasks/{id}`, which leaves the rest alone |
 | `bucket_id: 0` in a whole-task `PUT` answer | the write has no view, and the card keeps its column; place a newly created card with the bucket endpoint, but a body edit needs no move |
 | the links in a description died after an edit | the edit was a `PATCH`; that endpoint cannot convert, so a description is a `PUT …?format=markdown` |
