@@ -1,6 +1,6 @@
 ---
 name: Vikunja Board
-description: Use when reading or writing the Vikunja task board — listing cards, filing a task, moving it between columns, changing its fields, relating it, labelling it, freezing or thawing it, gating it on a condition it waits to be re-checked, handing it over, ordering it, or running its audit — through the REST API, and when a call answers 405, 422 or "unexpected additional properties"
+description: Use when reading or writing the Vikunja task board — listing cards, filing a task, moving it between columns, changing its fields, relating it, labelling it, freezing or thawing it, gating it on a condition it waits to be re-checked, handing it over, ordering it, or running its audit — through the REST API, and when a call answers 405, 422 or "unexpected additional properties", or a Markdown description or comment landed as literal text
 ---
 
 # Vikunja Board
@@ -35,11 +35,11 @@ operator's identity.
 |---|---|
 | the card to start | the board read, then the picker rule below: an open `Doing` card first, else the first `Backlog` task with no open blocker and no `waiting` label |
 | one card with its labels and comments | `GET /tasks/{id}`, `GET /tasks/{id}/comments`, `GET /tasks/{id}/labels` |
-| the board, or one column | `GET /projects/{p}/views/{v}/buckets/tasks?page=N` |
+| the board, or one column | `GET /projects/{p}/views/{v}/buckets/tasks?page=N` — 100 tasks a column per page |
 | move a task | `PUT /projects/{p}/views/{v}/buckets/{col}/tasks` `{"task_id": N}` |
-| comment on a card | `POST /tasks/{id}/comments` `{"comment": "…"}` |
+| comment on a card | `POST /tasks/{id}/comments?format=markdown` `{"comment": "…"}` — the format is required when the text carries Markdown, as the handover links do |
 | change title, priority or progress | `PATCH /tasks/{id}` with `Content-Type: application/merge-patch+json` |
-| rewrite a description, fields kept | Markdown read, edit, whole-task `PUT /tasks/{id}?format=markdown` |
+| rewrite a description, fields kept | `PATCH /tasks/{id}` with `Content-Type: application/merge-patch+json` and `X-Vikunja-Format: markdown`, body `{"description": "…"}` |
 | attach a label, or detach one | `POST /tasks/{id}/labels` `{"label_id": N}` / `DELETE /tasks/{id}/labels/{label}` |
 | record a relation, or remove it | `POST /tasks/{id}/relations` / `DELETE /tasks/{id}/relations/{kind}/{other}` |
 | file a task | `POST /projects/{p}/tasks?format=markdown`, then the label, the relations and the position |
@@ -58,9 +58,13 @@ original keeps its column and its place.
 
 ## REST v2 recipes
 
-Verified 2026-11-26 against Vikunja 2.8.0. Base `https://vikunja.kub.internal/api/v2` — the host is
+Verified 2026-11-26 and measured again 2026-12-07 on the live 2.8.0 instance. Its spec at
+`/api/v2/openapi.json` is the reference for shapes, but it is wrong about the bucket read's
+pagination — it calls the read "not paginated", and the instance slices 100 tasks a column — so where
+the two disagree, the measured instance wins. Base `https://vikunja.kub.internal/api/v2` — the host is
 whatever `BASE` holds at the top of `opencode/board/client.py`, not a hostname from memory. The calls
-take `Authorization: Bearer $VIKUNJA_MCP_TOKEN` and `Content-Type: application/json`.
+take `Authorization: Bearer $VIKUNJA_MCP_TOKEN` and `Content-Type: application/json`; a `PATCH` takes
+`application/merge-patch+json`.
 
 `$VIKUNJA_MCP_TOKEN` is the bot `bot-opencode` (id 2). `$VIKUNJA_API_TOKEN` is the operator `ashuv`
 (id 1): an agent that uses it writes cards as the operator, which is the defect this rule exists to
@@ -69,11 +73,11 @@ identity.
 
 | Job | Call |
 |---|---|
-| read a board, columns **with** cards | `GET /projects/{p}/views/{v}/buckets/tasks?page=N` — the answer is **buckets**, each carrying its own `tasks` and the column's `count`; one page holds at most 100 tasks a column and a larger `per_page` is ignored, so repeat with `&page=2,3,…` until every bucket has its `count` or a page adds nothing. An empty column carries no `tasks` key at all, so read it with `b.get("tasks", [])` |
+| read a board, columns **with** cards | `GET /projects/{p}/views/{v}/buckets/tasks?page=N` — the answer is `{"items": [bucket, …], "total": <bucket count>}`; `total` counts **buckets, not cards**. Each bucket carries its `count` and its `tasks`, but only **100 tasks a column per page**: page 2 gives the next 100 of a long column and none of a short one, so repeat with `&page=2,3,…` until every bucket has its `count` or a page adds nothing. `per_page` is ignored (measured 2026-12-07: `Done` had `count: 301`, 100 on page 1 and a different 100 on page 2). An empty column carries `tasks: null` or no `tasks` key, so read it with `b.get("tasks") or []` |
 | create a card in a column, converted | `POST /projects/{p}/tasks?format=markdown` `{"title": "…", "description": "…", "bucket_id": <col>, "position": <float>, "priority": 2}` → 201 |
 | move a card to another column | `PUT /projects/{p}/views/{v}/buckets/{col}/tasks` `{"task_id": N}` → 200 |
 | order a card inside its column | `PUT /tasks/{id}/position` `{"position": <float>, "project_view_id": <v>}` → 200 |
-| comment on a card | `POST /tasks/{id}/comments` `{"comment": "…"}` → 201 |
+| comment on a card | `POST /tasks/{id}/comments?format=markdown` `{"comment": "…"}` → 201; without `format=markdown` the text is stored as HTML and `[label](url)` stays literal |
 | attach a label | `POST /tasks/{id}/labels` `{"label_id": N}` → 201 |
 | detach a label | `DELETE /tasks/{id}/labels/{label}` → 204 |
 | read a card's labels | `GET /tasks/{id}/labels` → `{"items": [...], "total": n}` |
@@ -81,8 +85,8 @@ identity.
 | read a card's column without reading its board | `GET /tasks/{id}?expand=buckets` → `buckets[]`, each with `title` and `project_view_id` (the view it belongs to) |
 | set a card's native state | `PATCH /tasks/{id}` with only the fields that change — `priority`, `percent_done`, `hex_color`, `start_date`, `due_date`, `reminders` → 200. A JSON Merge Patch writes the fields in the body and leaves the rest alone |
 | assign the operator | `POST /tasks/{id}/assignees` `{"user_id": 1}` → 201; read them back with `GET /tasks/{id}/assignees` |
-| change the title | `PATCH /tasks/{id}` `{"title": "…"}` — only the fields in the body are written; this endpoint cannot convert Markdown, so it never carries a description |
-| edit a description without breaking its links | `GET /tasks/{id}?format=markdown`, edit the text, then `PUT /tasks/{id}?format=markdown` with the whole task → 200. A `PUT` carrying only `description` answers 200 and zeroes `priority` and `percent_done` |
+| change the title | `PATCH /tasks/{id}` `{"title": "…"}` — only the fields in the body are written; a description is the same call with `X-Vikunja-Format: markdown` |
+| edit a description without breaking its links | `PATCH /tasks/{id}` with `Content-Type: application/merge-patch+json` and `X-Vikunja-Format: markdown`, body `{"description": "…"}` → 200; the merge patch writes that one field and leaves `priority`, `percent_done` and the rest alone. The header is required: a merge patch drops the query string, so `?format=markdown` is ignored and the Markdown is stored as literal text |
 | remove a card | `DELETE /tasks/{id}` → 204 (trash); the bot gets `403` on `/permanent`, so the operator empties the trash |
 | record that a card waits on another | `POST /tasks/{id}/relations` `{"relation_kind": "blocked", "other_task_id": N}` → 201; the inverse `blocking` lands on the other card |
 | read what a card waits on | `GET /tasks/{id}` → `related_tasks.blocked`; the board read carries `related_tasks` on every card, but **not** inside a nested task |
@@ -90,27 +94,36 @@ identity.
 | give it a kanban view | `POST /projects/{p}/views` `{"title": "Board", "view_kind": "kanban"}` → 201 |
 | add one bucket | `POST /projects/{p}/views/{v}/buckets` `{"title": "Idea"}` → 201 |
 
-**A whole-task write starts from a Markdown read.** `GET /tasks/{id}` answers the description as
-HTML (`<p>…</p>`), while `PUT /tasks/{id}?format=markdown` parses what it is sent as Markdown. HTML is
-not Markdown, so the body does not survive: verified 2026-11-27 on 2.8.0, the `PUT` answers `200`
-and stores an **empty description**. Read with `GET /tasks/{id}?format=markdown`, edit that object,
-and `PUT` the same object back. The write
-replaces the task, so a payload carrying only the field being repaired writes every other field back
-as its zero value; the repair sends the whole object for exactly this reason. A read that is not
-Markdown never feeds a whole-task `PUT`. That `PUT` also answers with `bucket_id: 0`,
-because the write has no view to place the card in, so the body and the move are two calls: write the
-body first, then place the card with the bucket endpoint.
+**A rich-text field is written by `PATCH`, with the format in a header.** Descriptions, project
+descriptions and comments are stored as HTML: a read without `format` answers HTML, and a write
+without `format` treats what it is sent as HTML. `?format=markdown` converts a read; on a `PATCH` the
+query string is dropped with the rest of the URL query, so the conversion is asked for in a header
+instead: `Content-Type: application/merge-patch+json` with `X-Vikunja-Format: markdown`, body
+`{"description": "…"}`. That writes the one field and leaves `priority`, `percent_done` and every
+other field alone, so it needs no read and has no read-to-write window. This is the corrected recipe:
+a `PATCH` carrying `?format=markdown` is silently treated as a query-less JSON Merge Patch, and the
+Markdown lands as literal text.
+
+**A whole-task `PUT` replaces the resource and is lossy for rich text.** The spec says a full `PUT`
+or `PATCH` round-trips the whole resource, so send `format=html` unless the rich-text fields were the
+ones actually edited: a Markdown round-trip drops formatting Markdown cannot express (underline, for
+example). A `PUT` whose body carries only `description` answers `200` and writes every other field
+back as its zero value. That `PUT` also answers with `bucket_id: 0`, because the write has no view to
+place the card in, so a body edit never moves the card. `PUT` is only for a resource that must be
+rewritten whole; a description edit is the `PATCH` above.
 
 **A field change is a patch, not a whole-task write.** `PATCH /tasks/{id}` is a JSON Merge Patch
 (`Content-Type: application/merge-patch+json`): it writes the fields in the body and leaves every
 other field alone. It needs no read, so it has no read-to-write window in which another session's
 change can be put back as its old value. A field change takes that route, and so does the
-`percent_done` a handover writes. The whole-task `PUT` is only for a description, whose Markdown the
-API has to convert; a `PATCH` ignores `format` and would store the Markdown as literal text.
+`percent_done` a handover writes; a description adds `X-Vikunja-Format: markdown` to it.
 
 **Placing a card.** `position` sorts ascending, and it is saved per view, so a create's `position` is
 not dependable on its own: create, record the dependency relations, then `PUT /tasks/{id}/position`,
-then read the column back. Two rules decide the place. A card sits directly below every card it waits
+then read the column back. A written position below the API's minimum spacing makes the server
+recalculate **every** position in the view, so the value stored may differ from the one sent and other
+sessions' places can move under them; that is the second reason the column is read back. Two rules
+decide the place. A card sits directly below every card it waits
 on in that column, directly or through a chain. A card that waits on nothing in its column sits above
 the first card at or below its band — the bands are the native priority, **5 first and 0 last, ties in
 either order**. The column's order is its position order: `read_board` keeps whatever order the
@@ -172,8 +185,10 @@ else:                  pos = (cards[j - 1]["position"] + cards[j]["position"]) /
 `related_tasks` comes back empty: the chain is walked through `board`, which is why the board read
 comes before the placement, not the single column.
 
-**Two sessions, one column.** v2 has no lock and no conditional write, so a second write that lands
-after another session changed the column is not refused. Write one card only: re-read the board
+**Two sessions, one column.** Single-resource `GET` carries an `ETag`, and `If-None-Match` answers
+`304`. The docs say `If-Match` and `If-Unmodified-Since` preconditions are supported, but the spec
+declares them only on that read, so no board write is refused because another session changed the
+column first. Write one card only: re-read the board
 immediately before `PUT /tasks/{id}/position`; write the position, body and labels of the card this
 session created or claimed and no other; never renumber a column to tidy it; and when the re-read
 shows a card you did not file, a card that changed column or a card that vanished, name it on one
@@ -228,8 +243,9 @@ card then carries the three facts the contract names, and a reminder that brings
 `start_date` and `reminders` by sending `null` for each, and a comment `Unfrozen — <what changed>.`. The relation stays if it is
 still true, and the assignee stays: the card is the operator's decision.
 
-**Handing over.** Comment the four facts, move the card to `Validation`, then set `percent_done` to
-1.0 with a `PATCH`:
+**Handing over.** Comment the four facts with `POST /tasks/{id}/comments?format=markdown` (the card
+and PR links are Markdown), move the card to `Validation`, then set `percent_done` to 1.0 with a
+`PATCH`:
 
 ```text
 Handover
@@ -318,14 +334,16 @@ an existing board is the same `PUT`; the cards already parked in `Done` behind t
 `done: false`, so each one is then marked with `PATCH /tasks/{id}` `{"done": true}` — the move cannot
 retroactively mark them.
 
-**Repairing a body.** Read the card as Markdown (`GET /tasks/{id}?format=markdown`), replace only its
-description in that object, and `PUT` the whole object back with `?format=markdown`, so `priority`,
-`percent_done` and the rest keep their values. Keep the description within the budget — 2,500
-characters of Markdown — so a repair cannot leave a card the audit will reject. A description written
-without `format=markdown` stores `[label](url)` as characters; a Markdown read hands them back
-unchanged, and the Markdown write rewrites them into anchors. A branch link becomes plain text, a dead
-card link is corrected or removed, and the block lines `repo`, `site`, `branch` and `pr` are dropped in
-the same rewrite.
+**Repairing a body.** Read the card as Markdown (`GET /tasks/{id}?format=markdown`), edit only its
+description, and write that one field back with a `PATCH` carrying
+`X-Vikunja-Format: markdown`, so `priority`, `percent_done` and the rest are never in the request and
+cannot be zeroed. Keep the description within the budget — 2,500 characters of Markdown — so a repair
+cannot leave a card the audit will reject. A description written without `format=markdown` stores
+`[label](url)` as characters; a Markdown read hands them back unchanged, and the Markdown write
+rewrites them into anchors. A branch link becomes plain text, a dead card link is corrected or
+removed, and the block lines `repo`, `site`, `branch` and `pr` are dropped in the same rewrite. If a
+whole-task `PUT` is unavoidable, send `format=html` unless the rich-text fields were the ones edited:
+the spec calls a Markdown round-trip lossy.
 
 **Reading it back.** Fetch the column again through the view — not `GET /tasks/{id}`, which cannot see
 the bucket — and check six things: `created_by.username` is `bot-opencode`; one kind label is attached;
@@ -351,8 +369,14 @@ one card together with the project-level findings that apply to every card; exit
 clean, 2 is a missing token or a target that is not a board. It never fixes anything — the recipes above
 do. A finding the operator accepted lives in `waivers.txt` beside it.
 
-**Bodies are strict** (`additionalProperties: false`): one field too many is a `422`. The bucket move
-takes `task_id` **only** — the column and the view are in the URL.
+**Bodies are strict** (`additionalProperties: false`): one field too many is a `422`. The error body is
+`application/problem+json` (RFC 9457) carrying `title`, `status`, `detail`, `code` and usually an
+`errors` array that names every invalid field, so read `detail` and `errors` rather than the status
+alone. The bucket move takes `task_id` **only** — the column and the view are in the URL; `bucket_id`
+and `project_view_id` in its body are ignored. `DELETE` answers `204` with an empty body. A `PATCH`
+takes `application/merge-patch+json` (`application/json-patch+json` takes an RFC 6902 operation list
+instead); a plain JSON body is documented as a merge patch, but the spec advertises the merge-patch
+type, so name it explicitly.
 
 **Each shell call is a fresh process.** `VIKUNJA_MCP_TOKEN` has to be sourced inside the command
 (`set -a; . ~/.config/secrets/homelab.env; set +a`) or the first calls answer `401`.
@@ -364,17 +388,29 @@ takes `task_id` **only** — the column and the view are in the URL.
 | a `302`, or `jq: Cannot iterate over null` on a board read | the host was `vikunja.kub.local`, which redirects to `.internal`: the 302 body is not JSON, and `curl -L` follows the redirect without the `Authorization` header, so the answer is a `401` whose JSON has no `items`. Use `vikunja.kub.internal`. |
 | `405 Method Not Allowed` on a create | v1 creates with `PUT` and updates with `POST`; v2 is the inverse. Check the `/api/vN` prefix before the verb. |
 | `405` on `GET …/views/{v}/buckets/{b}/tasks` | that path is `PUT` only; read the board with `…/views/{v}/buckets/tasks` |
-| a board read hands you buckets where you expected tasks | `…/buckets/tasks` answers the columns, each with a `tasks` list; flatten it |
-| `bucket_id` in a create body ignored, card lands in the first column | v1 ignores it; v2 honours it |
-| `422 validation failed` on a move | extra fields in the body, `position` for instance |
-| a card reads `bucket_id: 0` | it is view-scoped: read it through a view, not `GET /tasks/{id}` |
-| v2 lists look empty | v2 wraps lists in `{"items": [...], "total": …}`; v1 returns a bare array |
+| a board read hands you buckets where you expected tasks | `…/buckets/tasks` answers `{"items": [bucket, …], "total": <bucket count>}`, each bucket with a `tasks` list; flatten `items[*].tasks`, and read `total` as the column count, not the card count |
+| a column shows 100 cards but its `count` is higher | the read slices 100 tasks a column per page; read `&page=2,3,…` until each bucket has its `count`, or the long `Done` column is silently truncated |
+| a page-2 loop never ends | the server slices per column, so a page adds cards only while a column still has them; stop when a page adds nothing, and never trust `per_page` to raise the 100 |
+| `bucket_id` in a create body ignored, card lands in the first column | you called v1, which ignores it; v2 honours it |
+| `422 validation failed` on a move | extra fields in the body, `position` for instance; the `errors` array names the field |
+| `422` on a position write | `PUT /tasks/{id}/position` needs `project_view_id` as well as `position`; code `4026` names it |
+| a card reads `bucket_id: 0` or `position: 0` | both are view-scoped: read the card through a view, not `GET /tasks/{id}` |
+| a position you wrote is not the one stored, or other cards moved | the value fell below the API's minimum spacing and the server recalculated every position in the view; re-read the column |
+| v2 lists look empty | v2 wraps lists in `{"items": [...], "total": …}`; v1 returns a bare array. `GET /info` reports `max_items_per_page`, the real per-page cap |
 | a description shows `[label](url)` as characters | it was written without `format=markdown`; the API's default is `html`, and only `format` converts |
-| a whole-task `PUT` emptied the description | the read was HTML and the write asked for Markdown; read with `?format=markdown` and `PUT` that same object back |
-| a body repair left `priority` and `percent_done` at 0 | the `PUT` carried only `description`; `PUT /tasks/{id}` replaces the task, so send the whole Markdown-read object back |
+| a `PATCH …?format=markdown` stored the Markdown literally | a merge patch drops the query string; send `X-Vikunja-Format: markdown` in the header instead |
+| a whole-task `PUT` emptied the description or dropped underline | the read was HTML, or the Markdown round-trip was lossy; send `format=html` unless the rich-text fields were edited, and use a `PATCH` for one field |
+| a body repair left `priority` and `percent_done` at 0 | the `PUT` carried only `description`; `PUT /tasks/{id}` replaces the task, so use a `PATCH` with `X-Vikunja-Format: markdown` |
 | a field another session changed came back as its old value | the write was a whole-task `PUT` from a stale read; write only the field you changed with `PATCH /tasks/{id}`, which leaves the rest alone |
 | `bucket_id: 0` in a whole-task `PUT` answer | the write has no view, and the card keeps its column; place a newly created card with the bucket endpoint, but a body edit needs no move |
-| the links in a description died after an edit | the edit was a `PATCH`; that endpoint cannot convert, so a description is a `PUT …?format=markdown` |
+| the links in a description died after an edit | the edit was a `PATCH` without `X-Vikunja-Format: markdown`; the header is what converts |
+| a comment shows `[#123](url)` literally | comments are stored as HTML; post with `?format=markdown` when the text carries Markdown |
+| re-adding a label answers `403` | code `8001`, "this label already exists on that task" — it is already attached, not a permission failure |
+| `PUT /tasks/{id}/labels/bulk` dropped a label another session added | that write replaces the whole label set, it does not merge; send the full desired set or use the per-label endpoints |
+| re-creating a relation answers `409` | code `4008` (already exists) or `4023` (would create a cycle); treat an existing relation as done |
+| moving into a bucket answers `412` | code `10004` means the bucket's task limit is reached; a second done bucket is `10005` |
+| reading a `DELETE` answer dies on an empty body | `DELETE` answers `204` with no body; do not parse it |
+| a `PUT` of the task moved it to another project | `project_id` is writable on update and moves the task; a write carrying a stale `project_id` does the same |
 | `start_date: "0001-01-01T00:00:00Z"` and `null` lists | that is an unset date and an empty list, not data; treat `0001-` as empty and `null` as `[]` |
 | `403` on `DELETE /tasks/{id}/permanent` | the bot may trash a card but cannot purge it; the card waits in the project's trash for the operator |
 | a card lands above the card it waits on | the relation was written after the move, or the chain was read from the column alone — re-read the whole view and reposition |
