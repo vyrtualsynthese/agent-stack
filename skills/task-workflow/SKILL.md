@@ -6,9 +6,9 @@ description: Use when the operator hands over a technical task by pasting a Viku
 # Task workflow
 
 One order for a technical card, from the read to the hand-back. It is written once, in
-`opencode/board/workflow.json`; `vk workflow --steps` prints it with the steps this project appends.
-That file also carries the stop at each step and the skill each step loads, so the order is never
-restated here. This page says what a step **means** and where the judgement sits.
+`~/.config/board-workflow/workflow.json` (the pinned `board-workflow` repository); that file carries
+the stop at each step and the skill each step loads, so the order is never restated here. This page
+says what a step **means** and where the judgement sits.
 
 A step id is stable, and a project appends after one of them: nothing renames, reorders or removes a
 core step, so the order printed in one repository is comparable with another.
@@ -37,26 +37,22 @@ budget:
 
 ```text
 Claim: Prerequisites:
-- docs/agent/board-workflow.md, read: the stops and which ones a machine enforces
-- `vk next config`, answered: #950 priority 2 — …
+- docs/agent/board-and-worktrees.md, read: the stops and which ones a machine enforces
+- the board read, answered: #950 priority 2 — …
 - another card: #948, recorded as a blocked relation
 ```
 
 A card that genuinely needs nothing says so, and says why: `Claim: Prerequisites: none — <why>`. The
-reason is the whole answer, so `none` alone is refused. `vk move` reads the first comment block that
-opens with `Claim:`, answers with at least one `- ` item or with `none` and a reason after a dash, and
-counts a claim passed with its own `--comment`, because writing the claim and the move as one command
-wrote the claim. A card already in `Doing` is exempt: it was claimed when it got there, so the
-stop-partway move, `Doing → Doing`, asks for nothing. The `board-gate` plugin runs the same check on a
-move made through the board tools, so neither door is the cheap one. `none — <why>` counts on the
-`Prerequisites:` line or on any line under it.
+reason is the whole answer, so `none` alone is refused. The `board-gate` plugin reads the first comment
+block that opens with `Claim:` when a card is moved into `Doing` by a shell command, answers with at
+least one `- ` item or with `none` and a reason after a dash, and refuses the move otherwise. A card
+already in `Doing` is exempt: it was claimed when it got there, so the stop-partway move,
+`Doing → Doing`, asks for nothing. `none — <why>` counts on the `Prerequisites:` line or on any line
+under it.
 
-The claim also records the session that wrote it: `vk say` and `vk move --comment` append
-`session=$OPENCODE_SESSION_ID` to the claim's paragraph. `vk take` reads that id and asks the local
-opencode service for the session's record: one whose last update is still fresh has a live process,
-and one whose record stopped moving does not. The second is resumed; the first is somebody's work
-and is skipped. A claim written outside `vk` names no session, and the picker keeps the old
-fail-closed answer for it.
+A claim carries `session=$OPENCODE_SESSION_ID` on its first line as a convention, so a later session
+can see whose it was. Nothing reads it now that the picker is gone: a session resumes a card it can see
+is unfinished and leaves the one another session is working on.
 
 ## When a prerequisite is missing
 
@@ -68,10 +64,10 @@ its handover names a pull request that has not merged, in which case the work is
 integration branch yet and the card keeps holding.
 
 One exception: a blocker in `Idea` is not work in flight but a decision nobody has made. The session
-files the dependent slice as a new `task` card in `Idea` (`vk new <project> "<slice>" --idea
---blocked-by <id> --priority <n>`), drops the `blocked` relation from the original, keeps a plain
-`related` link, trims the original body to what remains, and works the rest. If nothing remains, it
-parks the card with a `Parked:` comment and asks.
+files the dependent slice as a new `task` card in `Idea` — the create with its priority, the `blocked`
+relation to the idea card, then the position — drops the `blocked` relation from the original, keeps a
+plain `related` link, trims the original body to what remains, and works the rest. If nothing remains,
+it parks the card with a `Parked:` comment and asks.
 
 Anything else — a document that is not there, an API that answers nothing, an access the session does
 not hold — is a question to the operator, naming the exact thing to provide. The card stays in
@@ -89,18 +85,17 @@ A card whose work is already under way and then needs a decision is parked where
 back: it stays in `Doing` at `percent_done` 0.5, and its newest comment says what is needed. That is
 the `stuck-comment` check, and nothing has to move backwards to satisfy it.
 
-The question is written as a block opening `Parked:`. That marker is what tells a sweep the card is
-waiting on a person rather than free to take:
+The question is written as a block opening `Parked:`. That marker is what tells the next session the
+card is waiting on a person rather than free to take:
 
-- while no later comment follows the marker, `vk take` and `vk next` both skip the card;
-- the operator's answer is a block in a **later comment from another account**, and then
-  both name the card again. The blocks after the marker inside the parking comment are
-  the message itself — the page to rate, the steps to store the keys — and never count
-  as an answer; neither does a later note from the session that parked the card.
+- while no later comment follows the marker, the card is not started;
+- the operator's answer is a block in a **later comment from another account**, and then the card may
+  be started again. The blocks after the marker inside the parking comment are the message itself —
+  the page to rate, the steps to store the keys — and never count as an answer; neither does a later
+  note from the session that parked the card.
 
-A marker is not the only bot comment on a working card — the sweep writes a `Reservation:` when it
-takes one, and the card session wrote its `Claim:` to move it here — so neither of those counts as an
-answer. Only something else does.
+A marker is not the only bot comment on a working card — the card session also wrote its `Claim:` to
+move it here — so that does not count as an answer either. Only something else does.
 
 The resume starts a **new** session with no memory of the one that parked the card. It re-reads the
 card, its comments and its branch, and carries on. That is deliberate rather than a limitation: the
@@ -108,9 +103,8 @@ answer is on the card, which is the durable record, so a context that died loses
 matters.
 
 That session **writes a fresh `Claim:`** as its first act, exactly as it would on a new card. The
-claim is what makes the card somebody's again: the reservation that took it expires in fifteen
-minutes and cards take hours, so a resumed card carrying a claim written after its park marker is
-skipped by every other sweep until the work is done and it lands in `Validation`.
+claim is what makes the card somebody's again: cards take hours, and a resumed card carrying a claim
+written after its park marker is visibly taken until the work is done and it lands in `Validation`.
 
 ## Claim first, then plan
 
@@ -167,6 +161,6 @@ and whether the plan was read are prose. Three things are gates — the card is 
 blocker `Done`, the claim comment exists, and the handover facts are present — and the rest is the
 session's reading and the operator's eye.
 
-The claim check is deliberately shallow: it proves an answer exists, never that it is true. So a
-`vk move` that returns `moved #950 to Doing` says the card was claimed and nothing more — not that the
-claim was honest, and not that the work will finish.
+The claim check is deliberately shallow: it proves an answer exists, never that it is true. So a move
+the shell gate lets through says the card was claimed and nothing more — not that the claim was
+honest, and not that the work will finish.

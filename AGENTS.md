@@ -307,8 +307,4 @@ own stylesheet do not call it.
 - Nothing on the remote catches that: `infra-main` is private on a plan without branch
   protection, so `develop` accepts a push from any clone. The rule is the only thing between an
   outside edit and a live apply.
-- A sweep may work a card in another repository when a card in its own project waits on it. The
-  blocker is worked as a session *in that repository* — its own worktree, its own branch, its own
-  pull request, that project's pack and gates — which is what the boundary asks for. The sweep never
-  edits another repository from the outside, and reports the hop on both cards.
 

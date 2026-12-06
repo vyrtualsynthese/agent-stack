@@ -1,5 +1,5 @@
 {
-  "_note": "The Vikunja ids a session needs, read by opencode/bin/vk. Projects are keyed by title. alerts (9) is Alertmanager's project and is left out on purpose. labels maps a label to its id; priority/* (11-14) are retired and stay only so Done history keeps its chips.",
+  "_note": "The Vikunja ids a session needs, read by the board skill and its audit. Projects are keyed by title. alerts (9) is Alertmanager's project and is left out on purpose. labels maps a label to its id; priority/* (11-14) are retired and stay only so Done history keeps its chips.",
   "projects": {
     "agent-stack": {
       "id": 24,
@@ -116,19 +116,6 @@
         "Doing": 124,
         "Validation": 128,
         "Done": 125
-      }
-    },
-    "vikunja-board": {
-      "id": 23,
-      "view": 128,
-      "path": "/home/vsynthese/projets/vikunja-board",
-      "buckets": {
-        "Idea": 231,
-        "Shaping": 232,
-        "Backlog": 233,
-        "Doing": 234,
-        "Validation": 235,
-        "Done": 236
       }
     }
   },

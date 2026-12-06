@@ -381,14 +381,14 @@ export const REMOVAL_TOOLS = new Set([
   "worktree.remove",
 ])
 
-// The same window `vk take` uses for a claim (#1178): a session stamps its
+// The same window a claim's freshness check uses (#1178): a session stamps its
 // record on every write, so a killed process stops moving while a live one is at
 // most one write behind. A record older than this is not live on freshness
 // alone; `liveInside` then asks whether it may still be in a turn (#1237).
 // 120 minutes is measured (#1186, 2026-12-02): the longest silent wait of a live
 // session while it was working was 72.7 minutes, a parent whose background
-// subagent was still running. `vk` carries the same number and a test pins the
-// pair.
+// subagent was still running. The board's session check carries the same number
+// and a test pins the pair.
 export const LIVE_WINDOW_MS = 120 * 60 * 1000
 
 /** The directory a removal tool would delete, in the input's own spelling. */
@@ -562,7 +562,7 @@ function liveInside(target, sessions, now) {
     const updated = session.time?.updated
     // The stamp is milliseconds. A unit change would land it in 1970, and an
     // answer that cannot be placed in time is treated as unknown, never dead —
-    // the same rule `vk` applies to a claim (#1178).
+    // the same rule a claim's freshness check applies (#1178).
     if (!isStamp(updated)) {
       live.push({ id: session.id, updated: null })
       continue
@@ -573,8 +573,9 @@ function liveInside(target, sessions, now) {
     }
     // The record has stopped moving, which is not proof the process is gone: a
     // session waiting on a tool writes nothing while it waits (#1186 measured
-    // 613 minutes on the `question` tool). `vk take` confirms a stale record
-    // against `GET /api/session/active` (#1232), but the plugin context exposes
+    // 613 minutes on the `question` tool). A session with the board in reach
+    // confirms a stale record against `GET /api/session/active` (#1232), but the
+    // plugin context exposes
     // no active list; what its `ctx.session.list` carries is `time.busy` and
     // `time.idle`. A record whose last transition is into a turn may still be
     // running, and a killed process looks the same, so this fails closed
