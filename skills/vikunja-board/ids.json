@@ -117,19 +117,6 @@
         "Validation": 128,
         "Done": 125
       }
-    },
-    "vikunja-board": {
-      "id": 23,
-      "view": 128,
-      "path": "/home/vsynthese/projets/vikunja-board",
-      "buckets": {
-        "Idea": 231,
-        "Shaping": 232,
-        "Backlog": 233,
-        "Doing": 234,
-        "Validation": 235,
-        "Done": 236
-      }
     }
   },
   "labels": {
