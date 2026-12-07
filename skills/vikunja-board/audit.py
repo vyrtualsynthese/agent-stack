@@ -617,7 +617,7 @@ def check_16(card: Dict[str, Any]) -> List[Finding]:
     a column a handover leaves. The 1.0 card is 13's finding alone, so one defect
     raises one finding.
 
-    The plugin runs the audit *before* a card enters `Validation`, so a rule that
+    The gate runs the audit *before* a card enters `Validation`, so a rule that
     fired on every `Doing` handover would refuse the very move that fixes the
     card. A `Claim:` written after the handover is the session
     that has taken the card up again, which is the difference between a stale

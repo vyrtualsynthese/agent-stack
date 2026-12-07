@@ -107,9 +107,9 @@ stalls, the board's host, `api.github.com` and every other lookup fail together.
   Run `git diff` in the session and paste the output beside the card, or leave the diff file under
   `.superpowers/sdd/` and name that path, so the reviewer works from the diff rather than re-reading
   the tree. Leave a secret out of that diff: the `*.env` ask matches a file name, so a patch carrying
-  an added `DB_PASSWORD=…` line reaches the model provider, and the `diff-secret-guard` plugin refuses
-  a read or a dispatch prompt that carries one. Redact the value and say in the prompt
-  that it was redacted. `auditor` is the same shape, below.
+  an added `DB_PASSWORD=…` line reaches the model provider. Redact the value before the diff
+  leaves the session, and say in the prompt that it was redacted. `auditor` is the same shape,
+  below.
 - Model tiers. The paid lanes draw on three separate wallets, so the model,
   price and wallet behind each lane are held once, in `docs/agent/opencode.md`;
   the table here is the ladder, not the bill. Route by role to keep cheap work
@@ -265,7 +265,7 @@ own stylesheet do not call it.
   canonical checkout, so `git fetch --depth=1` in a worktree writes the shared `.git/shallow` and
   leaves every checkout of the repository one commit deep until `git fetch --unshallow` repairs it.
   Read-only commands (`status`, `log`, `diff`) are fine where the work is.
-- The `worktree-guard` plugin refuses an `edit`, `write` or patch whose path resolves outside the
+- A guard the instance loads refuses an `edit`, `write` or patch whose path resolves outside the
   session's worktree and is not under `/tmp` or `~/.opencode/plan`; the refusal names the worktree
   and the resolved path. It also refuses a `read`, `grep`, `glob` or `list` of `~/.ssh` or `~/.kube`,
   resolving the path through every symlink first. It is an accident guard, not a boundary: a `shell`
@@ -283,7 +283,7 @@ own stylesheet do not call it.
   guard against an accident, not a boundary: `git push --no-verify` skips it, and a repository with its
   own `core.hooksPath` — the `creator` repository uses `.githooks` — never reaches it.
 - Remove a worktree only after its branch is merged or deleted and the session that worked in it has
-  ended. Never force-remove one that holds uncommitted work. The `worktree-guard` plugin refuses a
+  ended. Never force-remove one that holds uncommitted work. The same guard refuses a
   removal (`worktree_remove`, or a `shell` command that removes the directory) while a session whose
   recorded directory is inside it wrote in the last 120 minutes, or may still be in a turn; a refusal
   is a wait. A shell removal it can see whose target it cannot read — a variable, a command
