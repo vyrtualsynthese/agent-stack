@@ -146,7 +146,22 @@ actions between harnesses, and does not ship a harness's runtime. It also finish
 6. Update `README.md`'s repository description and the 2026-12-04 design doc with a superseding note:
    `plugins/` is no longer stack content.
 
-### 6.3 What stays out
+### 6.3 Landing order and the submodule pin
+
+`config` pins this repository as a git submodule at a tag. Two consequences:
+
+- The config pull request can land before the stack deletion, because it replaces the symlink with
+  real directories and stops reading the stack's `plugins/` at all.
+- The pin bump is a third step, after the stack merges and cuts a tag:
+  `./setup stack update --to <tag>` in `config`. Until then, sessions keep reading the pinned
+  stack's old `AGENTS.md` and skills, so the prose goal is not reached by the first two pull
+  requests alone.
+
+The stack change keeps `AGENTS.md` at 310 lines and 13 top-level sections on purpose: `config`'s
+`docs/agent/rules-and-skills.md` states that line count and a test compares it with the pinned file.
+Keeping the count stable means the pin bump does not also have to edit that page.
+
+### 6.4 What stays out
 
 - The config session also carries the unrelated boot-ordering weakness found while fixing the LiteLLM
   key (the pacing job can run before `docker compose`). It is not part of this design and gets its

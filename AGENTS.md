@@ -107,8 +107,9 @@ stalls, the board's host, `api.github.com` and every other lookup fail together.
   Run `git diff` in the session and paste the output beside the card, or leave the diff file under
   `.superpowers/sdd/` and name that path, so the reviewer works from the diff rather than re-reading
   the tree. Leave a secret out of that diff: the `*.env` ask matches a file name, so a patch carrying
-  an added `DB_PASSWORD=…` line reaches the model provider. Redact the value before the diff leaves
-  the session, and say in the prompt that it was redacted. `auditor` is the same shape, below.
+  an added `DB_PASSWORD=…` line reaches the model provider. Redact the value before the diff
+  leaves the session, and say in the prompt that it was redacted. `auditor` is the same shape,
+  below.
 - Model tiers. The paid lanes draw on three separate wallets, so the model,
   price and wallet behind each lane are held once, in `docs/agent/opencode.md`;
   the table here is the ladder, not the bill. Route by role to keep cheap work
