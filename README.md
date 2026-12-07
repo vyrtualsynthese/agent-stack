@@ -37,8 +37,9 @@ harness, follow that harness's page under `adapters/`.
 `vX.Y.Z`. The instance moves its pin deliberately, one tag at a time. This repository has no
 `develop` branch.
 
-**Run the checks.** `npm test` — `tests/stack.test.mjs`, which guards the invariants a reviewer
-would otherwise have to remember.
+**No test command.** This repository ships Markdown and nothing to run it. The invariants below are a
+review checklist, and the instance that consumes the tree checks the facts it depends on in its own
+suite.
 
 ### Dependencies
 
@@ -60,7 +61,7 @@ second copy of it that could disagree.
 **The action vocabulary.** `skills/dispatch-roles/SKILL.md` lists the twelve actions a skill or a
 workflow may name — `read a file`, `run a shell command`, `load a skill`, `dispatch a role`, and the
 rest. A portable skill names an action, never a harness tool; the one skill that wraps this instance's
-own runner (`hardening-pass`) says so in its opening paragraph, and a test enforces that marking. Your
+own runner (`hardening-pass`) says so in its opening paragraph. Your
 harness's page under `adapters/` is the authority on what each action is called
 there — fourteen pages, tier 1 to tier 3, each marked with whether its acceptance run has happened.
 
@@ -74,8 +75,7 @@ workflow never nests. The session that runs the workflow does every dispatch.
 **When there is no dispatcher.** Say once, *running inline — this workflow works better with
 subagents*, then do the step in the session. Signal, never stop.
 
-**The invariants are tested.** `npm test` checks that every role reference is complete and leaf-only,
-that every agent file is a pointer rather than a copy, that every adapter page carries its fact
-table, that no shared skill names a personal path, that the catalogue lists every skill with its own
-description, that every workflow page's table and graph agree, and that this README serves humans
-before agents.
+**The invariants a reviewer checks.** Every role reference is complete and leaf-only, every agent file
+is a pointer rather than a copy, every adapter page carries its fact table, no shared skill names a
+personal path, the catalogue lists every skill with its own description, every workflow page's table
+and graph agree, and this README serves humans before agents.
