@@ -43,7 +43,7 @@ Claim: Prerequisites:
 ```
 
 A card that genuinely needs nothing says so, and says why: `Claim: Prerequisites: none — <why>`. The
-reason is the whole answer, so `none` alone is refused. The `board-gate` plugin reads the first comment
+reason is the whole answer, so `none` alone is refused. The instance's gate reads the first comment
 block that opens with `Claim:` when a card is moved into `Doing` by a shell command, answers with at
 least one `- ` item or with `none` and a reason after a dash, and refuses the move otherwise. A card
 already in `Doing` is exempt: it was claimed when it got there, so the stop-partway move,

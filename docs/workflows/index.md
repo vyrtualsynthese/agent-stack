@@ -18,6 +18,11 @@ Every page opens with the same rule:
 | [Task workflow](task-workflow.md) | takes one card from read to handover | `task-workflow` skill, the board |
 | [Coding spine](coding-spine.md) | brainstorm, plan, build, review, verify, finish | superpowers |
 
+## Gates
+
+A skill cannot refuse a step; only the harness can. [Gates](gates.md) says what a gate must refuse,
+how it should fail, and why the code that enforces a rule lives with each instance rather than here.
+
 ## What "role" means
 
 A role is a subagent with a written contract. The contract is `skills/dispatch-roles/references/<role>.md`,

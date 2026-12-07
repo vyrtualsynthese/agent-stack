@@ -4,6 +4,11 @@
 **Date:** 2026-12-04.
 **Scope:** the `agent-stack` repository.
 
+> **Superseded in part, 2026-12-07.** §3 lists `plugins/` as stack content. The three plugins have
+> moved to the instance repository: they are written against one harness's plugin API and cannot be
+> translated, so they do not belong in a harness-agnostic stack. See
+> [plugins to config](2026-12-07-plugins-to-config-design.md).
+
 ## 1. What this is
 
 Three things in one project:

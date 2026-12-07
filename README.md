@@ -1,8 +1,9 @@
 # agent-stack
 
-The standing rules, the skills, the subagent roles, the harness adapters, the plugins and the
-commands. It is plain Markdown: nothing is generated, nothing is built, and a skill body lives in one
-place forever.
+The standing rules, the skills, the subagent roles, the harness adapters and the commands. It is
+plain Markdown: nothing is generated, nothing is built, and a skill body lives in one place forever.
+A harness's runtime code is not here — each instance keeps the plugins it loads, because a plugin is
+written against one harness's API and cannot be translated.
 
 It runs on OpenCode and on the other well-known coding agents, because a skill names an action —
 *read a file*, *dispatch a role* — and an adapter page says what that action is called on your
@@ -36,8 +37,8 @@ harness, follow that harness's page under `adapters/`.
 `vX.Y.Z`. The instance moves its pin deliberately, one tag at a time. This repository has no
 `develop` branch.
 
-**Run the checks.** `npm test` — the plugins' tests plus `tests/stack.test.mjs`, which guards the
-invariants a reviewer would otherwise have to remember.
+**Run the checks.** `npm test` — `tests/stack.test.mjs`, which guards the invariants a reviewer
+would otherwise have to remember.
 
 ### Dependencies
 

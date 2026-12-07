@@ -257,7 +257,7 @@ Verification: <what you ran and what it printed>
 
 A `Memory:` line names the session's summary, and a `Verification` line names what proved the
 change — the command and its result. The specimen puts all four in the comment, so following it
-satisfies the gate and the audit at once. The `board-gate` plugin refuses the move into `Validation`
+satisfies the gate and the audit at once. The instance's gate refuses the move into `Validation`
 when any of the four is missing or when the audit has a finding on that card, so write them before
 the move rather than after it. One `PR:` line per pull request and `PR: none` when there is none; one
 `Cards:` line per related card and `Cards: none` when there is none. An absolute card link and a
