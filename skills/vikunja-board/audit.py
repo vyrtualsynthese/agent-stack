@@ -631,12 +631,13 @@ def check_16(card: Dict[str, Any]) -> List[Finding]:
 
     The gate runs the audit *before* a card enters `Validation`, so a rule that
     fired on every `Doing` handover would refuse the very move that fixes the
-    card. A `Claim:` written after the handover is the session
-    that has taken the card up again, which is the difference between a stale
-    board and a resumed card; the finding clears the moment a session claims it.
-    A `Parked:` block written after the handover clears it the same way: a card
-    waiting on the operator's answer stays where it got to, so its handover and
-    its `Doing` column agree.
+    card. The gate's run therefore names its target with `--moving-to`, and this
+    check skips the card that carries it (see `pending_validation`). A `Claim:`
+    written after the handover is the session that has taken the card up again,
+    which is the difference between a stale board and a resumed card; the finding
+    clears the moment a session claims it. A `Parked:` block written after the
+    handover clears it the same way: a card waiting on the operator's answer
+    stays where it got to, so its handover and its `Doing` column agree.
     A crash between the comment and the move writes the claim *before* its
     handover, so that case still fires.
     """
