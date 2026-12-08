@@ -7,7 +7,18 @@ description: Use when the user asks you to check their Logseq notes for project 
 
 Read-only access to the user's personal Logseq graph, used as project context.
 
-**Graph root:** `/mnt/c/Users/ashuv/Documents/logseq` (Windows `C:\Users\ashuv\Documents\logseq`, Syncthing-synced).
+**Graph root:** the instance's Logseq graph, Syncthing-synced from Windows, so it sits in that
+account's home under `Documents/logseq` (`C:\Users\<user>\Documents\logseq`). `<user>` is the
+instance's Windows account, not a fact this shared skill carries, so ask Windows for the home rather
+than spelling it out, once per session, and keep the root in `$G`:
+
+```sh
+WINHOME=$(wslpath "$(cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')" 2>/dev/null)
+G="$WINHOME/Documents/logseq"
+test -d "$G" || echo "graph not found — check WSL interop, or ask which Windows account holds it"
+```
+
+On a host that is not WSL, `~/Documents/logseq` is the same folder.
 
 ## Read only
 
@@ -24,7 +35,6 @@ The graph is the user's PKM. Never edit, "fix", move or delete anything in it �
 Match the repo or project name case-insensitively — the notes are inconsistent, and `Homelab`, `homelab`, `numspot`, `Numspot` are the same page to Logseq but different strings to grep:
 
 ```sh
-G=/mnt/c/Users/ashuv/Documents/logseq
 rg -il --glob '!assets/**' --glob '!_.stversions/**' --glob '!logseq/**' 'homelab' "$G/pages"
 ```
 
