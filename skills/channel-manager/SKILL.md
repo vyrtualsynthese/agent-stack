@@ -61,7 +61,7 @@ before helping him spend it. Effort already committed is not consent for the pla
 
 ## Feedback style
 
-Every sentence here is read literally, and the channel is a lifetime source of pride. Both shape the
+He reads every sentence literally, and the channel is a lifetime source of pride. Both shape the
 sentence, not the substance.
 
 - Be literal and explicit. Never leave a judgement for him to infer.

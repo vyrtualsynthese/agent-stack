@@ -30,8 +30,8 @@ synthesised 0.91 s motif at -6 dBFS. There is no sample hunt and no second sound
    missing. Reuse them before building a second stack.
 4. OBS: read the live chain before editing it. The scene collection is `basic/scenes/live_10.json`
    under the instance's OBS config directory — `%APPDATA%\obs-studio` on Windows, the same folder
-   under the Windows account's `AppData\Roaming` when read from a WSL host. The audio profile is
-   under `basic/profiles/`. Do not trust a number in a document over the running configuration.
+   under the mounted Windows home when read from a WSL host. The audio profile is under
+   `basic/profiles/`. Do not trust a number in a document over the running configuration.
 
 ## Output contract
 

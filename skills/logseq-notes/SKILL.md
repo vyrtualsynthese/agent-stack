@@ -13,7 +13,7 @@ instance's Windows account, not a fact this shared skill carries, so ask Windows
 than spelling it out, once per session, and keep the root in `$G`:
 
 ```sh
-WINHOME=$(wslpath "$(cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')")
+WINHOME=$(wslpath "$(cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')" 2>/dev/null)
 G="$WINHOME/Documents/logseq"
 test -d "$G" || echo "graph not found — check WSL interop, or ask which Windows account holds it"
 ```
