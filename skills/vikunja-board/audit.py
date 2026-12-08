@@ -379,10 +379,19 @@ def check_7(card: Dict[str, Any]) -> List[Finding]:
 
 
 def handover_comments(card: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """Comments that carry both a `PR:` line and a `Cards:` line."""
+    """Comments that carry both a `PR:` line and a `Cards:` line.
+
+    A comment posted with `?format=markdown` — the recipe the skill gives, so
+    that its links are clickable — is stored as HTML, so its lines are found in
+    the converted text rather than the stored one (#1437). The comment is
+    returned as stored: the link checks below read both shapes.
+    """
     found = []
     for comment in card["comments"]:
-        lines = [line.strip() for line in comment.get("comment", "").splitlines()]
+        lines = [
+            line.strip()
+            for line in stored_text(comment.get("comment", "")).splitlines()
+        ]
         if any(line.startswith("PR:") for line in lines) and any(
             line.startswith("Cards:") for line in lines
         ):
@@ -394,7 +403,7 @@ def _line_values(text: str, prefix: str) -> List[str]:
     """Every value on a `PR:` or `Cards:` line — the contract allows several."""
     return [
         line.strip()[len(prefix) :].strip()
-        for line in text.splitlines()
+        for line in stored_text(text).splitlines()
         if line.strip().startswith(prefix)
     ]
 
@@ -435,6 +444,65 @@ def body_text(description: str) -> str:
     parser.feed(description or "")
     parser.close()
     return "".join(parser.parts)
+
+
+_STORED_MARKUP = re.compile(
+    r"<(p|a|li|ul|ol|br|div|blockquote|pre|h[1-6])\b", re.IGNORECASE
+)
+
+
+def stored_text(text: str) -> str:
+    """A comment as the board stored it, read as the Markdown the contract talks about.
+
+    A comment posted with `?format=markdown` — the recipe the skill gives, so
+    that its links are clickable — is stored as HTML, while one posted without
+    it is stored as the plain text that was sent. Both live on the same card, so
+    one reader handles both: this turns the stored HTML back into the Markdown it
+    came from. A link becomes `[text](href)`, a list item `- `, a paragraph
+    break a blank line, and the inline tags that carry nothing are dropped.
+
+    The `board-gate` plugin reads a stored comment the same way
+    (`storedText()` in `gate.js`), so the two doors agree on what a `Claim:` or
+    a `PR:` line is (#1437). Asking the API for `?format=markdown` is not the
+    answer: measured on the live instance, that conversion joins a paragraph's
+    lines, so `PR:` stops starting a line and every line-anchored rule stops
+    matching.
+    """
+    raw = text or ""
+    # A card may hold only plain-text comments, and a comment is stored in one
+    # shape or the other. Plain text is returned untouched, so a sentence that
+    # merely contains angle brackets is not read as markup.
+    if not _STORED_MARKUP.search(raw):
+        return raw
+    out = re.sub(
+        r'<a\s[^>]*href="([^"]*)"[^>]*>([\s\S]*?)</a>',
+        r"[\2](\1)",
+        raw,
+        flags=re.IGNORECASE,
+    )
+    out = re.sub(r"<li\b[^>]*>", "- ", out, flags=re.IGNORECASE)
+    out = re.sub(r"</li>", "\n", out, flags=re.IGNORECASE)
+    out = re.sub(r"<br\s*/?>", "\n", out, flags=re.IGNORECASE)
+    out = re.sub(r"</p>", "\n", out, flags=re.IGNORECASE)
+    out = re.sub(
+        r"<(p|ul|ol|div|blockquote|pre|h[1-6]|tr|td)\b[^>]*>",
+        "",
+        out,
+        flags=re.IGNORECASE,
+    )
+    out = re.sub(r"<[^>]+>", "", out)
+    out = out.replace("&nbsp;", " ")
+    out = out.replace("&lt;", "<")
+    out = out.replace("&gt;", ">")
+    out = out.replace("&quot;", '"')
+    out = re.sub(r"&#0*39;", "'", out)
+    out = out.replace("&amp;", "&")
+    out = re.sub(r"[ \t]+\n", "\n", out)
+    out = re.sub(r"\n{3,}", "\n\n", out)
+    # A list belongs to the paragraph above it: the HTML that separates them is
+    # markup, not a block break, so a `Claim:` line keeps its items.
+    out = re.sub(r"\n\s*\n(?=\s*- )", "\n", out)
+    return out.strip()
 
 
 def check_8(card: Dict[str, Any], instance_ids: Set[int]) -> List[Finding]:
@@ -573,7 +641,7 @@ def check_14(card: Dict[str, Any]) -> List[Finding]:
         return []
     found = []
     for comment in recent:
-        text = comment.get("comment") or ""
+        text = stored_text(comment.get("comment") or "")
         missing = handover.problems(text, body_text(card["description"]))
         if missing:
             found.append(Finding(card["id"], 14, "; ".join(missing)))
@@ -585,10 +653,12 @@ def opens_with_marker(text: str, markers: Tuple[str, ...]) -> bool:
 
     A comment may hold a reservation line and a claim under it, or the claim
     alone, so every blank-line-separated block is read and the first that opens
-    with a marker counts. A line that merely mentions one is not a block.
+    with a marker counts. A line that merely mentions one is not a block. A
+    comment the board stored as HTML is read as the Markdown it came from, so a
+    `<p>Claim: …</p>` block counts the same as a typed one (#1437).
     """
     block: List[str] = []
-    for line in (text or "").splitlines():
+    for line in stored_text(text).splitlines():
         if line.strip():
             block.append(line)
             continue
