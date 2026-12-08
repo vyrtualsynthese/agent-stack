@@ -101,8 +101,11 @@ Open a pull request after pushing the branch:
 
 ```
 git push origin <branch>
-create_pull_request({ owner, repo, head: "<branch>", base: "develop", title, body })
+create_pull_request({ owner, repo, head: "<branch>", base: "<integration branch>", title, body })
 ```
+
+`base` is the repository's integration branch: `develop` normally, `main` where the remote has none,
+as this stack's own and the `handbook` do.
 
 Mark it ready or close it:
 
@@ -134,6 +137,9 @@ interactive one (measured 2026-12-02) — so every call carries the token itself
 GH_TOKEN="$GITHUB_PERSONAL_ACCESS_TOKEN" gh api repos/<owner>/<repo>/branches/develop/protection
 GH_TOKEN="$GITHUB_PERSONAL_ACCESS_TOKEN" gh api repos/<owner>/<repo> --jq .delete_branch_on_merge
 ```
+
+The protection endpoint takes the branch the repository actually has: `develop`, or `main` where
+there is none.
 
 `gh` reads `GH_TOKEN`; the shell exports `GITHUB_PERSONAL_ACCESS_TOKEN`, and nothing maps one name
 to the other. `./setup doctor` makes the same copy for its `gh auth status` check
