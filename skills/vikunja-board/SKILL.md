@@ -259,7 +259,9 @@ A `Memory:` line names the session's summary, and a `Verification` line names wh
 change — the command and its result. The specimen puts all four in the comment, so following it
 satisfies the gate and the audit at once. The instance's gate refuses the move into `Validation`
 when any of the four is missing or when the audit has a finding on that card, so write them before
-the move rather than after it. One `PR:` line per pull request and `PR: none` when there is none; one
+the move rather than after it. The gate runs that audit with `--moving-to Validation`, so the card is
+judged against the column it is entering: a `Doing` card carrying the handover it is about to land is
+not refused for the column it is leaving, and no second `Claim:` is needed to get the move through. One `PR:` line per pull request and `PR: none` when there is none; one
 `Cards:` line per related card and `Cards: none` when there is none. An absolute card link and a
 relative PR link are both defects: the card link is relative, the PR link is absolute. The block
 above is what a session copies, and neither a `Security:` nor an `Observability:` line is in it: add
@@ -351,12 +353,13 @@ the native priority matches the tier; every link is a clickable label, a task li
 link absolute; the position sits below every card it waits on in that column, or inside its band when
 it waits on none; and the description is **within the budget**, 2,500 characters counted
 on the Markdown body, so a link costs its label and not its `<a href>`. Then
-run `python3 ~/.opencode/skills/vikunja-board/audit.py --project <id> --task <card>` and
-require `exit 0` for that card. `--task` judges the card being handed over together with the
-project-level findings that apply to every card (check 12's bucket order, check 15's done bucket),
-so an open finding on another card does not fail this handover. This scopes the check, it does not
-waive the project audit: `--project <id>` without `--task` still judges the whole board and remains
-the full-board pass.
+run `python3 ~/.opencode/skills/vikunja-board/audit.py --project <id> --task <card> --moving-to Validation` and
+require `exit 0` for that card: the card still sits in `Doing` while the run reads the handover it is
+about to land, and `--moving-to` tells the audit that column is being left. `--task` judges the card
+being handed over together with the project-level findings that apply to every card (check 12's bucket
+order, check 15's done bucket), so an open finding on another card does not fail this handover. This
+scopes the check, it does not waive the project audit: `--project <id>` without `--task` still judges
+the whole board and remains the full-board pass.
 
 **The audit.** `skills/vikunja-board/audit.py` is read-only. From a session in the instance it is
 `python3 ~/.opencode/skills/vikunja-board/audit.py`. The board modules it imports — `cardstate`,
@@ -366,7 +369,12 @@ every ancestor of the skill file (which covers the in-repo checkout and a reposi
 skill as a submodule, and is what CI resolves), then `~/.opencode/board`. `--project <id|name>` checks
 one project, `--all` checks every board project except `alerts`, and `--project <p> --task <id>` checks
 one card together with the project-level findings that apply to every card; exit 1 is a finding, 0 is
-clean, 2 is a missing token or a target that is not a board. It never fixes anything — the recipes above
+clean, 2 is a missing token or a target that is not a board. `--moving-to <column>` goes with
+`--task` and names the column that card is about to enter: the checks that judge a move's own state —
+13's progress and 16's handover in a column a handover leaves — are skipped for that card, because
+the move writes the value and lands the handover the run is reading. It is a property of the run, not
+of the card, so a `--project` or `--all` run reports a stale `Doing` card exactly as before. The gate
+passes it with the column its move names. It never fixes anything — the recipes above
 do. A finding the operator accepted lives in `waivers.txt` beside it.
 
 **Bodies are strict** (`additionalProperties: false`): one field too many is a `422`. The error body is

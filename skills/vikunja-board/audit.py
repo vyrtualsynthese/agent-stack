@@ -604,6 +604,18 @@ def opens_with_claim(text: str) -> bool:
     return opens_with_marker(text, ("Claim:",))
 
 
+def pending_validation(card: Dict[str, Any]) -> bool:
+    """Whether this card is being read for its own move into `Validation`.
+
+    The gate runs the audit before the move it gates, so the card named by
+    `--task` still sits in `Doing` while the handover being read is the one the
+    move is about to land. `--moving-to Validation` is that pending target, and
+    it marks the card for this run alone; a whole-board run carries no such
+    mark and reports the stale column as usual.
+    """
+    return card.get("moving_to") == "Validation"
+
+
 def check_16(card: Dict[str, Any]) -> List[Finding]:
     """A `Doing` card that already carries a handover is a move that never landed.
 
@@ -629,6 +641,10 @@ def check_16(card: Dict[str, Any]) -> List[Finding]:
     handover, so that case still fires.
     """
     if card["bucket"] != "Doing" or not is_task(card):
+        return []
+    if pending_validation(card):
+        # The handover is the one the pending move lands, so it is not the
+        # stale half check 16 exists to catch.
         return []
     if card["percent_done"] >= 1.0:
         return []
@@ -671,6 +687,10 @@ def check_17(card: Dict[str, Any]) -> List[Finding]:
 def check_13(card: Dict[str, Any]) -> List[Finding]:
     """Progress matches the column: none in Backlog, all of it by Validation."""
     if not is_open(card) or not is_task(card):
+        return []
+    if pending_validation(card):
+        # The move writes 1.0 after these checks pass, so the value the card
+        # still carries belongs to the column it is leaving, not a defect.
         return []
     progress = card["percent_done"]
     if card["bucket"] == "Backlog" and progress > 0:
@@ -875,6 +895,13 @@ def parse_args(argv: Optional[Iterable[str]] = None) -> argparse.Namespace:
         help="check one card only; needs --project",
     )
     parser.add_argument(
+        "--moving-to",
+        default=None,
+        metavar="COLUMN",
+        help="the column the card named by --task is about to enter; the "
+        "checks that judge that move's own state are skipped for that card",
+    )
+    parser.add_argument(
         "--waivers",
         default=None,
         help="the accepted findings file (default: beside this script)",
@@ -884,6 +911,8 @@ def parse_args(argv: Optional[Iterable[str]] = None) -> argparse.Namespace:
         parser.error("one of the arguments --project --all is required")
     if args.task is not None and not args.project:
         parser.error("--task needs --project")
+    if args.moving_to is not None and args.task is None:
+        parser.error("--moving-to needs --task")
     return args
 
 
@@ -950,6 +979,13 @@ def _run(argv: Optional[Iterable[str]] = None, fetch: Optional[Fetcher] = None) 
         described, cards = _load_project(
             fetch, project, len(tasks_by_project[project["id"]])
         )
+        if args.moving_to is not None:
+            # Only the card this run is about carries the pending target: the
+            # mark is what tells checks 13 and 16 that its column is the one
+            # the move is leaving, not a stale board.
+            for card in cards:
+                if card["id"] == args.task:
+                    card["moving_to"] = args.moving_to
         for card in cards:
             seen_task_ids.add(card["id"])
             # A per-card run judges one card, so only that card's comments are
