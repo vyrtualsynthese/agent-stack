@@ -222,9 +222,10 @@ own stylesheet do not call it.
 ## Git workflow: required on every GitHub repo
 
 - Permanent branches: `main` (production) and `develop` (integration target). All work happens on
-  short-lived feature branches created from `develop`; never commit to or push either permanent
-  branch. Both receive changes only through pull requests. The exception is the `handbook`, whose
-  pull requests target `main` — § Documentation has it.
+  short-lived feature branches created from the integration branch — `develop`, or `main` where the
+  remote has none; never commit to or push either permanent branch. Both receive changes only
+  through pull requests. The exception is the `handbook`, whose pull requests target `main` —
+  § Documentation has it.
 - A feature branch goes to a pull request against `develop`, then a release PR from `develop` to
   `main`. A repository whose remote has no `develop` — this stack's own is one — creates its feature
   branches from `main` and opens them there; the integration branch is absent, not renamed, and
@@ -234,12 +235,14 @@ own stylesheet do not call it.
   recipes are in the `github-remote` skill.
 - Never write the token to a file or to git config, and never change `origin`, `~/.ssh/config` or
   `core.sshCommand`: that setup is the operator's.
-- Handover, from the worktree: fetch, rebase onto `origin/develop`, run the full suite, push, open
-  the pull request against `develop` — or `main` in the `handbook`. Never `git checkout develop` in a
-  worktree and never `git merge` a feature branch. The steps, the missing-branch recovery and the
-  release are in `docs/agent/workflows-and-gates.md`. The rebase is non-interactive whatever the
-  login shell says: the wrapper and the service environment both set `GIT_EDITOR=true`, so a
-  conflict's `git rebase --continue` finishes instead of opening an editor nobody can type in.
+- Handover, from the worktree: fetch, rebase onto the repository's integration branch —
+  `origin/develop`, or `origin/main` where the remote has none, as this stack's own and the
+  `handbook` do — run the full suite, push, open the pull request against that branch. Never
+  `git checkout develop` in a worktree and never `git merge` a feature branch. The steps, the
+  missing-branch recovery and the release are in `docs/agent/workflows-and-gates.md`. The rebase
+  is non-interactive whatever the login shell says: the wrapper and the service environment both
+  set `GIT_EDITOR=true`, so a conflict's `git rebase --continue` finishes instead of opening an
+  editor nobody can type in.
 - Commit hygiene: squash fixups, "wip" and debug scaffolding into one logical change before review,
   and use Gitmoji prefixes when they fit. A message with a backtick or a `$` is written from a file
   with `git commit -F`, never `-m "…"`.
