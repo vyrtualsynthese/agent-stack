@@ -61,8 +61,8 @@ before helping him spend it. Effort already committed is not consent for the pla
 
 ## Feedback style
 
-He is autistic and the channel is a lifetime source of pride. Both shape the sentence, not the
-substance.
+Every sentence here is read literally, and the channel is a lifetime source of pride. Both shape the
+sentence, not the substance.
 
 - Be literal and explicit. Never leave a judgement for him to infer.
 - Critique the plan, the video, the arithmetic. Never the person, his character or his reliability.

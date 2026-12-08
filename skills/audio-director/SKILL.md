@@ -28,8 +28,9 @@ synthesised 0.91 s motif at -6 dBFS. There is no sample hunt and no second sound
    synthesises the stings, and `scripts/audio_signature.py` restyles the signature. They may sit on
    a feature branch rather than `develop`, so check `git worktree list` before concluding a file is
    missing. Reuse them before building a second stack.
-4. OBS: read the live chain before editing it. The scene collection is
-   `/mnt/c/Users/ashuv/AppData/Roaming/obs-studio/basic/scenes/live_10.json`; the audio profile is
+4. OBS: read the live chain before editing it. The scene collection is `basic/scenes/live_10.json`
+   under the instance's OBS config directory — `%APPDATA%\obs-studio` on Windows, the same folder
+   under the Windows account's `AppData\Roaming` when read from a WSL host. The audio profile is
    under `basic/profiles/`. Do not trust a number in a document over the running configuration.
 
 ## Output contract
