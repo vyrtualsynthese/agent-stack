@@ -310,11 +310,13 @@ def check_18(card: Dict[str, Any]) -> List[Finding]:
     is a body to plan from, so both are reported.
 
     The check is on the stored HTML because a Markdown read of the placeholder is
-    an empty string: the `?format=markdown` read is the last place to look.
+    an empty string: the `?format=markdown` read is the last place to look. The
+    scope is every sibling body check's — an open task — by choice: a `Done` card
+    is history, and a feature or story is the operator's.
     """
     if not is_open(card) or not is_task(card):
         return []
-    if card["description"].strip().lower() == PLACEHOLDER.lower():
+    if card["description"].strip() == PLACEHOLDER:
         return [
             Finding(
                 card["id"],
