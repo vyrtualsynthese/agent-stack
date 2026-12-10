@@ -72,6 +72,10 @@ ALERTS = ("alerts", 9)
 EMPTY_DATE = "0001-"
 FROZEN_COLOUR = "6e7781"
 OPERATOR_ID = 1
+# What a Markdown read answers for an HTML block it will not render. A body
+# written through `X-Vikunja-Format: markdown` with nothing in it stores the same
+# comment, so both read as this (check 18).
+PLACEHOLDER = "<!-- raw HTML omitted -->"
 DURABLE_REFS = ("develop", "main", "master")
 GITHUB_REF = re.compile(
     r"github\.com/[^/\s\"'<>]+/[^/\s\"'<>]+/(?:tree|blob)/([^/\s\"'<>?#]+)"
@@ -290,6 +294,38 @@ def check_10(card: Dict[str, Any]) -> List[Finding]:
     # so the fallback lives there once rather than again here.
     found = cardbody.problem(card["description_markdown"])
     return [Finding(card["id"], 10, found)] if found else []
+
+
+def check_18(card: Dict[str, Any]) -> List[Finding]:
+    """The body is the placeholder a Markdown read answers in place of an HTML block.
+
+    A description read with `?format=markdown` answers `<!-- raw HTML omitted -->`
+    for every block it will not render as Markdown. A session that wrote that
+    answer back — read, unchanged, then `PATCH` with `X-Vikunja-Format: markdown`
+    — replaced the card with the placeholder, and the board stores the comment
+    alone. The text is gone: the session that held it is the only copy.
+
+    A body written empty through the same header stores the same comment, so the
+    check cannot tell a destroyed body from one that was never written. Neither
+    is a body to plan from, so both are reported.
+
+    The check is on the stored HTML because a Markdown read of the placeholder is
+    an empty string: the `?format=markdown` read is the last place to look. The
+    scope is every sibling body check's — an open task — by choice: a `Done` card
+    is history, and a feature or story is the operator's.
+    """
+    if not is_open(card) or not is_task(card):
+        return []
+    if card["description"].strip() == PLACEHOLDER:
+        return [
+            Finding(
+                card["id"],
+                18,
+                "description is only `<!-- raw HTML omitted -->`; the body is gone "
+                "or was never written",
+            )
+        ]
+    return []
 
 
 def check_4(card: Dict[str, Any]) -> List[Finding]:
@@ -774,6 +810,7 @@ def findings(
         out.extend(check_1(card))
         out.extend(check_3(card))
         out.extend(check_10(card))
+        out.extend(check_18(card))
         out.extend(check_13(card))
         out.extend(check_16(card))
         out.extend(check_17(card))
