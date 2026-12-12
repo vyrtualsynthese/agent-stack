@@ -1,0 +1,116 @@
+---
+name: skill-authoring
+description: |
+  Use when writing a new skill or changing an existing one — its SKILL.md body, frontmatter,
+  description, reference files, or the test that proves it works — whether the skill lands in this
+  stack or in another harness that reads the Agent Skills layout. Carries the portable file contract
+  and the test recipes that `writing-skills` does not cover. The process — RED-GREEN-REFACTOR,
+  pressure scenarios, rationalization tables, red flags — stays there; this skill never restates it.
+---
+
+# Skill authoring
+
+A good skill does three things: it loads when its description matches the work, it reads the same on
+every harness, and something proves it earned its place. This skill covers the second and third and
+the file contract behind all three; the first is a design decision made from real work, not from a
+template.
+
+## What each piece owns
+
+One fact, one home. Read the row that owns your question, not the whole list.
+
+| piece | owns | load it when |
+|---|---|---|
+| `superpowers` → `writing-skills` | the process: a failing test before the skill, baseline pressure scenarios, the form that matches the failure, rationalization tables, red flags | you are deciding *whether* and *how* a rule is worded |
+| this skill | the portable file contract, harness-agnostic authoring, and the test recipes for the kinds of skill `writing-skills` leaves untested | you are writing or reviewing the files |
+| `agentskills.io/specification` | the published contract every client reads | the two disagree with this page: the spec wins |
+| `dispatch-roles` | the twelve actions a skill may name | your body wants to say "tool" |
+
+## Pick the test before the words
+
+A skill's kind decides its main proof. Writing the body first is how a skill ships untested. One row
+is the kind's test; the last two rows apply to **every** skill whatever its kind.
+
+| kind of skill | the main test that proves it |
+|---|---|
+| a rule or discipline the agent skips under pressure | pressure scenarios: 3+ combined pressures, run without the skill first, then with it, then close the loopholes — `writing-skills` |
+| a technique or pattern applied to new work | task evals: 3 scenarios, a baseline run without the skill, a list of expected behaviours — [references/evals.md](references/evals.md) |
+| a reference table or API guide | retrieval scenarios: a question whose answer is in the file, scored on whether the agent finds it and applies it — [references/evals.md](references/evals.md) |
+| every skill's `description` | trigger evals: 20 queries, near-miss negatives, a trigger rate above 0.5 — [references/evals.md](references/evals.md) |
+| every skill's files | the contract check: frontmatter, name against the directory, links, size — [references/contract.md](references/contract.md) |
+
+A skill with no test is a guess. If the honest answer is "it is obvious", run a baseline first: an
+agent given the same task without the skill tells you whether the skill adds anything at all.
+
+## Where the words come from
+
+Do the task once with an agent, correcting it as you go, and write the skill from that transcript.
+The steps that worked, the corrections you made, the shapes the data went in and came out: those are
+the skill. A body synthesized from general knowledge reads like advice and is worth about as much —
+it tells the agent what it already knew and leaves out the one fact that cost you an hour.
+
+That is also the only honest source for gotchas and for a baseline: a correction you made is a gotcha
+you have already observed, and the same task run without the skill is the comparison its test needs.
+A skill written before its task has been run carries no gotchas, and should not invent any.
+
+## The contract, short
+
+The full table, the optional fields and what varies per client are in
+[references/contract.md](references/contract.md). The parts an author gets wrong:
+
+- `name` is lowercase, hyphens only, no leading, trailing or doubled hyphen, and **matches its
+  directory**.
+- `description` is at most 1,024 characters, third person, and carries **when to use, never the
+  workflow**. A description that summarizes the process is followed instead of the skill.
+- The body is under 500 lines and about 5,000 tokens. Past that, move detail out.
+- References are **one level deep** from `SKILL.md`, named for their content, with a table of contents
+  once they pass about 100 lines.
+- Say **when** to load a reference: "read `references/api-errors.md` if the API returns a non-200"
+  beats "see `references/` for details".
+
+## What this stack adds
+
+- **Actions, not tools.** Name `read a file`, `run a shell command`, `dispatch a role`; the adapter
+  page translates. A body that says `Read` or `subagent` reads on one harness only.
+- **No personal path.** A body names no one machine's directory — no home path, no user's checkout.
+  The repository's reviewers check this invariant.
+- **The body stands alone.** Some clients read bundled files on demand and some do not. When a
+  reference cannot be read, the body still has to be enough to act on: name the fallback in one line.
+- **One coherent unit.** Querying a database and formatting the result is one skill; adding database
+  administration makes it two. Too narrow forces several skills to load for one task.
+- **No README beside a skill.** `SKILL.md` is the index; a second file describing it is a second
+  routing key that can disagree.
+- **The catalogue row is copied, never rewritten.** `docs/skills/index.md` carries each skill's
+  `description`; when they disagree, the `SKILL.md` wins and the row is the defect.
+
+## Gotchas earn their lines
+
+The highest-value content in most skills is not advice but corrections to what an agent would assume:
+an environment fact, a naming trap, a healthy-looking endpoint that hides the real check. Keep them in
+`SKILL.md`, where the agent reads them before meeting the situation — a reference file works only if
+the agent recognizes the trigger.
+
+Whenever you correct an agent, add that correction as a gotcha before you close the task. It is the
+cheapest test evidence a skill can carry.
+
+## Before you ship
+
+- [ ] The kind picked a test, and the test ran.
+- [ ] The body was written from a task that was actually run, not from memory.
+- [ ] `name` matches the directory; `description` says when, not how.
+- [ ] The body names actions, not harness tools, and no personal path appears.
+- [ ] Each reference is one level deep and says when to load it.
+- [ ] Gotchas holds every correction made while writing it.
+- [ ] The catalogue row in `docs/skills/index.md` is present and copied verbatim.
+- [ ] An agent given the task without the skill has been compared to one with it.
+
+## Common mistakes
+
+| what happened | the fix |
+|---|---|
+| the description summarizes the workflow, and the agent does one review instead of two | cut it to triggers; let the body carry the order |
+| the skill is loaded and the agent still guesses | the body explained what the agent already knew and skipped what it did not |
+| a reference file was never read | the main body never said **when** to read it |
+| the skill works on this harness and nowhere else | a tool name or a personal path reached the body |
+| the skill is right but nobody can find it | the description describes the topic, not the moment to load it |
+| the check passed and the skill did nothing | the test measured the procedure, not the outcome; run the baseline |
