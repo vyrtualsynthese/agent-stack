@@ -17,10 +17,10 @@ instance's, `https://vikunja.kub.internal/api/v2` here; another instance reads i
 ## The token
 
 `VIKUNJA_MCP_TOKEN` is the bot `bot-opencode`. Each shell call is a fresh process, so source it in the
-same command:
+same command, from the secrets file the instance's setup names (`$BOARD_ENV`):
 
 ```bash
-set -a; . ~/.config/secrets/homelab.env; set +a
+set -a; . "$BOARD_ENV"; set +a
 curl -s -H "Authorization: Bearer $VIKUNJA_MCP_TOKEN" \
   "https://vikunja.kub.internal/api/v2/projects/3/views/17/buckets/tasks?page=1"
 ```
@@ -283,9 +283,8 @@ optional convention: `audit.py` is not changed and does not require it.
 
 Every handover also carries one `Observability:` line, because a change that adds nothing to watch is
 an answer too. A change that adds a metric, an exporter or an alert runs the repository's
-observability pass first, where the repository has one; the session runs it, not a subagent, and in
-`homelab` it is the repository's observability skill beside
-[`homelab/docs/observability-conventions.md`](https://github.com/vyrtualsynthese/homelab/blob/develop/docs/observability-conventions.md).
+observability pass first, where the repository has one; the session runs it, not a subagent, and it
+is the repository's own observability skill beside its conventions document.
 The line has three shapes:
 
 ```text
@@ -379,7 +378,7 @@ instead); a plain JSON body is documented as a merge patch, but the spec adverti
 type, so name it explicitly.
 
 **Each shell call is a fresh process.** `VIKUNJA_MCP_TOKEN` has to be sourced inside the command
-(`set -a; . ~/.config/secrets/homelab.env; set +a`) or the first calls answer `401`.
+(`set -a; . "$BOARD_ENV"; set +a`) or the first calls answer `401`.
 
 ## Traps
 

@@ -26,29 +26,29 @@ The graph is the user's PKM. Never edit, "fix", move or delete anything in it �
 
 ## Layout
 
-- `pages/<Name>.md` — `___` is `/`: `Homelab___Projects___Syncthing.md` is `[[Homelab/Projects/Syncthing]]`
+- `pages/<Name>.md` — `___` is `/`: `Example___Projects___Syncthing.md` is `[[Example/Projects/Syncthing]]`
 - `journals/YYYY_MM_DD.md` — daily notes; most project history lives here
 - Skip entirely: `assets/` (4.5 MB of screenshots), `logseq/`, `_.stversions/`, `*.sync-conflict-*`, `draws/`, `whiteboards/`
 
 ## Find the project's namespace
 
-Match the repo or project name case-insensitively — the notes are inconsistent, and `Homelab`, `homelab`, `numspot`, `Numspot` are the same page to Logseq but different strings to grep:
+Match the repo or project name case-insensitively — the notes are inconsistent, and `Example`, `example`, `numspot`, `Numspot` are the same page to Logseq but different strings to grep:
 
 ```sh
-rg -il --glob '!assets/**' --glob '!_.stversions/**' --glob '!logseq/**' 'homelab' "$G/pages"
+rg -il --glob '!assets/**' --glob '!_.stversions/**' --glob '!logseq/**' 'example' "$G/pages"
 ```
 
 If nothing matches, say so and ask which namespace covers the project. Do not substitute a nearby page.
 
 ## Read in this order
 
-1. **Namespace pages**, root first (`Homelab.md`) then the children it links to. They are short — a project's pages are usually 1–25 KB in total.
+1. **Namespace pages**, root first (`Example.md`) then the children it links to. They are short — a project's pages are usually 1–25 KB in total.
 2. **Pages that mention it** (cross-references like `k3s.md`, `Traefik.md`). Open only those whose snippet is actually about this project.
 3. **Journals, densest and newest first** — never `cat` a whole journal:
 
 ```sh
-rg -i -c 'homelab' "$G/journals" | sort -t: -k2 -nr | head
-rg -i -n -B2 -A6 'homelab' "$G/journals/2023_12_24.md"
+rg -i -c 'example' "$G/journals" | sort -t: -k2 -nr | head
+rg -i -n -B2 -A6 'example' "$G/journals/2023_12_24.md"
 ```
 
 `-B2 -A6` keeps a nested bullet's parent with the hit; a bare matching line usually means nothing on its own.
@@ -59,4 +59,4 @@ Bullets nest — indentation is hierarchy. `[[Page]]` is a page reference, `#tag
 
 ## Reporting
 
-Cite the source of each claim (`Homelab/Architecture`, `journal 2023_12_24`) so the user can check it. Keep their wording for decisions rather than paraphrasing. If the notes are silent or stale, say that plainly — never fill the gap with what such a setup "usually" does.
+Cite the source of each claim (`Example/Architecture`, `journal 2023_12_24`) so the user can check it. Keep their wording for decisions rather than paraphrasing. If the notes are silent or stale, say that plainly — never fill the gap with what such a setup "usually" does.

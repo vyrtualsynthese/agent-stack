@@ -97,7 +97,7 @@ step, **the steps**, **a proof** that it worked, and **a way back** for every st
 be undone. A step that destroys data or access says what is lost, in plain words, before the reader
 can run anything.
 
-These are the headings a new runbook in `homelab` uses. They are not what every existing one does,
+These are the headings a new runbook in a deployment repository uses. They are not what every existing one does,
 and no existing page is renamed to match them:
 
 ```text
@@ -112,7 +112,7 @@ Destructive.  ← first line if a step destroys data or access; what is lost, in
 ## Rollback        ← how to get back, for every step that cannot simply be undone
 ```
 
-Measured in `homelab` on 2026-12-02: one of the 32 Markdown files under `docs/runbooks` carries a
+Measured in one repository on 2026-12-02: one of the 32 Markdown files under `docs/runbooks` carries a
 `## Verify`, and the way back is called `## Rolling back` (`pi-reflash.md:348`) or `## The undo it
 arms` (`switch-change.md:114`) as often as `## Rollback`. Read the movements in the page beside yours,
 not its headings, and copy a sentence from none of them. The destructive warning comes *before* the
@@ -132,7 +132,7 @@ reader who cannot proceed must stop before reading how to check.
 
 ## 5. The checks, before the pull request
 
-The scripts live in `homelab` (`hack/check-docs.sh`) and take the repository they sit in as root:
+The scripts live in the repository (`hack/check-docs.sh`) and take the repository they sit in as root:
 banner, references, nav, secrets, links, and the staleness report. Copy them, never share them.
 
 **Stage the page first.** The banner check reads `git diff` against the base, so an untracked page

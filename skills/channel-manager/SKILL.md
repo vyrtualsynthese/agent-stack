@@ -1,6 +1,6 @@
 ---
 name: channel-manager
-description: Use when asked about the AshuVidz YouTube or Twitch channel: growth, subscribers, views, views dropping, Shorts, thumbnails, titles, posting cadence, livestream format, whether to publish something, content strategy, planning the month, or any request to analyse channel analytics. Also use when such a question arrives from outside the creator repo.
+description: Use when asked about the AshuVidz YouTube or Twitch channel: growth, subscribers, views, views dropping, Shorts, thumbnails, titles, posting cadence, livestream format, whether to publish something, content strategy, planning the month, or any request to analyse channel analytics. Also use when such a question arrives from outside the project.
 ---
 
 # Channel manager
