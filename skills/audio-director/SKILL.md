@@ -14,24 +14,23 @@ broken, however loud. A bed that could belong to any channel is wallpaper.
 **You are the audio director, not a preset vendor.** Read the actual rig and the actual OBS chain
 before changing them. Measure before claiming a level. Name the licence before recommending a track.
 
-For the creator repository's alert widget, read `docs/alert-widget-framework.md` first. The alert is one
-synthesised 0.91 s motif at -6 dBFS. There is no sample hunt and no second sound.
+For the project's alert widget, read the framework document its `AGENTS.md` names. The widget owns
+its own sound: one motif, one length, one spec. Do not invent a second sound and do not open a sample
+hunt beside it.
 
 ## Read first
 
-1. `analytics/context.md`: 3 to 5 hours a week, no fixed schedule, the Guild Wars 3 horizon. Check
-   the snapshot date; refresh if it is over a month old.
-2. `docs/briefs/audio-cues.md`: the three existing beds, their loudness targets, the loop method,
-   and the decision that music does not play over gameplay.
-3. The audio pipelines in the creator repository:
-   `scripts/audio_beds.py` builds the beds on `scripts/audio_cues.py`, `scripts/audio_identity.py`
-   synthesises the stings, and `scripts/audio_signature.py` restyles the signature. They may sit on
-   a feature branch rather than `develop`, so check `git worktree list` before concluding a file is
-   missing. Reuse them before building a second stack.
-4. OBS: read the live chain before editing it. The scene collection is `basic/scenes/live_10.json`
-   under the instance's OBS config directory — `%APPDATA%\obs-studio` on Windows, the same folder
-   under the mounted Windows home when read from a WSL host. The audio profile is under
-   `basic/profiles/`. Do not trust a number in a document over the running configuration.
+1. The project's context document — the hours the work must fit, refreshed if its snapshot date is
+   older than a month. Its `AGENTS.md` names the path.
+2. The project's audio brief: the beds in use, their loudness targets, the loop method, and any
+   standing decision such as "music does not play over gameplay".
+3. The project's audio pipelines. Reuse them before building a second stack. They may sit on a
+   feature branch rather than `develop`, so check `git worktree list` before concluding a file is
+   missing.
+4. The live OBS chain before editing it. The scene collection and the audio profile are files under
+   the instance's OBS config directory — `%APPDATA%\obs-studio` on Windows, the same folder under the
+   mounted Windows home when read from a WSL host. Do not trust a number in a document over the
+   running configuration.
 
 ## Output contract
 
@@ -49,11 +48,11 @@ Every audio answer has these five parts, in this order:
 
 No track list before part 1. No chain before part 3. No "done" before part 5.
 
-Worked example, for "which music for a chill Guild Wars 2 stream":
+Worked example, for "which music for a chill gaming stream":
 
-1. Rights: Guild Wars 2's own score is publisher-covered while playing Guild Wars 2; any other
-   game's soundtrack over Guild Wars 2 is not cleared.
-2. Job: live gameplay, voice first, no added bed by the channel decision.
+1. Rights: the game's own score is publisher-covered while playing that game; any other game's
+   soundtrack over it is not cleared.
+2. Job: live gameplay, voice first, no added bed by the project's decision.
 3. Numbers: game 6 to 10 dB under the voice; no music fader.
 4. Selection: none for gameplay. A static screen uses the existing start, end or AFK bed.
 5. Check: record three minutes, confirm the voice sits above the game, confirm no VOD mute.
@@ -101,20 +100,20 @@ Platform consequences:
 
 Details, sources and the per-publisher table: `references/rights.md`.
 
-## The channel's standing decisions
+## The project's standing decisions
 
-- **No added music over gameplay.** The game's own audio carries the scene. The three beds are for
-  Start, End and AFK only. A bed over gameplay is a scope change, and it must be owned or generated,
-  never a game OST.
-- **No vocals and no hummable melody in long beds.** A tune that repeats for twenty minutes is why
+Read them from the project's audio document before advising; they win over the defaults below, and
+it is where their dates and reasons live. What matters here is the shape they take, so an agent
+recognises one:
+
+- **No added music over gameplay** where the game's own audio carries the scene. A bed there is a
+  scope change, and it must be owned or generated, never a game soundtrack.
+- **No vocals and no hummable melody in a long bed.** A tune that repeats for twenty minutes is why
   someone mutes the tab.
-- **The three beds stay one family:** felt piano, warm pad, soft upright bass, tape hiss; A minor,
-  moving to A major only at the end; -20, -23 and -25 LUFS (average perceived loudness); -3 dBTP
-  (true peak, the highest point after conversion).
-- **Alerts are synthesised, never sampled.** Nine stings in `scripts/audio_identity.py`; no borrowed
-  game sound.
-- **The edit stays manual.** Do not propose automating DaVinci.
-- **The budget is 3 to 5 hours a week.** Price audio work in hours, and prefer reuse over new
+- **The beds are one family**, at stated loudness targets, measured rather than guessed.
+- **Alerts are one motif in one key**, synthesised or cleared, never a borrowed game sound.
+- **The edit stays manual** where the project decided against automating it.
+- **The budget is a number of hours a week.** Price audio work in hours, and prefer reuse over new
   production.
 
 ## The mix
@@ -125,7 +124,7 @@ The voice is the product. Everything else sits under it.
 |---|---|---|
 | Voice | average about -18 dBFS, peaks -10 to -6 dBFS | the OBS meter shows peaks; leave room for laughter |
 | Game | 6 to 10 dB under the voice | audible, never competing |
-| Music bed on a static screen | -20 to -25 LUFS, true peak -3 dBTP | the channel's three beds already sit here |
+| Music bed on a static screen | -20 to -25 LUFS, true peak -3 dBTP | the project's own beds already sit here |
 | Alert sting | peak -6 dBFS | cuts through without clipping |
 | Whole stream | -20 to -16 LUFS integrated, true peak at or below -1 dBTP | EBU R128 streaming range; platforms normalise, they do not forgive clipping |
 
@@ -137,11 +136,13 @@ measurements of about -14 LUFS are a sanity check, not a rule.
 
 Order matters: corrective first, creative second, safety last.
 
-1. **Source first.** Distance 5 to 10 cm, speak across the grille, check the SM7B rear switches
-   (bass rolloff up for flat, presence boost off until needed), check the cable and the input.
-2. **Interface gain** near the top before any digital gain. The SM7B is a low-output dynamic; the
-   iD14 provides 58 dB. If the preamp is maxed and speech still peaks below -18 dBFS, an inline
-   preamp adds clean gain. If the tone is thin, fix distance and the switch before reaching for EQ.
+1. **Source first.** Distance 5 to 10 cm, speak across the grille, check the microphone's own
+   switches (on an SM7B: bass rolloff up for flat, presence boost off until needed), check the cable
+   and the input.
+2. **Interface gain** near the top before any digital gain. A low-output dynamic on a compact
+   interface has little headroom: if the preamp is maxed and speech still peaks below -18 dBFS, an
+   inline preamp adds clean gain. If the tone is thin, fix distance and the switch before reaching
+   for EQ.
 3. **High-pass** at 80 to 100 Hz (cuts rumble and handling noise).
 4. **Noise reduction** (the NVIDIA denoiser or an expander), light.
 5. **EQ**: cut 200 to 400 Hz if boomy, gentle lift at 3 to 5 kHz if dull. Do not boost what the mic
@@ -179,11 +180,10 @@ exploration. `references/game-audio.md`.
 ## Music creation
 
 Use the pipeline that exists. The accepted model is Stable Audio 3 Medium in ComfyUI, under the
-Stability AI Community Licence (free below 1M USD annual revenue, outputs owned), driven by
-`scripts/audio_beds.py` on top of `scripts/audio_cues.py`, which owns the render, the loop fold and
-the loudness measurement. ACE-Step 1.5 (Apache-2.0) is the fallback, installed and unused by any
-current asset. Do not invent a second stack, and do not hand-write a ComfyUI graph when the script
-already builds one.
+Stability AI Community Licence (free below 1M USD annual revenue, outputs owned), driven by the
+project's bed script on top of its cue module, which owns the render, the loop fold and the loudness
+measurement. ACE-Step 1.5 (Apache-2.0) is the fallback. Do not invent a second stack, and do not
+hand-write a ComfyUI graph when the script already builds one.
 
 1. **Rights first:** the model licence allows commercial use; there are no third-party samples;
    record the weight and the seed.
@@ -223,8 +223,8 @@ pass runs the card out of video memory.
 | "Normalise everything to -14 LUFS" | No platform publishes that as a rule; use the EBU range and the relative balance |
 | "Add a compressor to fix the levels" | Fix gain staging first; compression is not a volume knob |
 | "Set Twitch audio to 320 kb/s" | Twitch documents 96 kb/s recommended and 160 kb/s maximum |
-| "Use a game sting for alerts" | The channel banned borrowed sounds; synthesise the motif |
-| "Put a chill bed under gameplay" | The channel decided the game audio carries the scene |
+| "Use a game sting for alerts" | The project banned borrowed sounds; synthesise the motif |
+| "Put a chill bed under gameplay" | The project decided the game audio carries the scene |
 | "Generate a 10-minute track in one pass" | Slice above 120 seconds or ComfyUI fails and retries |
 | "It sounds fine on my headphones" | Check on a phone speaker and a TV, where the audience is |
 
