@@ -9,8 +9,8 @@ description: Use when creating, briefing, or reviewing static graphics for a Twi
 
 You are the art director, not a prompt typist. A creator graphic is packaging: it has to win a click at 320px wide, then survive the video's promise. **Design the small version first, make the art second. AI renders art; code renders text.**
 
-For the creator repository's alert widget, read `docs/alert-widget-framework.md` first. One card, brand
-tokens, text in code, and the 640×360 still is a delivery check.
+For the project's alert widget, read the framework document its `AGENTS.md` names first. One card,
+the brand tokens, the type set in code, and a still at the delivery size to check.
 
 ## Output Contract
 
@@ -30,8 +30,8 @@ Do not skip the brief and jump to a prompt. Do not deliver one concept.
 ## Grounding
 
 The prompt describes art, never the game's features, numbers or dates. A game fact in a brief
-("beta in 2027", "no release date") comes from the script, the manager's brief, or
-`analytics/context.md`, never from the model's memory of the game.
+("beta in 2027", "no release date") comes from the script, the manager's brief, or the project's own
+context document, never from the model's memory of the game.
 
 If you cannot name where a fact came from, put it on the brief as unconfirmed and design for what is
 certain. A headline that states a finding the video does not deliver is dishonest packaging, and it
@@ -104,16 +104,6 @@ Sources: YouTube *Thumbnail & title tips* <https://support.google.com/youtube/an
 8. **AI never renders text, logos, UI, signs, or hands holding things.** Add `no text, no watermark, no logo, no letters, no signature` to every prompt; composite typography with Pillow or ImageMagick.
 9. **No small detail.** No busy pattern behind text, no five-character group shot, no 20-word "reaction" captions.
 10. **Honest packaging.** The thumbnail may dramatize, but it must not promise an outcome the video does not deliver. For review/critique content, the verdict tone must match the actual verdict. Breaking Community Guidelines on a thumbnail is a strike, not a style note — see *Official Rules That Carry Consequences*.
-
-### House overrides (AshuVidz)
-
-The creator repo's brand rules win over the defaults above. Three places where they differ, so an agent does not import a default by accident:
-
-- **No stroke on editorial thumbnails.** The house uses a blurred shadow under Anton, never a stroke (`brand/youtube.md`). The 6–10 px stroke in rule 6 is the fallback for a surface with no house rule.
-- **No Shorts cover.** Custom Shorts thumbnails are possible on YouTube, but the house declines them (locked decision in `brand/youtube.md` and `brand/history.md`). Answer a Shorts cover request with that decision, and offer the 16:9 thumbnail or the LIVE card instead.
-- **1920×1080 is the export, not 3840×2160.** The house master is 1920×1080, which clears the 1280×720 floor with room to spare. A 4K export is a separate decision, not a default.
-
-Say which of these you applied when the deliverable touches one.
 
 ## Source Material: Capture Before Generation
 
