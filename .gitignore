@@ -6,3 +6,4 @@ memory/
 *.log
 __pycache__/
 *.pyc
+.superpowers/
