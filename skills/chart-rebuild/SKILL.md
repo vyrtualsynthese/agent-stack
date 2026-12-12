@@ -1,6 +1,6 @@
 ---
 name: chart-rebuild
-description: Use when rebuilding or aligning a hand-maintained Helm chart in the homelab repo — an app stuck Pending on a claim its chart never creates, wrong Service port, missing probes or memory limits, boilerplate Chart.yaml, or a chart that predates the contract. Covers cluster/helm charts that are not vendored, media-stack included.
+description: Use when rebuilding or aligning a hand-maintained Helm chart — an app stuck Pending on a claim its chart never creates, wrong Service port, missing probes or memory limits, boilerplate Chart.yaml, or a chart that predates the contract. Covers charts that are not vendored.
 ---
 
 # Chart rebuild
@@ -8,14 +8,14 @@ description: Use when rebuilding or aligning a hand-maintained Helm chart in the
 A chart rebuild is not hard, it is long: ten files against a written contract.
 One agent pass is about 30 tool calls, and a rebuild does not fit in one. The
 usual failure is not a wrong decision — it is that the research never stops and
-**nothing is written**. Two baseline runs on the homelab repo both ended that way.
+**nothing is written**. Two baseline runs both ended that way.
 
 **The rule: three passes, each ending in files on disk and a render. Research is
 scoped to the pass, and anything not needed yet is deferred, not chased.**
 
-The standard is `docs/charts/README.md`. Read it once, at the start of the first
-pass, and do not re-derive it here. `cluster/helm/media-stack/autobrr` is the
-reference shape; the newest sibling in the same area is the closest precedent.
+The standard is the chart contract, at the path the project's `AGENTS.md` names.
+Read it once, at the start of the first pass, and do not re-derive it here. The
+newest sibling in the same area is the closest precedent.
 
 ## Before the first pass: is this already done?
 
@@ -34,8 +34,8 @@ live object before designing a rename: the pod is the truth about what exists.
 ## Scope, settled once
 
 - **A public-facing chart keeps its routes, hosts, TLS and middleware exactly as
-  they are.** The contract puts public apps out of scope because W5 and W7 change
-  that wiring. Rebuilding the chart is not permission to redesign the
+  they are.** The contract puts public apps out of scope while that wiring is
+  being reworked. Rebuilding the chart is not permission to redesign the
   certificate, add a middleware, or move a host.
 - **One app per pass.** A pair is two rebuilds with the same decisions.
 - **State what the app loses.** If the old claim is gone, first start is empty:
@@ -48,7 +48,7 @@ Gather only what these five files need. Stop when they render.
 | Fact | Where | Why |
 |---|---|---|
 | Image repository and exact tag | Registry tag list, upstream releases | A tag that does not exist never starts |
-| Real listening port | Image docs, or the live container port | The values file is usually wrong; Kavita carried Plex's 32400 |
+| Real listening port | Image docs, or the live container port | The values file is usually wrong; a copied chart carries its neighbour's port |
 | Probe endpoint and what it checks | Upstream source, or the live pod | `/` answers 200 with a broken backend; a readiness path that reads the database is not the liveness path |
 | Config claim: name, class, size, owner | Live PVC → PV → hostPath | Renaming a claim that holds data is data loss |
 | Measured working set | Prometheus, `container_memory_working_set_bytes` | Never ran? Say unmeasured, do not invent precision |
@@ -85,8 +85,8 @@ Run `helm template` and compare the rendered object names with the live ones.
 
 9. `README.md` + `NOTES.txt` — what differs from the reference, the known debt
    and its reason, and the post-sync steps.
-10. `docs/charts/README.md` — the app's row in the probe/hardening/UID table, and
-    one paragraph in "What good looks like".
+10. The chart contract — the app's row in the probe, hardening and UID table,
+    and one paragraph in "What good looks like".
 
 ```bash
 cd cluster/helm/<area>/<app>
@@ -100,7 +100,7 @@ grep -rn '<original app name>' templates/ values.yaml || echo "no copy-paste lef
 grep -rn 'node-type' values.yaml templates/ || echo "no retired label"
 ```
 
-Then the repo-wide reference checks in `AGENTS.md` §6. If `kubeconform` is
+Then the repository's own reference checks, in its `AGENTS.md`. If `kubeconform` is
 missing, report the check as not run instead of claiming it passed.
 
 Then say what happens after merge: who syncs, that a new claim binds only once a
@@ -141,7 +141,7 @@ a thorough report and an untouched tree.
 | "I'll delete these stale templates now and write the new ones next" | That is where the pass dies. Add first, render, then remove. |
 | "The values file says the port" | The values file is what is being fixed. Ask the image. |
 | "The README is quick, I'll do it at the end" | It carries the debt and the first-start truth. Budget a pass for it. |
-| "While I'm here I can improve the TLS" | Out of scope. W5 owns it. |
+| "While I'm here I can improve the TLS" | Out of scope. The ingress rework owns it. |
 | "256Mi looks about right" | Say unmeasured. A round number presented as measured is a lie with a citation. |
 | "The old claim is gone, so any name works" | Then say so, and confirm the old pod is gone before the new claim binds. |
 

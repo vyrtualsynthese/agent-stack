@@ -8,10 +8,9 @@ description: Use when building or fixing Grafana dashboards, Prometheus or Loki 
 A dashboard is read at a glance; an alert is read half asleep and interrupts someone. Both are
 judged by the decision they support, not by the amount of data they show.
 
-This skill is scoped to the homelab repository. The cluster's own facts — exporter quirks, the
-thresholds in use, the static scrape of the edge Pis, where dashboards and rules live — are in
-`docs/observability-conventions.md`. Read that alongside this file when the work is in the homelab
-repository.
+The cluster's own facts — exporter quirks, the thresholds in use, where dashboards and rules live —
+are in the project's observability conventions document, which its `AGENTS.md` names. Read it
+alongside this file.
 
 ## Decide the view before the first panel
 
