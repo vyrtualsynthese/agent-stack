@@ -8,11 +8,12 @@ description: Use when reading or writing the Vikunja task board — listing card
 The REST **v2** API is the door. The v1 API is frozen and inverts the verbs (it creates with `PUT`
 and updates with `POST`; v2 is the opposite), so a call that answers `405` usually came from the wrong
 version. The `vikunja` MCP server was removed in card #1296, and the command line that replaced it in
-card #1410: what is left is this page, `ids.json` beside it, and `audit.py` as the check.
+card #1410: what is left is this page and `audit.py` as the check.
 
-`ids.json` holds the project, its view, its six buckets and the label ids. Read it rather than
-rediscovering an id — that lookup cost 136 calls in the 30 days to 2026-11-28. The base URL is the
-instance's, `https://vikunja.kub.internal/api/v2` here; another instance reads its own.
+The ids live in the instance's board file, `~/.config/opencode/board/ids.json`, or wherever
+`$VIKUNJA_BOARD_IDS` points. It holds the project, its view, its six buckets and the label ids. Read it
+rather than rediscovering an id — that lookup cost 136 calls in the 30 days to 2026-11-28. The base
+URL is the instance's, `https://vikunja.kub.internal/api/v2` here; another instance reads its own.
 
 ## The token
 
@@ -426,9 +427,9 @@ non-archived GitHub repository, created with its first card, and a session uses 
 repository it works in.
 
 The project ids, each project's kanban view, its `Backlog` bucket and where its checkout lives are
-in `ids.json` beside this skill, one row per project. Read that file rather than rediscovering an id,
-and add the row on the pass that creates a new project. It is the only copy: this page names no checkout path, and an instance replaces
-`ids.json` with its own on install.
+in the instance's board file, one row per project. Read that file rather than rediscovering an id,
+and add the row on the pass that creates a new project. It is the only copy: this page names no
+checkout path, and the file is the instance's, never this repository's.
 
 `alerts` (9) is left out of `ids.json` on purpose: Alertmanager's project is never a session's, and
 the audit refuses it. The labels are `feature` 1, `story` 2, `task` 3, `implementer` 6, `reviewer` 7, `frozen` 10 for the
