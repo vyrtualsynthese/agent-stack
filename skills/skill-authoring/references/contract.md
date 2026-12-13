@@ -44,6 +44,9 @@ Two consequences:
 - Never build the only path through `allowed-tools`. A client that ignores the field still has to be
   able to follow the skill; the field is a convenience, not a permission.
 
+Third person describes the skill, not the reader: "Use when…" and "Extracts…" both pass; "I can help
+you…" does not.
+
 ## Which parts vary per client
 
 The specification fixes the files, not the runtime. Assume nothing about:
@@ -55,7 +58,8 @@ The specification fixes the files, not the runtime. Assume nothing about:
 - **Whether scripts can run.** An `scripts/` entry is a shell command to most clients and a dead path
   to a client with no execution.
 - **Tool names.** `read a file` is `Read`, `read`, or a file API. That translation belongs to the
-  harness page, not to the skill.
+  harness page, not to the skill. The rule is about the verb the body instructs, not the word:
+  "read the file" names an action, while "call `Read`" or "use the subagent tool" names a harness.
 - **How a skill is installed.** A directory, a paste, a plugin, a flag.
 
 An MCP tool is named fully qualified — `ServerName:tool_name` — and only as an example beside the

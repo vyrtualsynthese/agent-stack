@@ -14,17 +14,19 @@ step hands on.
 
 | step | skill it loads | path | gate | artefact | role |
 |---|---|---|---|---|---|
-| 1 | `solution-first` | both | a named candidate with its licence and release date, or "looked in X, Y, Z, found none"; the kind is written down | the candidate list and the kind | `explore` |
-| 2 | `writing-skills` | both | the baseline failed, and the transcript is kept | the baseline transcript | `general` |
-| 3 | `writing-skills` | both | its result and cost, same task, model and effort | the comparison row | `general` |
-| 4 | `writing-skills` | both | it beats both arms, or it is dropped; the body follows `writing-skills`' form rules | the skill body | — |
+| 1 | `solution-first` | both | a named candidate with its licence and release date, or "looked in X, Y, Z, found none"; the kind is written down; a candidate that needs a component the reader does not already run has not removed the need | the candidate list and the kind | `explore` |
+| 2 | `writing-skills` | both | the no-skill run got the task wrong or needed a correction, and the transcript is kept; a fresh role when the harness has one | the baseline transcript | `general` |
+| 3 | `writing-skills` | both | its result and cost on the same task, model and effort; cost is token spend, or tool calls where no spend is reported | the comparison row | `general` |
+| 4 | `writing-skills` | both | it beats both arms on the task's own check and costs no more than the candidate arm, or it is dropped; the body below the frontmatter follows `writing-skills`' form rules | the skill body | — |
 | 5 | `dispatch-roles` | procedure | all four parts of the test hold | the step table | — |
-| 6 | — | procedure | the flow completes and the failing gate refuses the step | the dry-run record, and the page when step 5 passed | `general` |
-| 7 | — | both | `references/contract.md` passes | the check result | — |
+| 6 | — | procedure | the flow completes and the failing gate refuses the step | the dry-run record, completed at step 8, and the page when step 5 passed | `general` |
+| 7 | — | both | `references/contract.md` passes, frontmatter included | the check result | — |
 | 8 | — | both | the rows are verbatim; the role calls are within budget | the rows in `docs/skills/index.md` | — |
 
 The `skill-authoring` body holds these eight steps' authority; this table is their shape, and the
-body wins where the two disagree. The path column marks the steps only a procedure runs.
+body wins where the two disagree. The path column marks the steps only a procedure runs: a plain
+skill goes from step 4 to step 7. A failed gate sends the run back to the step that produced the
+failing artefact, not to the checking step.
 
 ## Flow
 
