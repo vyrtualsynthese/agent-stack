@@ -1,7 +1,8 @@
 # Mixing, routing and recording
 
-Checked 6 November 2026 against the live OBS collection `live_10.json` and the `aitum_multistream`
-profile. Re-read the live configuration before changing a number.
+Checked once against a live OBS collection and a multistream profile, not copied from a guide.
+Re-read the live configuration before changing a number, and treat every device name below as the rig
+this was written against rather than the rig you have.
 
 ## Signal flow
 
@@ -115,8 +116,8 @@ Read the summary at the end: integrated loudness, loudness range, true peak. For
 ffmpeg -i bed.wav -af loudnorm=print_format=json -f null -
 ```
 
-Read `input_i` (integrated LUFS) and `input_tp` (true peak). The existing
-`scripts/audio_cues.py` already does this and prints the before and after numbers.
+Read `input_i` (integrated LUFS) and `input_tp` (true peak). If the project has a cue script, it
+already does this and prints the before and after numbers.
 
 ## Game audio and ducking
 

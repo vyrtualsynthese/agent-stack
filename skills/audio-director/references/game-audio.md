@@ -87,9 +87,9 @@ A stream that fills every second with a bed removes that tool.
 2. **Body:** the pitched part, 100 to 800 ms. This carries the motif.
 3. **Tail:** a short decay or reverb, under 400 ms. It places the sound in a room.
 
-The existing nine stings in `scripts/audio_identity.py` are a good model: one four-note motif in A
-minor pentatonic (A4, C5, E5, A5), a 25 percent pulse wave, a short pitch drop, a noise click, a
-7 kHz low-pass, peak -6 dBFS. The motif stays the same; length, pitch and texture change per event.
+A worked model: one four-note motif in a minor pentatonic (A4, C5, E5, A5), a 25 percent pulse wave,
+a short pitch drop, a noise click, a 7 kHz low-pass, peak -6 dBFS. The motif stays the same; length,
+pitch and texture change per event.
 
 ### Rules
 
