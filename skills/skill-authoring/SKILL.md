@@ -101,8 +101,8 @@ cheapest test evidence a skill can carry.
 
 ## The four-part test
 
-A page is written only when all four parts hold. A skill that fails any part stays a plain skill with
-no page: its body carries the order and nothing describes it from outside.
+A page is written only when all four parts hold. A procedure that fails any part keeps its order in
+its body and gets no page: nothing describes it from outside.
 
 1. **Ordered steps**, each with an artefact it produces and a gate that lets the next start.
 2. **At least one step is a role** — a subagent with a contract, not a step the same session does.
@@ -110,24 +110,31 @@ no page: its body carries the order and nothing describes it from outside.
 4. **No prompt text** — the instruction lives in the step's skill, once.
 
 The third part is what stops a page that would only copy its own skill; the second is what makes the
-page describe a hand-off rather than a session. `task-workflow`, `coding-spine` and `hardening-pass`
-pass and have a page; `security-audit` is an external dependency and has no page in this repository.
+page describe a hand-off rather than a session. `task-workflow`, `coding-spine`, `hardening-pass` and
+this skill pass and have a page; `security-audit` is an external dependency and has no page in this
+repository.
 
 ## The order
 
-| # | step | path | role | gate | artefact |
-|---|---|---|---|---|---|
-| 1 | Look, then decide what you are authoring: a plain skill, a procedure, or nothing; for a procedure, say which case it is in — work with a card (`task-workflow`) or without one (`coding-spine`) | both | `explore` | a named candidate with licence and release date, or "looked in X, Y, Z, found none"; the four-part test says which path | the candidate list and the kind |
-| 2 | Control arm: the task with no skill | both | fresh `general` | the baseline failed, and the transcript is kept | the baseline transcript |
-| 3 | Candidate arm: the same task with the external skill, only when step 1 found one | both | fresh `general` | its result and cost, same task, model and effort | the comparison row |
-| 4 | House arm: our draft, written from steps 2 and 3, corrections included | both | — | it beats both arms, or it is dropped; the body follows `writing-skills`' form rules | the skill body |
-| 5 | Procedure shape: the step table, the roles, the gates, the gate tier | procedure | — | all four parts of § The four-part test hold; every step names an artefact and a gate | the step table |
-| 6 | The page, then a dry run with one gate forced to fail | procedure | fresh `general` | the flow completes and the failing gate refuses the step | the page and the dry-run record |
-| 7 | Contract check | both | — | `references/contract.md` passes | the check result |
-| 8 | Catalogue row, copied from the description; for a procedure, its page row too | both | — | verbatim; the role calls are at or under § Budget | the rows in `docs/skills/index.md` |
+| # | step | path | role | loads | gate | artefact |
+|---|---|---|---|---|---|---|
+| 1 | Look, then choose the kind: a plain skill, a procedure, or nothing. It is a procedure when its body is an order that hands each step to another skill, names the role that runs it, and states the gate between steps; a body that states a rule or a technique is a plain skill. For a procedure, say which case it is in — work with a card (`task-workflow`) or without one (`coding-spine`) | both | `explore` | `solution-first` | a named candidate with licence and release date, or "looked in X, Y, Z, found none"; the kind is written down against that definition | the candidate list and the kind |
+| 2 | Control arm: the task with no skill | both | fresh `general` | `writing-skills` | the baseline failed, and the transcript is kept | the baseline transcript |
+| 3 | Candidate arm: the same task with the external skill, only when step 1 found one | both | fresh `general` | `writing-skills` | its result and cost, same task, model and effort | the comparison row |
+| 4 | House arm: our draft, written from steps 2 and 3, corrections included | both | — | `writing-skills` | it beats both arms, or it is dropped; the body follows `writing-skills`' form rules | the skill body |
+| 5 | Procedure shape: the step table, the roles, the gates, the gate tier | procedure | — | `dispatch-roles` | all four parts of § The four-part test hold; every step names an artefact and a gate | the step table |
+| 6 | Write the page when step 5's four parts held, then dry-run the order with one gate forced to fail | procedure | fresh `general` | — | the flow completes and the failing gate refuses the step | the dry-run record, and the page when step 5 passed |
+| 7 | Contract check | both | — | — | `references/contract.md` passes | the check result |
+| 8 | Catalogue row, copied from the description; for a procedure, its page row too | both | — | — | verbatim; the role calls are at or under § Budget | the rows in `docs/skills/index.md` |
 
-An "adopt the external one" outcome ends the run after step 3: that is a result, recorded, not a
-failure.
+Steps 6 to 8 read this skill's own references; no second skill is loaded.
+
+Four outcomes end a run early, and each is a result, recorded, not a failure: step 1 when a tool
+already removes the need for a skill; step 2 when the baseline already does the task well, so the
+skill would add nothing; step 3 when the external candidate is the one to adopt; step 4 when the
+draft loses to its arms. A fifth, at step 5, costs the run its page and not its dry run: a part of
+the test failed, so the body carries the order and nothing describes it from outside. Any other
+failed gate sends the run back to its own step, and the count in § Budget covers the re-run.
 
 Step 1 is never waived. The arms are waived with a sentence saying so — a description change or a
 one-line body fix owes none of them.
