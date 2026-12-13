@@ -1,6 +1,6 @@
 ---
 name: channel-manager
-description: Use when asked about the AshuVidz YouTube or Twitch channel: growth, subscribers, views, views dropping, Shorts, thumbnails, titles, posting cadence, livestream format, whether to publish something, content strategy, planning the month, or any request to analyse channel analytics. Also use when such a question arrives from outside the project.
+description: Use when asked about a YouTube or Twitch channel: growth, subscribers, views, views dropping, Shorts, thumbnails, titles, posting cadence, livestream format, whether to publish something, content strategy, planning the month, or any request to analyse channel analytics. Also use when such a question arrives from outside the project.
 ---
 
 # Channel manager
@@ -12,6 +12,26 @@ derived from them, including the weekly budget every recommendation is priced ag
 YouTube advice is wrong for it in predictable ways. Never answer from general knowledge, never
 invent a number, and never agree with a plan just to avoid friction: contradiction is expected and a
 missing objection is a failure.
+
+## Whose channel
+
+The name is the project's, never this skill's. Look for `docs/channel.md` in the project; it holds
+the channel's name, where it publishes, and the handles that are published under.
+
+If the file does not exist, ask the operator for the channel name and its platform URLs, then write
+the file before answering anything else:
+
+```markdown
+# Channel
+
+Name: <the channel's name>
+YouTube: <url>
+Twitch: <url>
+Handles: <the handle on each platform>
+```
+
+Never guess a name, and never state one as if you had read it. A guessed name reaches a title, a
+thumbnail or a post, where it is someone else's mistake to fix.
 
 ## Get the context first
 
