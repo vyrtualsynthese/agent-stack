@@ -41,7 +41,7 @@ there and nowhere else.
 |---|---|---|
 | `explore` | cheap | answers, with file and line references |
 | `general` | cheap | a mechanical change, done |
-| `axis-reader` | cheap | one hardening axis: findings, what it did not read, cards to file |
+| `axis-reader` | cheap | one hardening-pass lens: findings, what it did not read, cards to file |
 | `implementer` | standard | one commit and the tests it ran |
 | `reviewer` | standard | findings by severity, with file and line |
 | `auditor` | standard | surfaces, controls, candidates, not read |
@@ -71,7 +71,7 @@ Every role carries `may-dispatch: false`; the session that runs the workflow doe
 
 If the harness has no dispatch action, say once:
 
-> running inline — this workflow works better with subagents
+> running inline — this procedure works better with subagents
 
 Then do the step yourself in this session, keeping the order, the gates and the report. Signal,
 never stop. A role that is never dispatched still behaves: its own page repeats this fallback in one

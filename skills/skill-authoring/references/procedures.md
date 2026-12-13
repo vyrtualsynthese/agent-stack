@@ -39,7 +39,7 @@ slice rather than as a quiet "nothing found".
 
 A pipeline lets each result flow to its own consumer as it finishes; a barrier waits for the whole
 batch before the next step starts. The failure a barrier prevents is a decision made on a partial
-set — filing cards before the last axis reported, handing over before every review returned. The
+set — filing cards before the last lens reported, handing over before every review returned. The
 failure a pipeline prevents is waiting on the slowest item when the others could have moved. Choose
 the barrier when a later step reads the whole set, and the pipeline when each item stands alone.
 

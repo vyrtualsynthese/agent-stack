@@ -1,8 +1,8 @@
 # Hardening pass
 
-Reads a repository across axes — the angles the pass chooses to look from — and files cards. It
-changes nothing. The axes, the budget and the card rules are the `hardening-pass` skill; this page is
-its shape.
+Triages a repository's open cards, reads the project through the lenses that repository has, and
+files cards. It changes no code. The lenses, the budget and the card rules are the `hardening-pass`
+skill; this page is its shape.
 
 > **Capability check.** Dispatch a role when this harness has one. When it does not, say once
 > "running inline — this procedure works better with subagents", then do each step yourself in this
@@ -12,39 +12,49 @@ its shape.
 
 | step | skill it loads | gate | artifact | role |
 |---|---|---|---|---|
-| 1 | `hardening-pass` | the scope and the axes are written before a reader starts | the axis list and the budget | `explore` |
-| 2 | `hardening-pass` | each axis has one reader and is read once | one findings block per axis | `axis-reader` |
-| 3 | `hardening-pass` | a priority 5 or 3 finding is given a second read | confirmed or rejected candidates | `critic` |
-| 4 | `hardening-pass` | the operator approves the card list | the cards, as text before filing | `general` |
-| 5 | `vikunja-board` | every filed card passes `audit.py` (**instance**) | the audit verdict | `general` |
+| 1 | `hardening-pass` | the scope, the profile and the prior record are written before a card is read | the scope and the budget | — |
+| 2 | `vikunja-board`, `hardening-pass` | every card in the `Backlog` scope has a verdict, and every change carries its `Pass:` comment | the triage ledger | — |
+| 3 | `hardening-pass` | every declared domain lens is named, or the report says none is declared | the lens list | — |
+| 4 | `vikunja-board`, the skill each lens names | a block carries `Not read:`; each priority 5 or 3 card is read once **before** it is filed; each filed card passes `audit.py --task` | one findings block per lens, and that lens's cards | `axis-reader`, `critic`, `general` |
+| 5 | `hardening-pass` | the ceiling holds, and every drop has its reason | the kept cards, the dropped and merged ones | `critic` |
+| 6 | `vikunja-board` | `audit.py --project <id> --task <card>` exits 0 on every card the pass touched | the final positions | `general` |
+| 7 | `vikunja-board`, `hardening-pass` | the audit is re-run and every finding it prints has a card | the report, the memory record, the improvement card | — |
 
 ## Flow
 
 ```mermaid
 flowchart TD
-  S[scope<br/>axes and budget] -->|axes written before reading| E[<b>explore</b><br/>goal: map the repository]
-  E -->|axes assigned| A[<b>axis-reader</b><br/>goal: findings with evidence]
-  A -->|priority 5 or 3 finding| C[<b>critic</b><br/>goal: second read, is it real]
-  A -->|lower priority| F[<b>general</b><br/>goal: file the cards the operator approved]
-  C -->|confirmed or rejected| F
-  F -->|operator approved the card list| R[<b>general</b><br/>goal: the audit verdict on each card]
+  S[scope<br/>profile, record, Backlog] -->|scope written first| T[session<br/>goal: triage the Backlog]
+  T -->|every card has a verdict| L[lenses<br/>core plus declared domain]
+  L -->|lens set named| A[<b>axis-reader</b><br/>goal: findings with evidence]
+  A -->|block with Not read| C[<b>critic</b><br/>goal: second read, is it real]
+  C -->|priority 5 or 3 confirmed| F[<b>general</b><br/>goal: file the lens's cards]
+  A -->|priority 2, 1 or 0| F
+  F -->|every lens filed| R[<b>critic</b><br/>goal: cut the set to the ceiling]
+  R -->|every drop has its reason| G[<b>general</b><br/>goal: the audit verdict on each card]
+  G -->|exit 0 per card| P[report and record]
   subgraph loaded [skills this procedure loads]
     SK1[hardening-pass]
     SK2[vikunja-board]
+    SK3[the skill each lens names]
   end
 ```
 
 ## What it may not do
 
-Fix anything. A hardening pass that edits the repository is a different procedure, and the finding it
-"fixed" is a finding nobody recorded.
+Fix anything in the repository. Move a card to `Done`, or permanently delete one. Touch a card another
+session holds (`Doing`, or a `Validation` card with an unmerged pull request). Read a column other than
+`Backlog` — a `Done` card is read only by its id, when the dedupe rule asks whether a finding is a
+regression.
 
 ## When there is no dispatcher
 
-One session reads every axis itself, keeping the order: it writes the axes down first, and it gives
-each priority 5 or 3 finding the second read before filing the card. Slower, same result.
+One session does every step itself, keeping the order: it writes the scope down first, triages the
+`Backlog` in priority order posting each comment before its change, reads every lens in turn, still
+gives each priority 5 or 3 card its second read before filing it, still cuts the set to the ceiling,
+and says in the report that it ran inline.
 
 ## Instance steps
 
 Filing and auditing cards belongs to the board, which the instance owns: its `AGENTS.md` names the
-commands. The reading and the card text are this repository's.
+commands and the project ids. The reading, the lens set and the card text are this repository's.
