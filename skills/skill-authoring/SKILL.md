@@ -135,7 +135,8 @@ one-line body fix owes none of them.
 ## Budget
 
 The arms are the cost, so the count is written down per kind and checked at step 8. A run above its
-count stops and asks; it does not silently spend.
+count stops and asks; it does not silently spend. The count is the arms and the dry run: the lookup
+at step 1 is a search, not an arm, and is not counted.
 
 | authoring run | role calls | notes |
 |---|---|---|

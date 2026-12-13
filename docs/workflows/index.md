@@ -15,7 +15,7 @@ the step names, once.
 | **recipe skill** | a reference skill holding a tool's exact calls, auth and gotchas |
 
 A page is written only when the skill passes the four-part test in
-[`skill-authoring`](../../skills/skill-authoring/SKILL.md); the test's four parts are not repeated here.
+`skills/skill-authoring/SKILL.md`; the test's four parts are not repeated here.
 
 Every page opens with the same rule:
 

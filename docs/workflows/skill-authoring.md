@@ -13,14 +13,17 @@ on.
 
 | step | skill it loads | gate | artifact | role |
 |---|---|---|---|---|
-| 1 | `solution-first` | a candidate named with its licence and release date, or "looked in X, Y, Z, found none"; the four-part test picks the path | the candidate list and the kind | `explore` |
-| 2 | `writing-skills` | the baseline failed and its transcript is kept | the baseline transcript | `general` |
-| 3 | `writing-skills` | the same task, model and effort as the baseline, with its result and cost | the comparison row | `general` |
-| 4 | `writing-skills` | it beats both arms, or it is dropped | the skill body | — |
-| 5 | `dispatch-roles` | the four parts hold, and every step names a gate and an artefact | the step table | — |
-| 6 | `skill-authoring` | the flow completes and the one gate forced to fail refuses its step | the page and the dry-run record | `general` |
-| 7 | `skill-authoring` | the contract check passes | the check result | — |
-| 8 | `skill-authoring` | the row is verbatim and the role calls are within budget | the rows in `docs/skills/index.md` | — |
+| 1 | `solution-first` | a named candidate with its licence and release date, or "looked in X, Y, Z, found none"; the four-part test says which path | the candidate list and the kind | `explore` |
+| 2 | `writing-skills` | the baseline failed, and the transcript is kept | the baseline transcript | `general` |
+| 3 | `writing-skills` | its result and cost, same task, model and effort | the comparison row | `general` |
+| 4 | `writing-skills` | it beats both arms, or it is dropped; the body follows `writing-skills`' form rules | the skill body | — |
+| 5 | `dispatch-roles` | all four parts of the test hold | the step table | — |
+| 6 | `skill-authoring` | the flow completes and the failing gate refuses the step | the page and the dry-run record | `general` |
+| 7 | `skill-authoring` | `references/contract.md` passes | the check result | — |
+| 8 | `skill-authoring` | the rows are verbatim; the role calls are within budget | the rows in `docs/skills/index.md` | — |
+
+The `skill-authoring` body holds these eight steps' authority; this table is their shape, and the
+body wins where the two disagree.
 
 ## Flow
 
