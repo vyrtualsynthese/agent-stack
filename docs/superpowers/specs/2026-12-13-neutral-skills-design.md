@@ -23,9 +23,9 @@ encodings, board ids, file paths, the schedule. The skill names the document, th
 No repository name, no link to a private repository, no "the X repo/repository" anywhere under
 `skills/` or in the catalogue.
 
-One carve-out: a skill that exists for one public channel may name that channel and read its
-documents by relative path — the channel is what the skill answers for. It still may not restate a
-value those documents own, nor name the repository that holds them.
+One rule for identity: a skill never carries a name of its own — not the repository, not the channel.
+A skill that needs one reads it from a document the project owns, and asks the operator once when
+that document is missing, then writes it there.
 
 ## What changes
 
@@ -36,7 +36,7 @@ value those documents own, nor name the repository that holds them.
 | `skills/motion-director/SKILL.md` | Alert-widget line as above; the dated refusal, the 60 s loop and the 2560×1440 / 30 fps / H.264 block become "read the project's motion document, quote its section": they are that project's values, and they already are there. The craft stays: loop maths, seam proof, easing families, banding, the accessibility ceiling, the alpha-format rule, the widget hand-off. |
 | `skills/chart-rebuild/SKILL.md` | Description loses "in the homelab repo" (the routing key is "hand-maintained Helm chart"); the anecdote loses the repository; the reference chart, the roadmap workstreams (W5/W7) and `docs/charts/README.md` become the contract and the newest sibling, at the path the project's `AGENTS.md` names. |
 | `skills/observability-and-alerting/SKILL.md` | The scoped preamble becomes: the cluster's own facts are in the project's observability conventions document, named by its `AGENTS.md`. |
-| `skills/channel-manager/SKILL.md` | "outside the creator repo" becomes "outside the project". The channel's name stays: it is a public channel and the skill exists to answer for it. |
+| `skills/channel-manager/SKILL.md` | The channel's name goes too: the skill looks for `docs/channel.md` in the project, and asks the operator for the name and platform URLs when it is missing, then writes it there. "outside the creator repo" becomes "outside the project". |
 | `skills/documentation/SKILL.md` | Three sentences that use `homelab` as the example become "a deployment repository" and "one repository"; the doc-check script is named without the repository. |
 | `skills/vikunja-board/SKILL.md` | The public link into `homelab` is replaced by "the repository's own observability conventions document"; the secrets file path stops naming the project. |
 | `skills/logseq-notes/SKILL.md` | The example page name stops being a real project. |
