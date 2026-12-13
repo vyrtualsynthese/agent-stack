@@ -25,7 +25,7 @@ skill wins.
 | `motion-director` *(project-scoped)* | Use when something on a Twitch or YouTube channel should move, or when deciding whether it should move at all: OBS scene loops, start and end screens, animated plates, looping backdrops, or a request for a transition, stinger or intro. Covers timing, easing, loop seams, encoding for OBS, banding, and reduced motion. |
 | `observability-and-alerting` *(project-scoped)* | Use when building or fixing Grafana dashboards, Prometheus or Loki queries, alert rules, notification routing or SLO alerts — designing a view for a screen or wall display, choosing thresholds, making an alert actionable, or working out why a panel is empty, misleading, noisy or unreadable. |
 | `site-design` | | Fires before creating a page, or writing new CSS for one. The look is already decided: five colours, one type scale (the set of font sizes), one page shape, carried in `tokens.css` beside this skill. Start from it instead of inventing, and stop rather than add a colour or a shadow the tokens do not have. Do NOT fire for copy edits, backend code, build tooling or infra changes, and do not restyle a page that already has a stylesheet of its own. |
-| `skill-authoring` | | Use when writing a new skill or changing an existing one — its SKILL.md body, frontmatter, description, reference files, or the test that proves it works — whether the skill lands in this stack or in another harness that reads the Agent Skills layout. Carries the portable file contract and the test recipes that `writing-skills` does not cover. The process — RED-GREEN-REFACTOR, pressure scenarios, rationalization tables, red flags — stays there; this skill never restates it. |
+| `skill-authoring` | Use when writing a new skill or changing an existing one — its SKILL.md body, frontmatter, description, reference files, or the test that proves it works — whether the skill is a plain skill, a procedure that orders several skills and roles, or a skill for another harness that reads the Agent Skills layout. |
 | `solution-first` | | Fires when a session is about to recommend or build something for a need: a new tool, service, product, dependency, product dependency, service account, licence, alert route, exporter, a design of its own where software already exists for it, or a script, module or helper where the stack or a maintained library already does it. Also fires when a plan is being shaped, before the plan is written, and when a question starts "how should I do X" or "what should I use". Do NOT fire for a bug fix, a refactor, a configuration change, or a version bump inside what the stack already runs. |
 | `task-workflow` | Use when the operator hands over a technical task by pasting a Vikunja card URL or naming a card to work on — the standard order for reading it, checking its prerequisites, claiming it, planning it, building it and handing it back, with the stop at each step |
 | `vikunja-board` | Use when reading or writing the Vikunja task board — listing cards, filing a task, moving it between columns, changing its fields, relating it, labelling it, freezing or thawing it, gating it on a condition it waits to be re-checked, handing it over, ordering it, or running its audit — through the REST API, and when a call answers 405, 422 or "unexpected additional properties", or a Markdown description or comment landed as literal text |
@@ -44,7 +44,7 @@ skill rather than here.
 
 ## Depended on
 
-These are installed beside the stack, not shipped in it. A workflow names the one it needs; nothing
+These are installed beside the stack, not shipped in it. A procedure names the one it needs; nothing
 here restates what they say.
 
 | dependency | owns | where it comes from |
@@ -53,4 +53,7 @@ here restates what they say.
 | `security-audit` | every security reading, its profiles and its budget | cloned at a pinned commit by the instance |
 | `modern-web-guidance` | every browser-facing rule: HTML, CSS, client-side JavaScript, accessibility, performance | copied into the instance's overlay |
 
-The [workflows](../workflows/index.md) page names which of these each step loads.
+`skill-authoring` names `writing-skills` at its fourth step, which is part of the `superpowers` entry
+above; the table lists plugins, so the per-skill dependency is stated here.
+
+The [procedures](../workflows/index.md) page names which of these each step loads.
