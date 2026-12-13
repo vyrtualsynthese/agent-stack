@@ -96,7 +96,8 @@ the selection rule, the reader's brief and block, the shell note and the second 
 
 Seven core lenses are read every pass — functional, architecture, dev, documentation, security,
 observability, maintenance — plus the domain lenses the repository declares. Each lens names the skill
-that owns it and loads it; architecture and dev own none and the reference carries their evidence rows.
+that owns it and loads it; three own none — functional, architecture and dev — and the reference carries
+their evidence rows.
 A reader returns one block and nothing else, and `Not read:` is mandatory.
 
 Dispatch all readers in one batch, each with the lens brief, the profile, the repository and its path,
@@ -119,6 +120,10 @@ verdicts — trash or merge-and-trash — and the report lists every dropped car
 
 **Priority 5 outranks the ceiling.** The ceiling binds cards at 3, 2, 1 and 0; when the confirmed
 priority-5 cards alone exceed it, every 5 is kept and the report states the overflow.
+
+**The roll-up takes a slot.** It counts inside the ceiling like any other card, so a reviewer holding
+the full ceiling either drops its weakest finding to make room or the pass reports the one-card
+overflow with its reason. Neither is silent.
 
 This replaces any operator-approval gate: the operator's check is the report and the board, and the
 ceiling is the reviewer's.
@@ -208,8 +213,9 @@ needed it is the last card, so a twelve-card pass is eleven findings plus the ro
 stop before the ceiling, file what is in hand before stopping.
 
 **The weight.** Four numbers go in the closing report and the memory record, so the next pass compares
-instead of starting from nothing. Define the `product` filter from `references/lenses.md` in the same
-shell first — without it both commands answer a zero line and exit 0, which is a weight nobody took:
+instead of starting from nothing. `product` is the filter the dev lens defines in `references/lenses.md`:
+the tracked files a library could replace, not the tests or the `docs/` pages. Define it in the same shell
+before the two commands — without it both answer a zero line and exit 0, which is a weight nobody took:
 
 ```bash
 git ls-files | product | xargs wc -l 2>/dev/null | tail -1

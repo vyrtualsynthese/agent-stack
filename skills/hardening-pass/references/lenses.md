@@ -99,7 +99,9 @@ inside what the stack already runs is not this lens's question.
 
 A repository declares its domain lenses in its `AGENTS.md`, on one line: `Lenses: channel, site`.
 Where no line is declared, infer the domain from the tree and the declared resources, use the nearest
-row of the table, and say the inference in the report.
+row of the table, and say the inference in the report. A domain the table does not carry — an
+infrastructure layout, a media library, a shop — is read against the repository's own conventions page
+where it has one, and that page is named as the lens's skill.
 
 ## Selection
 
@@ -133,7 +135,7 @@ inheriting yesterday's lines.
 
 ## Dispatch
 
-- All readers of the plan's lens set go out in one batch.
+- All readers of the profile's lens set go out in one batch.
 - A block with no `Not read:` line, or nothing at all, is dispatched once more; a second failure makes
   that lens `not read` in the report, with the reason, and the other lenses still file.
 - A reader that hits its 40-step ceiling returns its block early, with `Not read:` naming what it

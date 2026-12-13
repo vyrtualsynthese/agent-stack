@@ -8,7 +8,9 @@ proposing changes nobody reads.
 
 ## Scope and order
 
-- The `Backlog` column only. `Idea`, `Doing`, `Validation` and `Done` are not read and not touched.
+- The `Backlog` column only. `Idea`, `Doing`, `Validation` and `Done` are not read as columns and not
+touched. One exception: a single `Done` card is read by its id when dedupe asks whether a finding is a
+regression.
 - At most 10 cards on `quick`, 25 on `standard`, 50 on `deep`.
 - Native priority 5 → 0, and within one priority the oldest first.
 - An empty `Backlog` makes the gate vacuous: go on to the lenses, and the report says triage found
@@ -42,8 +44,8 @@ for and why it no longer applies.
 
 ## Guards
 
-- A card carrying the `waiting` label is re-checked, never triaged: its condition is outside the
-  board, and the pass is not the lane that re-checks it.
+- A card carrying the `waiting` label is skipped, like every session skips it: its condition is outside
+  the board and its re-check belongs to the lane that set it.
 - A `frozen` card is the operator's date protocol; leave it.
 - A `feature` or a `story` is the operator's to shape. A pass files `task` cards only, and it does not
   rewrite or trash the two it never files.

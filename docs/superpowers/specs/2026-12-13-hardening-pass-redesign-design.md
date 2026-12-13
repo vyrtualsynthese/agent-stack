@@ -32,7 +32,8 @@ down to what fits. Each point of view loads the skill that owns it.
 
 - Fixing code, configuration or documentation. The pass files; it does not edit the repository.
 - Moving any card to `Done`, or out of `Done`.
-- Reading `Doing`, `Validation`, `Done` or `Idea` during board triage.
+- Reading `Doing`, `Validation`, `Done` or `Idea` as columns during board triage; a single
+  `Done` card is read by its id when the dedupe rule asks whether a finding is a regression.
 - Emptying the trash, or permanently deleting a card.
 - Creating a board for a repository that has none.
 - A second board, or a second memory store.
@@ -77,17 +78,18 @@ caller other than the pass, and the operator has to remember two procedures.
 
 | # | step | role | loads | artefact | gate |
 |---|---|---|---|---|---|
-| 1 | scope | `explore` | `hardening-pass` | profile, board project id, prior record, Backlog scope | the scope is written before the first card is read |
-| 2 | board triage | `axis-reader` | `vikunja-board`, `references/board-triage.md` | triage ledger: card id, verdict, action, comment | every card in scope has a verdict, and every change carries its `Pass:` comment |
+| 1 | scope | — | `hardening-pass` | profile, board project id, prior record, Backlog scope | the scope is written before the first card is read |
+| 2 | board triage | — | `vikunja-board`, `references/board-triage.md` | triage ledger: card id, verdict, action, comment | every card in scope has a verdict, and every change carries its `Pass:` comment |
 | 3 | lenses | — | `references/lenses.md` | the lens list: core plus declared domain lenses | every declared domain lens is named, or the report says none is declared |
-| 4 | lens readers, filing as each report lands | five or more `axis-reader`, one batch; `general` files | the skill each lens names, `vikunja-board` | one findings block per lens, and that lens's cards on the board | a block with `Not read:`, or the lens is recorded not read; each card passes `audit.py --task` |
-| 5 | second read | `critic` | — | confirm or reject per priority 5 or 3 card | every such card is read once |
-| 6 | triage review | `critic` | — | the kept list, the dropped and merged list | the ceiling holds, and every drop has its line |
-| 7 | audit and position | — | `vikunja-board` | the final positions | `audit.py --project <id> --task <card>` exits 0 on every card the pass filed |
-| 8 | report and record | — | `hardening-pass`, `vikunja-board` | the report, the memory record, the improvement card | the audit is re-run and every finding it prints has a card |
+| 4 | lens readers, second read, filing | five or more `axis-reader`, one batch; `critic`; `general` files | the skill each lens names, `vikunja-board` | one findings block per lens, and that lens's cards on the board | a block with `Not read:`, or the lens is recorded not read; each priority 5 or 3 card is read once **before** it is filed; each filed card passes `audit.py --task` |
+| 5 | triage review | `critic` | — | the kept list, the dropped and merged list | the ceiling holds, and every drop has its line |
+| 6 | audit and position | — | `vikunja-board` | the final positions | `audit.py --project <id> --task <card>` exits 0 on every card the pass filed |
+| 7 | report and record | — | `hardening-pass`, `vikunja-board` | the report, the memory record, the improvement card | the audit is re-run and every finding it prints has a card |
 
-Steps 5 and 6 are two contracts of the same lane; they are not one call. The second read checks one
-card's truth, the triage review judges the set.
+Steps 1 and 2 are the session's own work. Triage mutates cards and the readers write none, so neither
+can be dispatched to `explore` or `axis-reader`. The second read lands before the card is written, not
+after: a card on the board is one the pass has already withdrawn. It is a different contract from the
+triage review — the second read checks one card's truth, the triage review judges the set.
 
 ## Board triage
 
