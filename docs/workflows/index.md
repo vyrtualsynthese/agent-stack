@@ -17,6 +17,10 @@ the step names, once.
 A page is written only when the skill passes the four-part test in
 `skills/skill-authoring/SKILL.md`; the test's four parts are not repeated here.
 
+The human's process is where a procedure's checkpoints come from — the backlog order, the work-in-progress
+limit, the definition of done, the review, the retrospective. A procedure names the artefact it consumes
+and points at where that process already refuses something; it never restates a ceremony of its own.
+
 Every page opens with the same rule:
 
 > **Capability check.** Dispatch a role when this harness has one. When it does not, say once

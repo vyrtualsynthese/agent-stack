@@ -117,7 +117,7 @@ pass and have a page; `security-audit` is an external dependency and has no page
 
 | # | step | path | role | gate | artefact |
 |---|---|---|---|---|---|
-| 1 | Look, then decide what you are authoring: a plain skill, a procedure, or nothing | both | `explore` | a named candidate with licence and release date, or "looked in X, Y, Z, found none"; the four-part test says which path | the candidate list and the kind |
+| 1 | Look, then decide what you are authoring: a plain skill, a procedure, or nothing; for a procedure, say which case it is in — work with a card (`task-workflow`) or without one (`coding-spine`) | both | `explore` | a named candidate with licence and release date, or "looked in X, Y, Z, found none"; the four-part test says which path | the candidate list and the kind |
 | 2 | Control arm: the task with no skill | both | fresh `general` | the baseline failed, and the transcript is kept | the baseline transcript |
 | 3 | Candidate arm: the same task with the external skill, only when step 1 found one | both | fresh `general` | its result and cost, same task, model and effort | the comparison row |
 | 4 | House arm: our draft, written from steps 2 and 3, corrections included | both | — | it beats both arms, or it is dropped; the body follows `writing-skills`' form rules | the skill body |
