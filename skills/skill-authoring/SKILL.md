@@ -68,7 +68,8 @@ The full table, the optional fields and what varies per client are in
 - **Actions, not tools.** Name `read a file`, `run a shell command`, `dispatch a role`; the adapter
   page translates. A body that says `Read` or `subagent` reads on one harness only.
 - **No personal path.** A body names no one machine's directory — no home path, no user's checkout.
-  The repository's reviewers check this invariant.
+  A path inside the skill's own repository is not personal; a home directory, a username or an OS
+  profile folder is. The repository's reviewers check this invariant.
 - **The body stands alone.** Some clients read bundled files on demand and some do not. When a
   reference cannot be read, the body still has to be enough to act on: name the fallback in one line.
 - **One coherent unit.** Querying a database and formatting the result is one skill; adding database
@@ -101,8 +102,8 @@ cheapest test evidence a skill can carry.
 
 ## The four-part test
 
-A page is written only when all four parts hold. A skill that fails any part stays a plain skill with
-no page: its body carries the order and nothing describes it from outside.
+A page is written only when all four parts hold. A procedure that fails any part keeps its order in
+its body and gets no page: nothing describes it from outside.
 
 1. **Ordered steps**, each with an artefact it produces and a gate that lets the next start.
 2. **At least one step is a role** — a subagent with a contract, not a step the same session does.
@@ -110,24 +111,34 @@ no page: its body carries the order and nothing describes it from outside.
 4. **No prompt text** — the instruction lives in the step's skill, once.
 
 The third part is what stops a page that would only copy its own skill; the second is what makes the
-page describe a hand-off rather than a session. `task-workflow`, `coding-spine` and `hardening-pass`
-pass and have a page; `security-audit` is an external dependency and has no page in this repository.
+page describe a hand-off rather than a session. `task-workflow`, `coding-spine`, `hardening-pass` and
+this skill pass and have a page; `security-audit` is an external dependency and has no page in this
+repository.
 
 ## The order
 
-| # | step | path | role | gate | artefact |
-|---|---|---|---|---|---|
-| 1 | Look, then decide what you are authoring: a plain skill, a procedure, or nothing; for a procedure, say which case it is in — work with a card (`task-workflow`) or without one (`coding-spine`) | both | `explore` | a named candidate with licence and release date, or "looked in X, Y, Z, found none"; the four-part test says which path | the candidate list and the kind |
-| 2 | Control arm: the task with no skill | both | fresh `general` | the baseline failed, and the transcript is kept | the baseline transcript |
-| 3 | Candidate arm: the same task with the external skill, only when step 1 found one | both | fresh `general` | its result and cost, same task, model and effort | the comparison row |
-| 4 | House arm: our draft, written from steps 2 and 3, corrections included | both | — | it beats both arms, or it is dropped; the body follows `writing-skills`' form rules | the skill body |
-| 5 | Procedure shape: the step table, the roles, the gates, the gate tier | procedure | — | all four parts of § The four-part test hold; every step names an artefact and a gate | the step table |
-| 6 | The page, then a dry run with one gate forced to fail | procedure | fresh `general` | the flow completes and the failing gate refuses the step | the page and the dry-run record |
-| 7 | Contract check | both | — | `references/contract.md` passes | the check result |
-| 8 | Catalogue row, copied from the description; for a procedure, its page row too | both | — | verbatim; the role calls are at or under § Budget | the rows in `docs/skills/index.md` |
+| # | step | path | role | loads | gate | artefact |
+|---|---|---|---|---|---|---|
+| 1 | Look, then choose the kind: a plain skill, a procedure, or nothing. It is a procedure when its body is an order that hands each step to another skill, names the role that runs it, and states the gate between steps; a body that states a rule or a technique is a plain skill; nothing, when the look finds a tool or a skill already installed here that does the whole job. Look in both places: the need the skill would serve, and the external skills that already author this kind of skill. For a procedure, say which case it is in — work with a card (`task-workflow`) or without one (`coding-spine`) | both | `explore` | `solution-first` | a named candidate with licence and release date, or "looked in X, Y, Z, found none"; the kind is written down against that definition; a candidate that needs a component the reader does not already run has not removed the need | the candidate list and the kind |
+| 2 | Control arm: the task with no candidate skill in play, run by the baseline method | both | fresh `general` | `writing-skills` | the no-skill run got the task wrong or needed a correction, and the transcript is kept | the baseline transcript, from a fresh role when the harness has one |
+| 3 | Candidate arm: the same task with the external skill, only when step 1 found one | both | fresh `general` | `writing-skills` | its result and cost on the same task, model and effort; cost is the run's token spend, or its tool calls where no spend is reported | the comparison row |
+| 4 | House arm: our draft, written from steps 2 and 3, corrections included | both | — | `writing-skills` | it beats both arms on the task's own check — the behaviour the baseline got wrong — and does not cost more than the candidate arm, or it is dropped and its transcript is the record; the body below the frontmatter follows `writing-skills`' form rules | the skill body |
+| 5 | Procedure shape: the authored procedure's step table, the roles, the gates, the gate tier | procedure | — | `dispatch-roles` | all four parts of § The four-part test hold; every step names an artefact and a gate | the step table |
+| 6 | Write the page describing the skill you authored when step 5's four parts held, then dry-run the order with one gate forced to fail | procedure | fresh `general` | — | the flow completes and the failing gate refuses the step | the dry-run record, completed at step 8, and the page when step 5 passed |
+| 7 | Contract check, frontmatter included | both | — | — | `references/contract.md` passes | the check result |
+| 8 | Catalogue row, copied from the description — one row naming the skill and carrying its description in `docs/skills/index.md`, and for a procedure its row in the procedures table | both | — | — | verbatim; the role calls are at or under § Budget | the rows in `docs/skills/index.md` |
 
-An "adopt the external one" outcome ends the run after step 3: that is a result, recorded, not a
-failure.
+Steps 6 to 8 read this skill's own references; no second skill is loaded. A plain-skill run skips
+steps 5 and 6 and goes from 4 to 7. A failed gate sends the run back to the step that produced the
+failing artefact — step 4 for a bad draft, step 5 for a shape that fails the test — not to the
+checking step.
+
+Four outcomes end a run early, and each is a result, recorded, not a failure: step 1 when a tool
+already removes the need for a skill; step 2 when the baseline already does the task well, so the
+skill would add nothing; step 3 when the external candidate is the one to adopt; step 4 when the
+draft loses to its arms. A fifth, at step 5, costs the run its page and not its dry run: a part of
+the test failed, so the body carries the order and nothing describes it from outside. Any other
+failed gate follows the return rule above, and the count in § Budget covers the re-run.
 
 Step 1 is never waived. The arms are waived with a sentence saying so — a description change or a
 one-line body fix owes none of them.
@@ -152,7 +163,8 @@ Two rules cut it further:
 - **Cheap lane for the arms.** A baseline or a dry run is `general` work, not `implementer` work; an
   authoring run never reaches for a strong lane of its own.
 
-A run records its role-call count beside its result, against this table.
+A run records its role-call count beside its result, against this table. A role call is one dispatch
+of one role; a run with no dispatcher records the roles it played and the single call that ran them.
 
 Below that, two standing rules:
 
