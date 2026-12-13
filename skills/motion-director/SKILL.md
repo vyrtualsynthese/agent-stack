@@ -27,8 +27,7 @@ canonical checkout: a worktree may be on a newer branch than the checkout.
 1. The project's motion document: the values this skill must not invent — what moves and its period,
    the encoding, the refusals, where motion must not go, reduced motion. Its `AGENTS.md` names the
    path. Read it per job and quote the section the value came from.
-2. The project's start poster loop (`scripts/lib/poster.py` in the studio), the first working
-   example.
+2. The project's start poster loop (`scripts/lib/poster.py`), the first working example.
 3. The project's LIVE backdrop loop (`scripts/live_motion.py`), the second working example.
 
 Reuse those renderers before writing a third.

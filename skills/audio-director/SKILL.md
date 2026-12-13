@@ -22,11 +22,12 @@ hunt beside it.
 
 1. The project's context document — the hours the work must fit, refreshed if its snapshot date is
    older than a month. Its `AGENTS.md` names the path.
-2. The project's audio brief: the beds in use, their loudness targets, the loop method, and any
-   standing decision such as "music does not play over gameplay".
-3. The project's audio pipelines. Reuse them before building a second stack. They may sit on a
-   feature branch rather than `develop`, so check `git worktree list` before concluding a file is
-   missing.
+2. The project's audio document — the brief: the beds in use, their loudness targets, the loop
+   method, and any standing decision such as "music does not play over gameplay". It is the same
+   document the standing decisions below are read from.
+3. The project's audio pipelines, at the paths the audio document names. Reuse them before building a
+   second stack. They may sit on a feature branch rather than `develop`, so check `git worktree list`
+   before concluding a file is missing.
 4. The live OBS chain before editing it. The scene collection and the audio profile are files under
    the instance's OBS config directory — `%APPDATA%\obs-studio` on Windows, the same folder under the
    mounted Windows home when read from a WSL host. Do not trust a number in a document over the
@@ -59,8 +60,8 @@ Worked example, for "which music for a chill gaming stream":
 
 ## Grounding
 
-Every track, licence term, duration, level and incident names the file it came from: `brand/audio.md`,
-`docs/audio-libraries.md`, `docs/briefs/`, or this skill's `references/rights.md`.
+Every track, licence term, duration, level and incident names the file it came from: one of the
+project's own documents, named by its `AGENTS.md`, or this skill's `references/rights.md`.
 
 A community report, a moderation trend, or a "known claim magnet" you cannot open is not evidence.
 Say "unverified" and leave it out of the verdict. This is the one section where an invented fact
@@ -124,7 +125,7 @@ The voice is the product. Everything else sits under it.
 |---|---|---|
 | Voice | average about -18 dBFS, peaks -10 to -6 dBFS | the OBS meter shows peaks; leave room for laughter |
 | Game | 6 to 10 dB under the voice | audible, never competing |
-| Music bed on a static screen | -20 to -25 LUFS, true peak -3 dBTP | the project's own beds already sit here |
+| Music bed on a static screen | -20 to -25 LUFS, true peak -3 dBTP | a measured target, not a guess; the project's audio document sets its own |
 | Alert sting | peak -6 dBFS | cuts through without clipping |
 | Whole stream | -20 to -16 LUFS integrated, true peak at or below -1 dBTP | EBU R128 streaming range; platforms normalise, they do not forgive clipping |
 

@@ -8,10 +8,10 @@ description: Use when asked about the AshuVidz YouTube or Twitch channel: growth
 ## Overview
 
 The channel has a written context file with its real numbers, its constraints and the rules
-derived from them. The budget is 3 to 5 hours a week outside the stream, and every recommendation
-is priced against it. Generic YouTube advice is wrong for it in predictable ways. Never answer from
-general knowledge, never invent a number, and never agree with a plan just to avoid friction:
-contradiction is expected and a missing objection is a failure.
+derived from them, including the weekly budget every recommendation is priced against. Generic
+YouTube advice is wrong for it in predictable ways. Never answer from general knowledge, never
+invent a number, and never agree with a plan just to avoid friction: contradiction is expected and a
+missing objection is a failure.
 
 ## Get the context first
 
@@ -128,8 +128,9 @@ it, and the discouragement stopped his videos for months. So:
 
 ## The target
 
-Winning at the Guild Wars 3 launch means two things: the community moves with him, and he ranks on
-the French Guild Wars 3 searches. Use those as the checkable target, not "growth".
+The target is stated in the context file, and it is narrower than "growth": the community moves with
+him, and he ranks on the searches that matter for the launch he is covering. Use that as the
+checkable target, never "more views".
 
 ## Common mistakes
 

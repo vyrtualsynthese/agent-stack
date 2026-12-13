@@ -32,7 +32,7 @@ The graph is the user's PKM. Never edit, "fix", move or delete anything in it �
 
 ## Find the project's namespace
 
-Match the repo or project name case-insensitively — the notes are inconsistent, and `Example`, `example`, `numspot`, `Numspot` are the same page to Logseq but different strings to grep:
+Match the repo or project name case-insensitively — the notes are inconsistent, and `Example`, `example`, `Widget` and `widget` are two pages to Logseq but four strings to grep:
 
 ```sh
 rg -il --glob '!assets/**' --glob '!_.stversions/**' --glob '!logseq/**' 'example' "$G/pages"

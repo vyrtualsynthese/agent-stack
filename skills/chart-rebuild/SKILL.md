@@ -8,7 +8,7 @@ description: Use when rebuilding or aligning a hand-maintained Helm chart — an
 A chart rebuild is not hard, it is long: ten files against a written contract.
 One agent pass is about 30 tool calls, and a rebuild does not fit in one. The
 usual failure is not a wrong decision — it is that the research never stops and
-**nothing is written**. Two baseline runs both ended that way.
+**nothing is written**. Two baseline chart rebuilds both ended that way.
 
 **The rule: three passes, each ending in files on disk and a render. Research is
 scoped to the pass, and anything not needed yet is deferred, not chased.**

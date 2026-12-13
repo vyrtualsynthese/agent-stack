@@ -23,6 +23,10 @@ encodings, board ids, file paths, the schedule. The skill names the document, th
 No repository name, no link to a private repository, no "the X repo/repository" anywhere under
 `skills/` or in the catalogue.
 
+One carve-out: a skill that exists for one public channel may name that channel and read its
+documents by relative path — the channel is what the skill answers for. It still may not restate a
+value those documents own, nor name the repository that holds them.
+
 ## What changes
 
 | File | Change |
@@ -60,7 +64,7 @@ No repository name, no link to a private repository, no "the X repo/repository" 
 ## Verification
 
 - `grep -rn 'homelab\|ashuvidz-creator\|creator repositor\|vyrtualsynthese/homelab' skills docs/skills README.md`
-  returns nothing.
+  returns nothing outside `skills/vikunja-board/ids.json`, which is instance data and its own card.
 - Every catalogue row's description equals its `SKILL.md` description (the catalogue check).
 - `./setup skills --check` in `config` agrees once the pin is bumped to this change; that bump and
   the two consuming repositories' review are follow-ups, not this change.

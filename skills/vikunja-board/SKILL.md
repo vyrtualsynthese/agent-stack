@@ -17,7 +17,8 @@ instance's, `https://vikunja.kub.internal/api/v2` here; another instance reads i
 ## The token
 
 `VIKUNJA_MCP_TOKEN` is the bot `bot-opencode`. Each shell call is a fresh process, so source it in the
-same command, from the secrets file the instance's setup names (`$BOARD_ENV`):
+same command, from the environment file the instance keeps it in (`$BOARD_ENV`). If `$BOARD_ENV` is
+unset, ask the operator for the path rather than guessing:
 
 ```bash
 set -a; . "$BOARD_ENV"; set +a

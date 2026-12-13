@@ -112,11 +112,9 @@ Destructive.  ← first line if a step destroys data or access; what is lost, in
 ## Rollback        ← how to get back, for every step that cannot simply be undone
 ```
 
-Measured in one repository on 2026-12-02: one of the 32 Markdown files under `docs/runbooks` carries a
-`## Verify`, and the way back is called `## Rolling back` (`pi-reflash.md:348`) or `## The undo it
-arms` (`switch-change.md:114`) as often as `## Rollback`. Read the movements in the page beside yours,
-not its headings, and copy a sentence from none of them. The destructive warning comes *before* the
-preconditions (`docs/runbooks/postgres-restore.md`: warning at line 12, preconditions at 22) because a
+Measured in one repository: most of its runbooks carry no verify step, and the way back is named
+differently in almost every one. Read the movements in the page beside yours, not its headings, and
+copy a sentence from none of them. The destructive warning comes *before* the preconditions, because a
 reader who cannot proceed must stop before reading how to check.
 
 ## 4. Before the first line
