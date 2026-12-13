@@ -30,6 +30,7 @@ Every page opens with the same rule:
 | [Hardening pass](hardening-pass.md) | reads a repository across axes and files cards; changes nothing | `hardening-pass` skill |
 | [Task workflow](task-workflow.md) | takes one card from read to handover | `task-workflow` skill, the board |
 | [Coding spine](coding-spine.md) | brainstorm, plan, build, review, verify, finish | superpowers |
+| [Skill authoring](skill-authoring.md) | writes a plain skill or a procedure, evidence first | the `skill-authoring` skill |
 
 ## Gates
 
