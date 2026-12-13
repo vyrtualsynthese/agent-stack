@@ -42,6 +42,11 @@ for and why it no longer applies.
 
 ## Guards
 
+- A card carrying the `waiting` label is re-checked, never triaged: its condition is outside the
+  board, and the pass is not the lane that re-checks it.
+- A `frozen` card is the operator's date protocol; leave it.
+- A `feature` or a `story` is the operator's to shape. A pass files `task` cards only, and it does not
+  rewrite or trash the two it never files.
 - A card in `Doing`, or in `Validation` with an unmerged pull request, is another session's. Touch
   nothing.
 - A card the operator filed in the last 24 hours is not triaged: their own shaping is not the pass's
