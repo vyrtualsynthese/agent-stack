@@ -5,8 +5,9 @@ description: Use when the operator hands over a technical task by pasting a Viku
 
 # Task workflow
 
-One order for a technical card, from the read to the hand-back. It is written once, in
-`~/.config/board-workflow/workflow.json` (the pinned `board-workflow` repository); that file carries
+One order for a technical card, from the read to the hand-back. It is written once, in the instance's
+`config` repository at `opencode/overlay/plugins/board-gate/workflow.json`, beside the `board-gate`
+plugin that enforces it; that file carries
 the stop at each step and the skill each step loads, so the order is never restated here. This page
 says what a step **means** and where the judgement sits.
 
