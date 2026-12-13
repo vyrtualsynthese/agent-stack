@@ -1,5 +1,5 @@
 ---
-description: Reads one axis of a hardening pass and reports findings, blind spots and the cards to file.
+description: Reads one lens of a hardening pass and reports findings, blind spots and the cards to file.
 mode: subagent
 ---
 

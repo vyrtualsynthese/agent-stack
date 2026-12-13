@@ -41,7 +41,7 @@ there and nowhere else.
 |---|---|---|
 | `explore` | cheap | answers, with file and line references |
 | `general` | cheap | a mechanical change, done |
-| `axis-reader` | cheap | one hardening axis: findings, what it did not read, cards to file |
+| `axis-reader` | cheap | one hardening-pass lens: findings, what it did not read, cards to file |
 | `implementer` | standard | one commit and the tests it ran |
 | `reviewer` | standard | findings by severity, with file and line |
 | `auditor` | standard | surfaces, controls, candidates, not read |

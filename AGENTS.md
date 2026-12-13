@@ -119,7 +119,7 @@ stalls, the board's host, `api.github.com` and every other lookup fail together.
   | Tier | Role | Agent |
   |---|---|---|
   | cheap | Search, remote reads | `explore` |
-  | cheap | One hardening-pass axis | `axis-reader` |
+  | cheap | One hardening-pass lens | `axis-reader` |
   | cheap | Mechanical, high volume | `general` |
   | standard | Implement one plan task | `implementer` |
   | standard | Task review | `reviewer` |
