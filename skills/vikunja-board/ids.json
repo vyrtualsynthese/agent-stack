@@ -53,19 +53,6 @@
         "Done": 25
       }
     },
-    "board-workflow": {
-      "id": 25,
-      "view": 137,
-      "path": "/home/vsynthese/projets/board-workflow",
-      "buckets": {
-        "Idea": 252,
-        "Shaping": 253,
-        "Backlog": 254,
-        "Doing": 255,
-        "Validation": 256,
-        "Done": 257
-      }
-    },
     "config": {
       "id": 3,
       "view": 17,
