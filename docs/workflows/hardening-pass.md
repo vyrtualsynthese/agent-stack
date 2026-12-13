@@ -5,7 +5,7 @@ changes nothing. The axes, the budget and the card rules are the `hardening-pass
 its shape.
 
 > **Capability check.** Dispatch a role when this harness has one. When it does not, say once
-> "running inline — this workflow works better with subagents", then do each step yourself in this
+> "running inline — this procedure works better with subagents", then do each step yourself in this
 > session, keeping the order, the gates and the report.
 
 ## Steps
@@ -28,7 +28,7 @@ flowchart TD
   A -->|lower priority| F[<b>general</b><br/>goal: file the cards the operator approved]
   C -->|confirmed or rejected| F
   F -->|operator approved the card list| R[<b>general</b><br/>goal: the audit verdict on each card]
-  subgraph loaded [skills this workflow loads]
+  subgraph loaded [skills this procedure loads]
     SK1[hardening-pass]
     SK2[vikunja-board]
   end
@@ -36,7 +36,7 @@ flowchart TD
 
 ## What it may not do
 
-Fix anything. A hardening pass that edits the repository is a different workflow, and the finding it
+Fix anything. A hardening pass that edits the repository is a different procedure, and the finding it
 "fixed" is a finding nobody recorded.
 
 ## When there is no dispatcher

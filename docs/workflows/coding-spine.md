@@ -5,7 +5,7 @@ build it test-first, review it, verify it, finish the branch. Every step here be
 this page only says the order and who does what.
 
 > **Capability check.** Dispatch a role when this harness has one. When it does not, say once
-> "running inline — this workflow works better with subagents", then do each step yourself in this
+> "running inline — this procedure works better with subagents", then do each step yourself in this
 > session, keeping the order, the gates and the report.
 
 ## Steps
@@ -35,7 +35,7 @@ flowchart TD
   I -. loads .-> SK3
   R -. loads .-> SK4
   V -. loads .-> SK5
-  subgraph loaded [skills this workflow loads]
+  subgraph loaded [skills this procedure loads]
     SK1[brainstorming]
     SK2[writing-plans]
     SK3[test-driven-development]

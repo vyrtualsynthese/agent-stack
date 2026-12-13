@@ -4,7 +4,7 @@ One card, from reading it to handing it back. The order, the stops and the claim
 `task-workflow` skill and the board rules; this page is its shape.
 
 > **Capability check.** Dispatch a role when this harness has one. When it does not, say once
-> "running inline — this workflow works better with subagents", then do each step yourself in this
+> "running inline — this procedure works better with subagents", then do each step yourself in this
 > session, keeping the order, the gates and the report.
 
 ## Steps
@@ -34,7 +34,7 @@ flowchart TD
   V -->|tree passes| D[<b>reviewer-deep</b><br/>goal: whole-branch verdict]
   D -->|spec and code agree| H[<b>implementer</b><br/>goal: pull request, checks green]
   H -->|checks green| Z[instance: handover<br/>move the card, write the memory]
-  subgraph loaded [skills this workflow loads]
+  subgraph loaded [skills this procedure loads]
     SK1[task-workflow]
     SK2[writing-plans]
     SK3[test-driven-development]
@@ -47,7 +47,7 @@ flowchart TD
 
 ## The stops
 
-The workflow stops where the skill says it stops: at an unmet prerequisite, at a plan nobody approved,
+The procedure stops where the skill says it stops: at an unmet prerequisite, at a plan nobody approved,
 and at a handover. It never moves the card to `Done` — that is the operator's.
 
 ## When there is no dispatcher

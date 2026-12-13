@@ -1,11 +1,6 @@
 ---
 name: skill-authoring
-description: |
-  Use when writing a new skill or changing an existing one — its SKILL.md body, frontmatter,
-  description, reference files, or the test that proves it works — whether the skill lands in this
-  stack or in another harness that reads the Agent Skills layout. Carries the portable file contract
-  and the test recipes that `writing-skills` does not cover. The process — RED-GREEN-REFACTOR,
-  pressure scenarios, rationalization tables, red flags — stays there; this skill never restates it.
+description: Use when writing a new skill or changing an existing one — its SKILL.md body, frontmatter, description, reference files, or the test that proves it works — whether the skill is a plain skill, a procedure that orders several skills and roles, or a skill for another harness that reads the Agent Skills layout.
 ---
 
 # Skill authoring
@@ -103,6 +98,68 @@ cheapest test evidence a skill can carry.
 - [ ] Gotchas holds every correction made while writing it.
 - [ ] The catalogue row in `docs/skills/index.md` is present and copied verbatim.
 - [ ] An agent given the task without the skill has been compared to one with it.
+
+## The four-part test
+
+A page is written only when all four parts hold. A skill that fails any part stays a plain skill with
+no page: its body carries the order and nothing describes it from outside.
+
+1. **Ordered steps**, each with an artefact it produces and a gate that lets the next start.
+2. **At least one step is a role** — a subagent with a contract, not a step the same session does.
+3. **At least one step loads a skill the procedure does not own.**
+4. **No prompt text** — the instruction lives in the step's skill, once.
+
+The third part is what stops a page that would only copy its own skill; the second is what makes the
+page describe a hand-off rather than a session. `task-workflow`, `coding-spine` and `hardening-pass`
+pass and have a page; `security-audit` is an external dependency and has no page in this repository.
+
+## The order
+
+| # | step | path | role | gate | artefact |
+|---|---|---|---|---|---|
+| 1 | Look, then decide what you are authoring: a plain skill, a procedure, or nothing; for a procedure, say which case it is in — work with a card (`task-workflow`) or without one (`coding-spine`) | both | `explore` | a named candidate with licence and release date, or "looked in X, Y, Z, found none"; the four-part test says which path | the candidate list and the kind |
+| 2 | Control arm: the task with no skill | both | fresh `general` | the baseline failed, and the transcript is kept | the baseline transcript |
+| 3 | Candidate arm: the same task with the external skill, only when step 1 found one | both | fresh `general` | its result and cost, same task, model and effort | the comparison row |
+| 4 | House arm: our draft, written from steps 2 and 3, corrections included | both | — | it beats both arms, or it is dropped; the body follows `writing-skills`' form rules | the skill body |
+| 5 | Procedure shape: the step table, the roles, the gates, the gate tier | procedure | — | all four parts of § The four-part test hold; every step names an artefact and a gate | the step table |
+| 6 | The page, then a dry run with one gate forced to fail | procedure | fresh `general` | the flow completes and the failing gate refuses the step | the page and the dry-run record |
+| 7 | Contract check | both | — | `references/contract.md` passes | the check result |
+| 8 | Catalogue row, copied from the description; for a procedure, its page row too | both | — | verbatim; the role calls are at or under § Budget | the rows in `docs/skills/index.md` |
+
+An "adopt the external one" outcome ends the run after step 3: that is a result, recorded, not a
+failure.
+
+Step 1 is never waived. The arms are waived with a sentence saying so — a description change or a
+one-line body fix owes none of them.
+
+## Budget
+
+The arms are the cost, so the count is written down per kind and checked at step 8. A run above its
+count stops and asks; it does not silently spend. The count is the arms and the dry run: the lookup
+at step 1 is a search, not an arm, and is not counted.
+
+| authoring run | role calls | notes |
+|---|---|---|
+| plain skill | 1 — the control arm | no candidate arm unless step 1 found one, no dry run |
+| procedure | 2 — control arm and dry run | a procedure's proof is end-to-end, so the second call stays |
+| any run where step 1 found a candidate | +1 | the candidate arm is the only reason to spend a third |
+| description change, or a one-line body fix | 0 | the arms are waived with one sentence saying so |
+
+Two rules cut it further:
+
+- **Reuse the control transcript.** Keep it beside the skill's commit and reuse it when the same
+  skill is edited later: do not re-measure what did not change.
+- **Cheap lane for the arms.** A baseline or a dry run is `general` work, not `implementer` work; an
+  authoring run never reaches for a strong lane of its own.
+
+A run records its role-call count beside its result, against this table.
+
+Below that, two standing rules:
+
+- Read `references/procedures.md` only when the order needs a shape the body does not cover: a
+  branch, a loop, fan-out and fan-in, a barrier.
+- A step that spends tokens talking to a tool names the recipe skill it loads; it never restates the
+  call.
 
 ## Common mistakes
 

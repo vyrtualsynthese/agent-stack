@@ -7,13 +7,13 @@ written against one harness's API and cannot be translated.
 
 It runs on OpenCode and on the other well-known coding agents, because a skill names an action —
 *read a file*, *dispatch a role* — and an adapter page says what that action is called on your
-harness. A harness with no way to start a subagent still runs every workflow: it says so once, then
+harness. A harness with no way to start a subagent still runs every procedure: it says so once, then
 does the steps itself.
 
 ## For humans
 
 **What it is.** A shared agent stack: rules a session reads (`AGENTS.md`), skills it loads when the
-description matches, roles a workflow can hand a step to, and one page per harness translating the
+description matches, roles a procedure can hand a step to, and one page per harness translating the
 actions. The instance-specific half — the model gateway, the secret paths, the board, the OpenCode
 configuration — is not here; the `config` repository owns it and installs this one at a pinned tag.
 
@@ -43,7 +43,7 @@ suite.
 
 ### Dependencies
 
-Three things are dependencies, not part of this repository. A workflow names them at the step that
+Three things are dependencies, not part of this repository. A procedure names them at the step that
 needs them; nothing here restates what they say.
 
 | dependency | owns |
@@ -59,7 +59,7 @@ body when it matches the work; that description is the routing key, and this rep
 second copy of it that could disagree.
 
 **The action vocabulary.** `skills/dispatch-roles/SKILL.md` lists the twelve actions a skill or a
-workflow may name — `read a file`, `run a shell command`, `load a skill`, `dispatch a role`, and the
+procedure may name — `read a file`, `run a shell command`, `load a skill`, `dispatch a role`, and the
 rest. A portable skill names an action, never a harness tool; the one skill that wraps this instance's
 own runner (`hardening-pass`) says so in its opening paragraph. Your
 harness's page under `adapters/` is the authority on what each action is called
@@ -70,12 +70,12 @@ file for any harness is a header plus one line: load the `dispatch-roles` skill 
 reference. Never copy the body — two copies mean one is stale and nobody knows which ran.
 
 **No nesting.** OpenCode and Gemini CLI both refuse to let a subagent start another one, so a
-workflow never nests. The session that runs the workflow does every dispatch.
+procedure never nests. The session that runs the procedure does every dispatch.
 
-**When there is no dispatcher.** Say once, *running inline — this workflow works better with
+**When there is no dispatcher.** Say once, *running inline — this procedure works better with
 subagents*, then do the step in the session. Signal, never stop.
 
 **The invariants a reviewer checks.** Every role reference is complete and leaf-only, every agent file
 is a pointer rather than a copy, every adapter page carries its fact table, no shared skill names a
-personal path, the catalogue lists every skill with its own description, every workflow page's table
+personal path, the catalogue lists every skill with its own description, every procedure page's table
 and graph agree, and this README serves humans before agents.
