@@ -23,10 +23,16 @@ repository.
 
 ## 1. Which board
 
-The Vikunja project whose title equals the repository's directory name. A project named in the request
-wins over the match. No project and none named: stop, say which project is missing, and file nothing —
-never create one. An empty project is not an invitation either: where the standing rule in `AGENTS.md`
-says a repository is not boarded, file nothing and say so in the report.
+The Vikunja project whose title equals the **repository's** name. Take that name from the remote
+(`git remote get-url origin` → `vyrtualsynthese/<name>.git`), or from the canonical checkout's
+directory when there is no remote — never from the working directory, because a worktree's directory
+is named after the task and matches no board. A project named in the request wins over the match. No
+project and none named: stop, say which project is missing, and file nothing — never create one. An
+empty project is not an invitation either: where the standing rule in `AGENTS.md` says a repository is
+not boarded, file nothing and say so in the report.
+
+A card filed from a worktree is written to that repository's board, never to the board of the checkout
+the worktree was cut from: the two share objects, not a project.
 
 The door and the calls are the `vikunja-board` skill. Columns are `Idea`, `Shaping`, `Backlog`,
 `Doing`, `Validation`, `Done`; a pass writes only to `Backlog`.
@@ -202,7 +208,8 @@ needed it is the last card, so a twelve-card pass is eleven findings plus the ro
 stop before the ceiling, file what is in hand before stopping.
 
 **The weight.** Four numbers go in the closing report and the memory record, so the next pass compares
-instead of starting from nothing:
+instead of starting from nothing. Define the `product` filter from `references/lenses.md` in the same
+shell first — without it both commands answer a zero line and exit 0, which is a weight nobody took:
 
 ```bash
 git ls-files | product | xargs wc -l 2>/dev/null | tail -1

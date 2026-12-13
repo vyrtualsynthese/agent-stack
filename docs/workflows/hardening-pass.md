@@ -12,8 +12,8 @@ skill; this page is its shape.
 
 | step | skill it loads | gate | artifact | role |
 |---|---|---|---|---|
-| 1 | `hardening-pass` | the scope, the profile and the prior record are written before a card is read | the scope and the budget | `explore` |
-| 2 | `vikunja-board`, `hardening-pass` | every card in the `Backlog` scope has a verdict, and every change carries its `Pass:` comment | the triage ledger | `axis-reader` |
+| 1 | `hardening-pass` | the scope, the profile and the prior record are written before a card is read | the scope and the budget | — |
+| 2 | `vikunja-board`, `hardening-pass` | every card in the `Backlog` scope has a verdict, and every change carries its `Pass:` comment | the triage ledger | — |
 | 3 | `hardening-pass` | every declared domain lens is named, or the report says none is declared | the lens list | — |
 | 4 | `vikunja-board`, the skill each lens names | a lens's block carries `Not read:`; each filed card passes `audit.py --task` | one findings block per lens, and that lens's cards | `axis-reader`, `general` |
 | 5 | `hardening-pass` | every priority 5 or 3 card is read once | confirm or reject, per card | `critic` |

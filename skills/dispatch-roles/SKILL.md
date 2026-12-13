@@ -71,7 +71,7 @@ Every role carries `may-dispatch: false`; the session that runs the workflow doe
 
 If the harness has no dispatch action, say once:
 
-> running inline — this workflow works better with subagents
+> running inline — this procedure works better with subagents
 
 Then do the step yourself in this session, keeping the order, the gates and the report. Signal,
 never stop. A role that is never dispatched still behaves: its own page repeats this fallback in one

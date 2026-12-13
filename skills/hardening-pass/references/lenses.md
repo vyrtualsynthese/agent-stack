@@ -127,7 +127,9 @@ Posture: (the security lens only)
 ```
 
 `Not read:` is mandatory: a reader that read the lens whole says `none` and why. `Cards: none` is a
-complete answer. `Posture:` is the security lens's alone, because the 18 checks are its own reading.
+complete answer. `Posture:` is the security lens's alone, because the 18 checks are its own reading;
+a security block without it is a lens that did not answer, and the report says so rather than
+inheriting yesterday's lines.
 
 ## Dispatch
 
