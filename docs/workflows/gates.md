@@ -60,8 +60,8 @@ The clearest shape is a write guard.
 Every gate has those five parts: the rule, the check, the refusal, the direction it fails, and the
 limit. A gate missing the last two is one nobody can debug.
 
-## What this means for a workflow page
+## What this means for a procedure page
 
-A workflow page names the gate that lets the next step start. It does not name the plugin: the
+A procedure page names the gate that lets the next step start. It does not name the plugin: the
 plugin is the instance's, and a public page that named it would point at a file the reader cannot
 open. Write "the instance's gate refuses the move", not the plugin's name.
