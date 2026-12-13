@@ -11,7 +11,7 @@ Skills proven on this machine; the agent file format is unverified, so the role 
 | permissions | sandbox and approval modes; no per-agent field documented |
 | instructions | `AGENTS.md` |
 
-When this harness has no dispatch action for the step at hand, say "running inline — this workflow
+When this harness has no dispatch action for the step at hand, say "running inline — this procedure
 works better with subagents" once and run the step in the session.
 
 ## Agent file

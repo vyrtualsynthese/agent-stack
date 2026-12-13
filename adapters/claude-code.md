@@ -7,11 +7,11 @@ Installed on this machine; the acceptance transcript is written when the pull re
 | skills | project `.claude/skills`, user `~/.claude/skills` |
 | agent file | `.claude/agents/<id>.md` (project), `~/.claude/agents/<id>.md` (user) |
 | dispatch | the `Agent` tool, with `subagent_type` and the prompt |
-| nesting | yes, but the workflows never nest |
+| nesting | yes, but the procedures never nest |
 | permissions | a `tools` list in the frontmatter, plus the session's permission rules |
 | instructions | `CLAUDE.md`; `AGENTS.md` is read as a project instruction too |
 
-When this harness has no dispatch action for the step at hand, say "running inline — this workflow
+When this harness has no dispatch action for the step at hand, say "running inline — this procedure
 works better with subagents" once and run the step in the session.
 
 ## Agent file

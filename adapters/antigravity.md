@@ -11,7 +11,7 @@ unverified here: written from the documentation, not run on this machine.
 | permissions | unverified here |
 | instructions | the plugin's rules and `AGENTS.md` |
 
-When this harness has no dispatch action for the step at hand, say "running inline — this workflow
+When this harness has no dispatch action for the step at hand, say "running inline — this procedure
 works better with subagents" once and run the step in the session.
 
 ## Agent file

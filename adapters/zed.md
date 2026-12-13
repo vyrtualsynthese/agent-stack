@@ -11,7 +11,7 @@ unverified here: written from the documentation, not run on this machine.
 | permissions | the session's; no per-agent field documented |
 | instructions | `AGENTS.md` |
 
-When this harness has no dispatch action for the step at hand, say "running inline — this workflow
+When this harness has no dispatch action for the step at hand, say "running inline — this procedure
 works better with subagents" once and run the step in the session. This page is tier 2: an adapter page and native mode; tier 1 arrives when the acceptance run passes on this harness.
 
 ## Agent file

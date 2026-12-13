@@ -29,4 +29,4 @@ so in its page. **Proven** is what has actually been run. The two are different 
 why a tier-1 row can read "unverified here" and still be tier 1.
 
 An acceptance run is what earns the "proven here" value: a fresh session, a small task, and the first
-dispatch naming the role the workflow names. Until then the page keeps the marker.
+dispatch naming the role the procedure names. Until then the page keeps the marker.
