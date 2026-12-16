@@ -160,8 +160,9 @@ the right project, only when an answer is something. The session does not invent
 the space: a board of speculative cards costs more attention than the next session has.
 
 The handover comment that carries the PR and card links also carries one `Improvements:` line, in
-the shapes `vikunja-board` gives: the observation of what stood out, then one concrete solution or improvement
-the session offers for the next run — the rule, script, skill, agent or tool to change and how.
+the shapes `vikunja-board` gives: the observation of what stood out, then one concrete solution or
+improvement the session offers for the next run — the rule, script, skill, agent or tool to change
+and how, or the way the operator could phrase the prompt next time.
 `none —` remains the honest answer when nothing stood out. Like `Security:` and `Observability:`, it
 is convention only and no gate requires it.
 

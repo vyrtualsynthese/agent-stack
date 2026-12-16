@@ -313,7 +313,8 @@ Improvements: none — no step stood out, no improvement to offer
 ```
 
 The left of the dash states what stood out, in the session's short estimate; the right states the
-offer: the rule, script, skill, agent or tool to change and how. It is an offer in the comment, not
+offer: the rule, script, skill, agent or tool to change and how, or the way the operator could
+phrase the prompt next time. It is an offer in the comment, not
 a card the session files on its own; `none —` stays the honest answer when nothing stood out, and
 the session invents no offer to fill the space. Like the `Security:` and `Observability:` lines, it
 is convention only: `audit.py` and the board gate do not require it.
