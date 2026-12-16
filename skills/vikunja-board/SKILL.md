@@ -255,17 +255,18 @@ PR: [#123](https://github.com/vyrtualsynthese/config/pull/123)
 Cards: [/tasks/704](/tasks/704)
 Memory: the hook-surface probe and what it settled
 Verification: <what you ran and what it printed>
+Improvements: <what stood out> — <the improvement you offer>
 ```
 
 A `Memory:` line names the session's summary, and a `Verification` line names what proved the
-change — the command and its result. The specimen puts all four in the comment, so following it
-satisfies the gate and the audit at once. The instance's gate refuses the move into `Validation`
-when any of the four is missing or when the audit has a finding on that card, so write them before
-the move rather than after it. One `PR:` line per pull request and `PR: none` when there is none;
-one `Cards:` line per related card and `Cards: none` when there is none. An absolute card link and a
-relative PR link are both defects: the card link is relative, the PR link is absolute. The block
-above is what a session copies; the `Cost:` line below belongs in every handover, and `Security:` or
-`Observability:` is added when the change needs one.
+change — the command and its result. The specimen puts all four gated facts in the comment, so
+following it satisfies the gate and the audit at once. The instance's gate refuses the move into
+`Validation` when any of the four is missing or when the audit has a finding on that card, so write
+them before the move rather than after it. One `PR:` line per pull request and `PR: none` when there
+is none; one `Cards:` line per related card and `Cards: none` when there is none. An absolute card
+link and a relative PR link are both defects: the card link is relative, the PR link is absolute.
+The block above is what a session copies; the `Improvements:` line belongs in the same comment, and
+`Security:` or `Observability:` is added when the change needs one.
 
 A change that had a security pass adds one further line, under those, in one of three shapes:
 
@@ -301,17 +302,21 @@ to watch — or for a repository with no pass at all; and `not run — <reason>`
 skipped. Like the `Security:` line, it is convention only: `audit.py` and the board gate do not
 require it.
 
-Every handover also carries one `Cost:` line, the session's short estimate of where the card spent
-steps or tokens. It has two shapes:
+Every handover also carries one `Improvements:` line in the same comment as the `PR:` and `Cards:`
+links, so the operator reads the result and the reflection together. It pairs the session's observation —
+where the card spent steps or tokens, or what made it hard, wrong or slow — with one concrete
+solution or improvement the session offers for the next run. It has two shapes:
 
 ```text
-Cost: two fix rounds on the parser; the plan's first step could be skipped
-Cost: none — no step stood out
+Improvements: two fix rounds on the parser — add a quoted-key regression test to the plan's first step
+Improvements: none — no step stood out, no improvement to offer
 ```
 
-The line names the step that cost most and anything that could be shorter or skipped; `none —` is
-the honest answer when no step stood out. Like the `Security:` and `Observability:` lines, it is
-convention only: `audit.py` and the board gate do not require it.
+The left of the dash states what stood out, in the session's short estimate; the right states the
+offer: the rule, script, skill, agent or tool to change and how. It is an offer in the comment, not
+a card the session files on its own; `none —` stays the honest answer when nothing stood out, and
+the session invents no offer to fill the space. Like the `Security:` and `Observability:` lines, it
+is convention only: `audit.py` and the board gate do not require it.
 
 **A project is not a board.** A new repository gets a project on its first card, and the project needs
 its view and buckets or the card shows only in a default list. `POST /projects` already creates the
