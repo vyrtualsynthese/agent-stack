@@ -146,14 +146,22 @@ Then the handover itself, whose four facts, links and move are the `vikunja-boar
 
 ## The self-review
 
-One question, asked by the session, at the handover rather than after the merge:
+Three questions, asked by the session, at the handover rather than after the merge:
 
 > What made this hard, wrong or slow — and would a rule, a script, a skill, an agent or a tool have
 > prevented it?
+>
+> Where did this task spend the most steps or tokens, and which step could be shorter or skipped?
+>
+> What would you do differently next time, even if nothing went wrong?
 
-"Nothing" is a complete answer, and the usual one. A card is filed in `Backlog`, in the right
-project, only when the answer is something. The session does not invent a finding to fill the space:
-a board of speculative cards costs more attention than the next session has.
+"Nothing" is a complete answer to any of them, and the usual one. A card is filed in `Backlog`, in
+the right project, only when an answer is something. The session does not invent a finding to fill
+the space: a board of speculative cards costs more attention than the next session has.
+
+The handover carries one `Cost:` line with the session's short estimate of the step that cost most
+and anything cheap to cut, in the shapes `vikunja-board` gives. Like `Security:` and
+`Observability:`, it is convention only and no gate requires it.
 
 ## What no program enforces
 

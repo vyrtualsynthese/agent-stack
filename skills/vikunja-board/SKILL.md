@@ -261,11 +261,11 @@ A `Memory:` line names the session's summary, and a `Verification` line names wh
 change — the command and its result. The specimen puts all four in the comment, so following it
 satisfies the gate and the audit at once. The instance's gate refuses the move into `Validation`
 when any of the four is missing or when the audit has a finding on that card, so write them before
-the move rather than after it. One `PR:` line per pull request and `PR: none` when there is none; one
-`Cards:` line per related card and `Cards: none` when there is none. An absolute card link and a
+the move rather than after it. One `PR:` line per pull request and `PR: none` when there is none;
+one `Cards:` line per related card and `Cards: none` when there is none. An absolute card link and a
 relative PR link are both defects: the card link is relative, the PR link is absolute. The block
-above is what a session copies, and neither a `Security:` nor an `Observability:` line is in it: add
-the one your change needs.
+above is what a session copies; the `Cost:` line below belongs in every handover, and `Security:` or
+`Observability:` is added when the change needs one.
 
 A change that had a security pass adds one further line, under those, in one of three shapes:
 
@@ -300,6 +300,18 @@ added them; `none — <reason>` is the honest nothing-to-do, for a pass that ran
 to watch — or for a repository with no pass at all; and `not run — <reason>` is for a pass that was
 skipped. Like the `Security:` line, it is convention only: `audit.py` and the board gate do not
 require it.
+
+Every handover also carries one `Cost:` line, the session's short estimate of where the card spent
+steps or tokens. It has two shapes:
+
+```text
+Cost: two fix rounds on the parser; the plan's first step could be skipped
+Cost: none — no step stood out
+```
+
+The line names the step that cost most and anything that could be shorter or skipped; `none —` is
+the honest answer when no step stood out. Like the `Security:` and `Observability:` lines, it is
+convention only: `audit.py` and the board gate do not require it.
 
 **A project is not a board.** A new repository gets a project on its first card, and the project needs
 its view and buckets or the card shows only in a default list. `POST /projects` already creates the
