@@ -12,8 +12,8 @@ least two that show the same pattern.
 ## Inputs
 
 The operator names the window, for example the last 30 days or the last 20 sessions, and where to
-file. With neither named, ask once. A single session is not a review: report that session's `Cost:`
-line instead, or ask whether the operator wants a review over a window.
+file. With neither named, ask once. A single session is not a review: report that session's
+`Improvements:` line instead, or ask whether the operator wants a review over a window.
 
 ## Reading the transcripts
 

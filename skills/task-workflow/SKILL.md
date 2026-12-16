@@ -159,9 +159,12 @@ Three questions, asked by the session, at the handover rather than after the mer
 the right project, only when an answer is something. The session does not invent a finding to fill
 the space: a board of speculative cards costs more attention than the next session has.
 
-The handover carries one `Cost:` line with the session's short estimate of the step that cost most
-and anything cheap to cut, in the shapes `vikunja-board` gives. Like `Security:` and
-`Observability:`, it is convention only and no gate requires it.
+The handover comment that carries the PR and card links also carries one `Improvements:` line, in
+the shapes `vikunja-board` gives: the observation of what stood out, then one concrete solution or
+improvement the session offers for the next run — the rule, script, skill, agent or tool to change
+and how, or the way the operator could phrase the prompt next time.
+`none —` remains the honest answer when nothing stood out. Like `Security:` and `Observability:`, it
+is convention only and no gate requires it.
 
 ## What no program enforces
 
