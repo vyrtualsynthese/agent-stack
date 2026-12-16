@@ -60,3 +60,9 @@ on the actual tree.
 
 The claim, the moves, the memory summary and the pull request are named by the instance's `AGENTS.md`,
 which supplies their commands and paths.
+
+## The close
+
+At the handover the session runs `task-workflow`'s self-review: what made this hard, wrong or slow,
+where the task spent the most steps or tokens, and what would be done differently next time. It
+writes the `Cost:` line in the handover and files a card only when an answer is something.
