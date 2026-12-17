@@ -16,6 +16,7 @@ skill wins.
 | `audio-director` *(project-scoped)* | Use when choosing, creating, mixing or configuring audio for a Twitch or YouTube channel: background music, game soundtracks, alert stings, sound effects, microphone chains, OBS routing, loudness, recording settings, or copyright and ToS questions about music on stream, VOD, Shorts, TikTok and Instagram. |
 | `channel-manager` | Use when asked about a YouTube or Twitch channel: growth, subscribers, views, views dropping, Shorts, thumbnails, titles, posting cadence, livestream format, whether to publish something, content strategy, planning the month, or any request to analyse channel analytics. Also use when such a question arrives from outside the project. |
 | `chart-rebuild` *(project-scoped)* | Use when rebuilding or aligning a hand-maintained Helm chart — an app stuck Pending on a claim its chart never creates, wrong Service port, missing probes or memory limits, boilerplate Chart.yaml, or a chart that predates the contract. Covers charts that are not vendored. |
+| `community-manager` *(project-scoped)* | Use when asked about a Discord server or community: keeping it active, a quiet server, onboarding, channel or role structure, moderation and rules, welcome flow, events, member engagement, or reviewing the community's health. Covers Discord community management for the creator's server; not YouTube or Twitch analytics or post copy. |
 | `designer` *(project-scoped)* | Use when creating, briefing, or reviewing static graphics for a Twitch or YouTube channel — thumbnails, Shorts covers, stream panels, offline screens, banners, profile art — or when writing an image-generation prompt for creator content. |
 | `dispatch-roles` | Use when a workflow hands a step to a subagent, when a role must be run on a harness whose tool names differ, or when a step cannot be dispatched at all — the action vocabulary, the role table, the pointer rule and the native-mode fallback. |
 | `documentation` | Use when a page or a runbook is created or rewritten: a new page under `docs/`, a README that grew past a quick start, a procedure nobody has run yet, a reference table, an explanation of why something is shaped this way. Also use when a page's subject has gone, or when a page reads well and tells the reader nothing. |
@@ -34,7 +35,7 @@ skill wins.
 Two rows are marked *harness-coupled*: the launch line they contain is this instance's own runner,
 and they say so at the top. Their order, gates and card rules are portable.
 
-Five rows are marked *project-scoped*: the skill is shipped here, but it only makes sense inside one
+Six rows are marked *project-scoped*: the skill is shipped here, but it only makes sense inside one
 project, and that project loads it from this tree rather than keeping a copy. Which project is
 declared by the instance, not here. Each project's own data — brand rules, thresholds, the chart
 contract, the observability conventions — stays in that project, and the skill reads it there.
