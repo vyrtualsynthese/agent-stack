@@ -1,6 +1,6 @@
 ---
 name: annex-posts
-description: Use when writing the copy that goes around a video or stream on Discord, TikTok, Instagram or X: clip captions, stream announcements, guide posts, "what do I post tonight", "write the TikTok caption", reposting a clip, or promoting a video outside YouTube and Twitch.
+description: 'Use when writing the copy that goes around a video or stream on Discord, TikTok, Instagram or X: clip captions, stream announcements, guide posts, "what do I post tonight", "write the TikTok caption", reposting a clip, or promoting a video outside YouTube and Twitch.'
 ---
 
 # Annex posts

@@ -1,6 +1,6 @@
 ---
 name: community-manager
-description: Use when asked about a Discord server or community: keeping it active, a quiet server, onboarding, channel or role structure, moderation and rules, welcome flow, events, member engagement, or reviewing the community's health. Covers Discord community management for the creator's server; not YouTube or Twitch analytics or post copy.
+description: "Use when asked about a Discord server or community: keeping it active, a quiet server, onboarding, channel or role structure, moderation and rules, welcome flow, events, member engagement, or reviewing the community's health. Covers Discord community management for the creator's server; not YouTube or Twitch analytics or post copy."
 ---
 
 # Community manager
