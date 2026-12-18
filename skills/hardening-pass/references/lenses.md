@@ -67,6 +67,17 @@ git log --since=6-months --name-only --format= --diff-filter=d \
   | while read -r n f; do [ -f "$f" ] && echo "$n $f"; done | head -10
 ```
 
+**Flat churn is degenerate.** When one commit touches nearly every product file — an import or copy
+commit — every file scores one and the ranking is arbitrary. Exclude that commit with `--not
+<commit>` and rank the remaining history; when no older history exists here, read churn from the
+source repository the code came from and name it in the report. Never read a flat one-hit ranking as
+churn order.
+
+**Read CI durations before profiling.** An optimisation of CI or build time starts with the workflow
+run durations, not a profiler: `GH_TOKEN="$GITHUB_PERSONAL_ACCESS_TOKEN" gh run list --limit 20`
+names the slow runs and their times, and the slowest job's steps are read before the step budget goes
+to a profile.
+
 Then, where the repository has Python, run
 `uvx ruff@0.14.5 check --select C901,PLR0915,ARG,SIM,ERA <the paths, most churn first>`. Where it
 has none, skip it and record `Not read: uvx ruff — no Python in the tree`. The `ARG` hits in tests
@@ -156,10 +167,13 @@ inheriting yesterday's lines.
 
 ## Dispatch
 
-- All readers of the profile's lens set go out in one batch.
-- A block with no `Not read:` line, or nothing at all, is dispatched once more; a second failure makes
-  that lens `not read` in the report, with the reason, and the other lenses still file.
-- A session that cannot dispatch runs the lenses itself, as one context, and says so in the report.
+- Dispatch one reader as a probe first; once it answers, the rest of the profile's lens set goes out
+  in one batch.
+- A block with no `Not read:` line, or nothing at all, is dispatched once more; a second bad block
+  makes that lens `not read` in the report, with the reason, and the other lenses still file.
+- When the probe comes back cancelled or fails to start, dispatch is unavailable rather than a reader
+  with a bad block: do not retry the batch. Run the remaining lenses in this session, as one context,
+  loading the skill each lens names before reading that lens, and say so in the report.
 
 ## The reader's shell
 

@@ -348,6 +348,21 @@ class BoardPicker(unittest.TestCase):
         self.assertIn("in every column", row)
 
 
+class HardeningPassRules(unittest.TestCase):
+    def test_the_2026_12_04_rules_are_pinned_in_the_skill_and_references(self):
+        skill = read("skills/hardening-pass/SKILL.md")
+        self.assertIn("git -C <repo> submodule status", skill)
+        self.assertIn("probe", skill)
+        self.assertIn("load the skill each lens names", skill)
+        lenses = read("skills/hardening-pass/references/lenses.md")
+        self.assertIn("source repository", lenses)
+        self.assertIn('GH_TOKEN="$GITHUB_PERSONAL_ACCESS_TOKEN" gh run list', lenses)
+        self.assertIn("Read CI durations before profiling", lenses)
+        posture = read("skills/hardening-pass/references/posture.md")
+        self.assertIn("never inherited", posture)
+        self.assertIn("re-read in the same pass", skill)
+
+
 class WorkflowPages(unittest.TestCase):
     def test_every_procedure_page_has_a_table_and_graph_that_agree(self):
         pages = sorted(

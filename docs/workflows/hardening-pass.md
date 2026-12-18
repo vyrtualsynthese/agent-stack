@@ -59,9 +59,11 @@ regression.
 ## When there is no dispatcher
 
 One session does every step itself, keeping the order: it writes the scope down first, triages the
-`Backlog` in priority order posting each comment before its change, reads every lens in turn, still
-gives each priority 5 or 3 card its second read before filing it, still cuts the set to the ceiling,
-and says in the report that it ran inline.
+`Backlog` in priority order posting each comment before its change, reads every lens in turn loading
+the skill each lens names before reading it, still gives each priority 5 or 3 card its second read
+before filing it, still cuts the set to the ceiling, and says in the report that it ran inline. When
+a probe dispatch comes back cancelled or fails to start, the session drops the batch and runs the
+rest inline the same way.
 
 ## Instance steps
 
