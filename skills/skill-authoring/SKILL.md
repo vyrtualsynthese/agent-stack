@@ -76,8 +76,11 @@ The full table, the optional fields and what varies per client are in
   administration makes it two. Too narrow forces several skills to load for one task.
 - **No README beside a skill.** `SKILL.md` is the index; a second file describing it is a second
   routing key that can disagree.
-- **The catalogue row is copied, never rewritten.** `docs/skills/index.md` carries each skill's
-  `description`; when they disagree, the `SKILL.md` wins and the row is the defect.
+- **The catalogue row is plain words, never a copy.** `docs/skills/index.md` carries each skill's
+  plain-words when-to-load written from the `description`, never the description itself; the
+  `SKILL.md` is the routing key, and a row that contradicts it is the defect. Add the
+  `*(project-scoped)*` or `*(harness-coupled)*` marker only when the skill is one of those; the
+  definitions are the paragraphs under the catalogue table.
 
 ## Gotchas earn their lines
 
@@ -97,7 +100,7 @@ cheapest test evidence a skill can carry.
 - [ ] The body names actions, not harness tools, and no personal path appears.
 - [ ] Each reference is one level deep and says when to load it.
 - [ ] Gotchas holds every correction made while writing it.
-- [ ] The catalogue row in `docs/skills/index.md` is present and copied verbatim.
+- [ ] The catalogue row in `docs/skills/index.md` is present, with a plain-words when-to-load that copies no description and a scope marker where one applies.
 - [ ] An agent given the task without the skill has been compared to one with it.
 
 ## The four-part test
@@ -126,7 +129,7 @@ repository.
 | 5 | Procedure shape: the authored procedure's step table, the roles, the gates, the gate tier | procedure | — | `dispatch-roles` | all four parts of § The four-part test hold; every step names an artefact and a gate | the step table |
 | 6 | Write the page describing the skill you authored when step 5's four parts held, then dry-run the order with one gate forced to fail | procedure | fresh `general` | — | the flow completes and the failing gate refuses the step | the dry-run record, completed at step 8, and the page when step 5 passed |
 | 7 | Contract check, frontmatter included | both | — | — | `references/contract.md` passes | the check result |
-| 8 | Catalogue row, copied from the description — one row naming the skill and carrying its description in `docs/skills/index.md`, and for a procedure its row in the procedures table | both | — | — | verbatim; the role calls are at or under § Budget | the rows in `docs/skills/index.md` |
+| 8 | Catalogue row — one row naming the skill with a plain-words when-to-load and a scope marker where one applies in `docs/skills/index.md`, and for a procedure its row in the procedures table | both | — | — | no description copied; the role calls are at or under § Budget | the rows in `docs/skills/index.md` |
 
 Steps 6 to 8 read this skill's own references; no second skill is loaded. A plain-skill run skips
 steps 5 and 6 and goes from 4 to 7. A failed gate sends the run back to the step that produced the
