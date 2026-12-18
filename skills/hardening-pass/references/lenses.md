@@ -134,7 +134,9 @@ where it has one, and that page is named as the lens's skill.
 
 Each reader receives: the lens and what it reads, the profile, the repository and its path, the
 resolved board project id, the domain line if the repository declares one, and the prior record's card
-titles and weight. It returns one block and nothing else:
+titles and weight. It returns one block and nothing else; the `axis-reader` contract tells it to
+reserve the last steps of its step budget for the block, and a deep profile's wider reading never
+overrides that rule.
 
 ```text
 Lens: <name>
@@ -157,8 +159,6 @@ inheriting yesterday's lines.
 - All readers of the profile's lens set go out in one batch.
 - A block with no `Not read:` line, or nothing at all, is dispatched once more; a second failure makes
   that lens `not read` in the report, with the reason, and the other lenses still file.
-- A reader that hits its 40-step ceiling returns its block early, with `Not read:` naming what it
-  dropped.
 - A session that cannot dispatch runs the lenses itself, as one context, and says so in the report.
 
 ## The reader's shell
