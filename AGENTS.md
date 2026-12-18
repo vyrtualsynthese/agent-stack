@@ -81,6 +81,20 @@ blocking the session. Do this without being asked.
 - Long but bounded work that is needed this turn → run it in the foreground with a time limit
   instead.
 
+## Scratch files: one private path per session
+
+`/tmp/opencode` is shared by every session on the host. A fixed file name there is a race: another
+session can overwrite it between the write and the read, and the reading step gets the other
+session's text. One session wrote its commit message to `/tmp/opencode/msg.txt` and ran
+`git commit --amend -F`; another session had overwritten the file a minute earlier, so the amend
+recorded the wrong message.
+
+- Write scratch files under `/tmp/opencode/$OPENCODE_SESSION_ID/`, or put the session id in the
+  file name, and create the directory first: `mkdir -p "/tmp/opencode/$OPENCODE_SESSION_ID"`.
+- The same applies to every file a later step reads back: a commit message passed to `git commit -F`,
+  a diff handed to a reviewer, a handover comment body, or intermediate output of a pipeline.
+- Never write a bare `/tmp/opencode/<name>` path, even when no other session appears to be running.
+
 ## When name resolution fails: park, do not route around
 
 A WSL resolver outage is a host fault, not something a session may patch for itself.
