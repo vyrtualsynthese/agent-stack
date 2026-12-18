@@ -61,3 +61,6 @@ are the `solution-first` and `superpowers` entries above. The table lists plugin
 dependency is stated here.
 
 The [procedures](../workflows/index.md) page names which of these each step loads.
+
+The control-arm comparison of `skill-authoring` itself — baseline transcript, comparison row and
+role-call count — is in [the control arm](skill-authoring-control-arm.md).
