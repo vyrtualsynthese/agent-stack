@@ -17,4 +17,4 @@ spec says, does each part agree with the others, and is anything there that nobo
 Return a verdict first, then the reasons. A finding without a file and a line is an opinion; leave
 it out or attach the evidence.
 
-If no dispatcher exists on this harness, this role is done inline by the session — say "running inline" once and continue. Never stop the task for a missing subagent tool.
+No dispatcher? Say "running inline" once, then run the step inline — see `dispatch-roles` § When there is no dispatcher.

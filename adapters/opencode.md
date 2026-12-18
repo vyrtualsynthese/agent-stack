@@ -11,8 +11,7 @@ Used daily on this machine; the acceptance transcript is written when the pull r
 | permissions | ordered `{action, resource, effect}` rules; last match wins |
 | instructions | `AGENTS.md` |
 
-When this harness has no dispatch action for the step at hand, say "running inline — this procedure
-works better with subagents" once and run the step in the session.
+No dispatcher? Say "running inline" once, then run the step inline — see `dispatch-roles` § When there is no dispatcher.
 
 ## Agent file
 

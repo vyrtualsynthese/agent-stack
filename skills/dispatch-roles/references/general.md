@@ -17,4 +17,4 @@ ambiguous, do the literal thing and say where the ambiguity was.
 Return what you changed, file by file, and the command whose output proves it. Keep the diff to the
 stated scope; do not refactor around it.
 
-If no dispatcher exists on this harness, this role is done inline by the session — say "running inline" once and continue. Never stop the task for a missing subagent tool.
+No dispatcher? Say "running inline" once, then run the step inline — see `dispatch-roles` § When there is no dispatcher.

@@ -74,6 +74,6 @@ If the harness has no dispatch action, say once:
 > running inline — this procedure works better with subagents
 
 Then do the step yourself in this session, keeping the order, the gates and the report. Signal,
-never stop. A role that is never dispatched still behaves: its own page repeats this fallback in one
+never stop. A role that is never dispatched still behaves: its own page points here in one
 line. When a step names a skill that is not installed here, the same rule applies — run the step on
 its prompt and say which skill was missing.

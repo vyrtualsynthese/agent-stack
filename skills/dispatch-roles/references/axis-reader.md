@@ -17,4 +17,4 @@ a body and a priority.
 
 You propose cards; you never create them and never change a card that exists.
 
-If no dispatcher exists on this harness, this role is done inline by the session — say "running inline" once and continue. Never stop the task for a missing subagent tool.
+No dispatcher? Say "running inline" once, then run the step inline — see `dispatch-roles` § When there is no dispatcher.

@@ -121,6 +121,14 @@ def board(projects):
                     if c["id"] == int(parts[1]):
                         return {"items": c.get("comments_raw", [])}
             return {"items": []}
+        if parts[0] == "tasks" and len(parts) == 2:
+            for p in projects.values():
+                for c in p["cards"]:
+                    if c["id"] == int(parts[1]):
+                        return c
+            raise AUDIT.client.BoardError(
+                "GET %s answered 404: task not found" % path
+            )
         assert parts[0] == "projects", path
         pid = int(parts[1])
         p = projects[pid]
@@ -772,6 +780,54 @@ class AuditMain(unittest.TestCase):
         with mock.patch.dict(os.environ, {"VIKUNJA_MCP_TOKEN": "test"}):
             code, out, err = self.run_main(["--all"], fetch=fetch)
         self.assertEqual(code, 0)
+
+    def test_project_run_does_not_read_other_projects_task_lists(self):
+        fetch = board(
+            {
+                7: {"title": "demo", "buckets": BUCKETS, "cards": [raw()]},
+                8: {
+                    "title": "other",
+                    "buckets": BUCKETS,
+                    "cards": [raw(id=20, priority=0)],
+                },
+            }
+        )
+        seen = []
+
+        def spy(path):
+            seen.append(path)
+            return fetch(path)
+
+        with mock.patch.dict(os.environ, {"VIKUNJA_MCP_TOKEN": "test"}):
+            code, out, err = self.run_main(["--project", "7"], fetch=spy)
+        self.assertEqual(code, 0)
+        self.assertFalse(
+            [path for path in seen if path.startswith("/projects/8")],
+            "a --project run read another project's board or tasks",
+        )
+        self.assertFalse(
+            [path for path in seen if path.startswith("/projects/7/tasks") or path.startswith("/projects/8/tasks")]
+        )
+
+    def test_markdown_read_does_not_page_the_done_column(self):
+        cards = [raw(id=100 + n, bucket_id=205) for n in range(101)]
+        cards.append(raw(id=1, bucket_id=202))
+        fetch = board({7: {"title": "demo", "buckets": BUCKETS, "cards": cards}})
+        seen = []
+
+        def spy(path):
+            seen.append(path)
+            return fetch(path)
+
+        with mock.patch.dict(os.environ, {"VIKUNJA_MCP_TOKEN": "test"}):
+            code, out, err = self.run_main(["--project", "7"], fetch=spy)
+        self.assertEqual(code, 0)
+        markdown_pages = [
+            path
+            for path in seen
+            if "format=markdown" in path and "page=2" in path
+        ]
+        self.assertEqual(markdown_pages, [])
 
     def test_task_reads_only_its_own_comments_and_filters_findings(self):
         clean = "Handover\nPR: none\nCards: none"

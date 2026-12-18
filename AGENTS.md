@@ -142,31 +142,11 @@ stalls, the board's host, `api.github.com` and every other lookup fail together.
   that is the whole escalation ladder, and nothing else writes. The model,
   price and wallet behind each lane are in the instance's agent configuration.
 
-- A security audit sizes the run before it dispatches a subagent: quote the
-  profile (`quick`, `standard` or `deep`), the scope and the maximum agent calls
-  in the reply before the first hunter — a subagent assigned one slice of the
-  audit. That maximum is the budget, it is never exceeded, and a budget that
-  cannot fund the reconnaissance calls, the critics and at least one verifier
-  launches nothing — record the run incomplete and say no audit ran.
-
-- A full security audit's record is never published: it stays in its output
-  directory, outside the audited target and outside `docs/`. The instance's docs site only
-  says how to ask the operator for a copy. This is the instance's publishing
-  policy, not the upstream skill's line, which is why it lives here now that the
-  skill is a clone `config` records and pins outside its tree.
-
-- A security pass keeps its judgment in the session and sends its reading to
-  `auditor`: one diff, or a bounded set of paths when there is no diff. It is
-  not a hunter and owns no ledger unit (one line of the coverage plan that names
-  what gets reviewed), and it has no shell, so it cannot run `git diff` — paste
-  the diff or name the paths. Its call counts against the audit budget like any
-  other: the reserves are funded first, and a maximum that cannot fund the
-  reserved calls and one `auditor` call launches nothing, so the session reads
-  the diff itself. It runs before Phase 1 (the reconnaissance step) and returns
-  four parts — Surfaces, Controls, Candidates, Not read — and nothing else, so
-  the tree is not read a second time into the session. The four-part shape is in
-  `skills/dispatch-roles/references/auditor.md`; the profiles and the budget's
-  arithmetic belong to the `security-audit` dependency.
+- A full security audit's record is never published: it stays in its output directory, outside the
+  audited target and outside `docs/`. The instance's docs site only says how to ask the operator for
+  a copy. The profiles, the budget arithmetic and the shape of a security pass belong to the
+  `security-audit` dependency, which owns every security reading; the shape of a pass that sends its
+  reading to `auditor` is in `skills/dispatch-roles/references/auditor.md`.
 
 ## Reading files: locate first, then read the range
 

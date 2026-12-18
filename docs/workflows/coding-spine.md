@@ -14,9 +14,9 @@ build it test-first, review it, read it for security, verify it, finish the bran
 step here belongs to superpowers and the security reading to `security-audit`; this page only says
 the order and who does what.
 
-> **Capability check.** Dispatch a role when this harness has one. When it does not, say once
-> "running inline — this procedure works better with subagents", then do each step yourself in this
-> session, keeping the order, the gates and the report.
+> **Capability check.** Dispatch a role when this harness has one. No dispatcher? Say
+> "running inline" once, then run the step inline — see `dispatch-roles` § When there is no
+> dispatcher.
 
 ## Steps
 

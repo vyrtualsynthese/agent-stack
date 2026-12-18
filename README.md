@@ -82,8 +82,8 @@ reference. Never copy the body — two copies mean one is stale and nobody knows
 **No nesting.** OpenCode and Gemini CLI both refuse to let a subagent start another one, so a
 procedure never nests. The session that runs the procedure does every dispatch.
 
-**When there is no dispatcher.** Say once, *running inline — this procedure works better with
-subagents*, then do the step in the session. Signal, never stop.
+**When there is no dispatcher.** No dispatcher? Say "running inline" once, then run the step
+inline — see `dispatch-roles` § When there is no dispatcher. Signal, never stop.
 
 **The invariants a reviewer checks.** Every role reference is complete and leaf-only, every agent file
 is a pointer rather than a copy, every adapter page carries its fact table, no shared skill names a

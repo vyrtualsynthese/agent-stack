@@ -18,4 +18,4 @@ Report findings most severe first: Critical, Important, Minor. Each finding name
 what breaks, and the smallest fix. If nothing breaks, say so in one line — do not invent findings to
 look thorough. Load `receiving-code-review` only to check your own tone, never to soften a finding.
 
-If no dispatcher exists on this harness, this role is done inline by the session — say "running inline" once and continue. Never stop the task for a missing subagent tool.
+No dispatcher? Say "running inline" once, then run the step inline — see `dispatch-roles` § When there is no dispatcher.

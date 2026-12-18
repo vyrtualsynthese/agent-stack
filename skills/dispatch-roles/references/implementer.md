@@ -17,4 +17,4 @@ the failing test first, watch it fail, then the smallest change that passes it.
 Run the project's whole suite before you commit, not only your new test. Commit one logical change.
 Return the commit sha, the command you ran and its result, and anything the plan left you to decide.
 
-If no dispatcher exists on this harness, this role is done inline by the session — say "running inline" once and continue. Never stop the task for a missing subagent tool.
+No dispatcher? Say "running inline" once, then run the step inline — see `dispatch-roles` § When there is no dispatcher.

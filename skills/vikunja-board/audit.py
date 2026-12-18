@@ -898,21 +898,6 @@ def apply_waivers(
     return active, waived, stale
 
 
-def _all_tasks(fetch: Fetcher, project_id: int) -> List[Dict[str, Any]]:
-    path = "/projects/%d/tasks?per_page=1000" % project_id
-    data = fetch(path)
-    cards = pager.items(data)
-    total = int((data or {}).get("total") or len(cards))
-    page = 2
-    while len(cards) < total:
-        chunk = pager.items(fetch(path + "&page=%d" % page))
-        if not chunk:
-            break
-        cards.extend(chunk)
-        page += 1
-    return cards
-
-
 def _kanban_view(fetch: Fetcher, project_id: int) -> Optional[Dict[str, Any]]:
     for view in pager.items(fetch("/projects/%d/views" % project_id)):
         if view.get("view_kind") == "kanban":
@@ -934,7 +919,7 @@ def _wants_comments(card: Dict[str, Any]) -> bool:
     return card["bucket"] == "Done" and card["done_at"][:10] > CHANGE_DATE
 
 
-def _load_project(fetch: Fetcher, project: Dict[str, Any], task_count: int) -> tuple:
+def _load_project(fetch: Fetcher, project: Dict[str, Any]) -> tuple:
     """The board view of one project: its project dict and normalized cards.
 
     `GET …/buckets/tasks` answers buckets, each carrying its own `tasks`; a
@@ -952,10 +937,18 @@ def _load_project(fetch: Fetcher, project: Dict[str, Any], task_count: int) -> t
         board = pager.board_pages(fetch, path)
         # The same board again as Markdown, keyed by card: check 10's budget is
         # counted on the text the operator edits, and the default read is HTML.
+        # Only the open columns need it, so a long `Done` column is not paged
+        # twice (card #1433): `wanted` stops once the open buckets are complete.
+        open_bucket_ids = [
+            b["id"] for b in buckets if b["title"] in OPEN_COLUMNS
+        ]
         markdown: Dict[int, str] = {}
-        for bucket in pager.board_pages(fetch, path + "?format=markdown"):
-            for raw in bucket.get("tasks") or []:
-                markdown[int(raw["id"])] = raw.get("description") or ""
+        if open_bucket_ids:
+            for bucket in pager.board_pages(
+                fetch, path + "?format=markdown", wanted=open_bucket_ids
+            ):
+                for raw in bucket.get("tasks") or []:
+                    markdown[int(raw["id"])] = raw.get("description") or ""
         for bucket in board:
             for raw in bucket.get("tasks") or []:
                 cards.append(normalize_task(raw, titles, markdown.get(int(raw["id"]))))
@@ -963,7 +956,7 @@ def _load_project(fetch: Fetcher, project: Dict[str, Any], task_count: int) -> t
         "id": project["id"],
         "title": project["title"],
         "bucket_titles": [b["title"] for b in buckets],
-        "task_count": task_count,
+        "task_count": len(cards),
     }
     described["done_bucket"] = next(
         (b["id"] for b in buckets if b["title"] == DONE_BUCKET), 0
@@ -1041,11 +1034,6 @@ def _run(argv: Optional[Iterable[str]] = None, fetch: Optional[Fetcher] = None) 
     fetch = fetch or client.Api().get
 
     projects = pager.items(fetch("/projects"))
-    tasks_by_project = {}
-    for project in projects:
-        tasks_by_project[project["id"]] = _all_tasks(fetch, project["id"])
-    instance_ids = {t["id"] for tasks in tasks_by_project.values() for t in tasks}
-
     boards = [p for p in projects if not p.get("is_archived")]
     if args.all:
         targets = [
@@ -1057,12 +1045,10 @@ def _run(argv: Optional[Iterable[str]] = None, fetch: Optional[Fetcher] = None) 
             print("no board project named %r" % target, file=sys.stderr)
             return 2
 
-    found: List[Finding] = []
+    loaded: List[tuple] = []
     seen_task_ids = set()
     for project in targets:
-        described, cards = _load_project(
-            fetch, project, len(tasks_by_project[project["id"]])
-        )
+        described, cards = _load_project(fetch, project)
         for card in cards:
             seen_task_ids.add(card["id"])
             # A per-card run judges one card, so only that card's comments are
@@ -1072,12 +1058,44 @@ def _run(argv: Optional[Iterable[str]] = None, fetch: Optional[Fetcher] = None) 
                 continue
             if _wants_comments(card):
                 card["comments"] = pager.items(fetch("/tasks/%d/comments" % card["id"]))
+        loaded.append((described, cards))
+
+    if args.task is not None and args.task not in seen_task_ids:
+        print("no card #%d in that project" % args.task, file=sys.stderr)
+        return 2
+
+    # Check 5 and 8 ask whether a `/tasks/<id>` link resolves. The target
+    # board supplies its own ids; a link outside it is resolved one card at a
+    # time instead of loading every project's task list in a `--project` run
+    # (card #1433).
+    instance_ids = set(seen_task_ids)
+    referenced = set()
+    for _, cards in loaded:
+        for card in cards:
+            if card["bucket"] != "Done":
+                referenced.update(
+                    int(value) for value in TASK_LINK.findall(card["description"])
+                )
+            if card["bucket"] == "Validation" and is_task(card):
+                for comment in card["comments"]:
+                    referenced.update(
+                        int(value)
+                        for value in TASK_LINK.findall(comment.get("comment", ""))
+                    )
+    for task_id in sorted(referenced - instance_ids):
+        try:
+            fetch("/tasks/%d" % task_id)
+        except client.BoardError as error:
+            if "404" in str(error):
+                continue
+            raise
+        instance_ids.add(task_id)
+
+    found: List[Finding] = []
+    for described, cards in loaded:
         found.extend(findings(cards, described, instance_ids))
 
     if args.task is not None:
-        if args.task not in seen_task_ids:
-            print("no card #%d in that project" % args.task, file=sys.stderr)
-            return 2
         # Project-level findings (task id 0) belong to every card's verdict: a
         # board whose columns are not the contract six is a defect the audit
         # exists to refuse, and dropping it would pass a per-card move the
