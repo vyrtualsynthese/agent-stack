@@ -1,5 +1,5 @@
 ---
-name: GitHub Remote
+name: github-remote
 description: Use when reading or writing GitHub from a session — a file, commit, branch or pull request that is not in the local checkout, opening or updating a pull request, reading its diff or checks, or a workflow run and its logs
 ---
 

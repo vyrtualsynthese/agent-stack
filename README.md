@@ -37,9 +37,19 @@ harness, follow that harness's page under `adapters/`.
 `vX.Y.Z`. The instance moves its pin deliberately, one tag at a time. This repository has no
 `develop` branch.
 
-**No test command.** This repository ships Markdown and nothing to run it. The invariants below are a
-review checklist, and the instance that consumes the tree checks the facts it depends on in its own
-suite.
+**Test and lint.** Run the offline suite, lint the audit with ruff, and check that the audit's help
+exits 0:
+
+```bash
+python3 -m unittest discover -s tests -v
+uvx ruff@0.14.5 check skills/vikunja-board/audit.py
+python3 skills/vikunja-board/audit.py --help > /dev/null
+```
+
+The suite covers `audit.py`'s 18 checks from fixtures under `tests/fixtures/board/` with no
+network, and the invariants below. CI runs the same three checks on every pull request and push to
+`main`; the instance that consumes this tree still checks the instance facts it depends on in its
+own suite.
 
 ### Dependencies
 

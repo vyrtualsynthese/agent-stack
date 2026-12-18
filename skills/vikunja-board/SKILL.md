@@ -1,5 +1,5 @@
 ---
-name: Vikunja Board
+name: vikunja-board
 description: Use when reading or writing the Vikunja task board — listing cards, filing a task, moving it between columns, changing its fields, relating it, labelling it, freezing or thawing it, gating it on a condition it waits to be re-checked, handing it over, ordering it, or running its audit — through the REST API, and when a call answers 405, 422 or "unexpected additional properties", or a Markdown description or comment landed as literal text
 ---
 

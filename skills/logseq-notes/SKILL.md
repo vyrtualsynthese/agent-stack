@@ -1,5 +1,5 @@
 ---
-name: Logseq Notes
+name: logseq-notes
 description: Use when the user asks you to check their Logseq notes for project context, past decisions, trade-offs, or background on the task at hand
 ---
 
