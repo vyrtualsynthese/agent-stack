@@ -25,7 +25,7 @@ evidence.
 | dev | DRY, KISS and modularity, read in churn order; a measured optimisation | none — evidence below |
 | documentation | every page under `docs/` against the `documentation` skill | `documentation` |
 | security | exposure, auth gates, secrets, workflow permissions, unpinned actions | `security-audit`, and `references/posture.md` |
-| observability | metrics, logs, dashboards, alert rules, what is watched and what is not | `observability-and-alerting` |
+| observability | metrics, logs, dashboards, alert rules, what is watched and what is not | `observability-and-alerting`, or none — evidence below where the repository does not load it |
 | maintenance | whether a part the repository maintains itself should be adopted instead | `solution-first` |
 
 The board's own reading is the triage step, not a lens. It runs before these and it runs again as the
@@ -45,19 +45,33 @@ the two paths, or the file and its second reason to change.
 **Dev** ranks the product files by churn and reads them in that order. A small flaw in a file edited
 weekly costs more than a large one nobody opens.
 
+The product takes the formats the repository actually ships, chosen per repository and named in the
+report: a code repository's product is its source files, while a skill library's product is its
+Markdown skill bodies. Set the filter to those product paths and formats, keeping tests, docs and
+dot-files out.
+
 ```bash
+# A Markdown skill library: each skill's SKILL.md body under skills/.
 product() {
-  grep -Ev '(^|/)(tests?|docs)/|(^|/)test_' \
-    | grep -Ev '\.(md|json|ya?ml|txt|toml|lock|cfg|ini|patch|png|svg|jpg|jpeg|gif|ico|woff2?|ttf|pdf)$|(^|/)\.'
+  grep -E '^skills/[^/]*/SKILL\.md$'
 }
+
+# A code repository: source files, never prose or config.
+# product() {
+#   grep -Ev '(^|/)(tests?|docs)/|(^|/)test_' \
+#     | grep -Ev '\.(md|json|ya?ml|txt|toml|lock|cfg|ini|patch|png|svg|jpg|jpeg|gif|ico|woff2?|ttf|pdf)$|(^|/)\.'
+# }
+
 git log --since=6-months --name-only --format= --diff-filter=d \
   | product | sort | uniq -c | sort -rn \
   | while read -r n f; do [ -f "$f" ] && echo "$n $f"; done | head -10
 ```
 
-Then `uvx ruff@0.14.5 check --select C901,PLR0915,ARG,SIM,ERA <the paths, most churn first>`. The `ARG`
-hits in tests are unused arguments on stubs, not findings. A measured optimisation carries the number,
-the thing it is compared to, and where the comparison comes from.
+Then, where the repository has Python, run
+`uvx ruff@0.14.5 check --select C901,PLR0915,ARG,SIM,ERA <the paths, most churn first>`. Where it
+has none, skip it and record `Not read: uvx ruff — no Python in the tree`. The `ARG` hits in tests
+are unused arguments on stubs, not findings. A measured optimisation carries the number, the thing
+it is compared to, and where the comparison comes from.
 
 ## Per-lens detail
 
@@ -65,6 +79,11 @@ the thing it is compared to, and where the comparison comes from.
 the repository, its exposure surface and the linked resources; full audit mode only when the operator
 asks. Its findings become cards here; the findings file is not the deliverable. The 18-line posture
 list in `references/posture.md` comes first.
+
+**Observability** loads `observability-and-alerting` where the repository has it — the instance
+installs that skill only in the `homelab` project. Elsewhere the lens owns none: read the
+repository's metrics, logs, dashboards and alert rules directly, name the evidence, and record
+`Not read:` for any part it could not see.
 
 **Documentation** reads every page under `docs/` the way the skill reads them, read-only, and gives
 four finding types: the wrong kind (the banner's `Kind:` does not match the reader's question), the
@@ -145,10 +164,10 @@ inheriting yesterday's lines.
 ## The reader's shell
 
 `axis-reader` keeps `shell` because every lens runs commands: `git` for the churn and the history,
-`uvx ruff` for the structure, `audit.py` for the board, `check_docs_staleness.py` for the pages. The
-lane is read-only by its brief and by the tools denied around it — `edit`, `subagent`, the board, the
-harness and the cluster MCP servers — not by its command line. A tool shell runs with the session's
-authority. That is accepted rather than fenced, and
+`uvx ruff` where the repository has Python, `audit.py` for the board, `check_docs_staleness.py` for
+the pages. The lane is read-only by its brief and by the tools denied around it — `edit`, `subagent`,
+the board, the harness and the cluster MCP servers — not by its command line. A tool shell runs with
+the session's authority. That is accepted rather than fenced, and
 [the handbook's decision](https://github.com/vyrtualsynthese/handbook/blob/main/docs/decisions/2026-12-01-agent-shells-are-admin.md)
 says so. The reader writes nothing because the brief says so and the session files every card: a
 proposal that arrives as a filed card is a failed reading.

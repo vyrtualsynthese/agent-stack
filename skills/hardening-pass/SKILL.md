@@ -214,8 +214,9 @@ stop before the ceiling, file what is in hand before stopping.
 
 **The weight.** Four numbers go in the closing report and the memory record, so the next pass compares
 instead of starting from nothing. `product` is the filter the dev lens defines in `references/lenses.md`:
-the tracked files a library could replace, not the tests or the `docs/` pages. Define it in the same shell
-before the two commands — without it both answer a zero line and exit 0, which is a weight nobody took:
+the tracked files the repository's product takes, in the paths and format chosen for it, not the
+tests or the `docs/` pages. Define it in the same shell before the two commands — without it both
+answer a zero line and exit 0, which is a weight nobody took:
 
 ```bash
 git ls-files | product | xargs wc -l 2>/dev/null | tail -1
@@ -246,10 +247,11 @@ repository, the card ids filed and changed, the weight, the card ids triaged, an
 skipped, tagged `hardening-pass` and the repository name. The next pass reads that record first, so a
 pass that leaves none is the reason December re-files June.
 
-The report's first line names the profile, and it carries counts per priority, the four weight numbers,
-the card titles, the triage ledger (card id, verdict, action), each audit finding and its card, the
-lenses read and those not read with the reason, the cards the triage reviewer dropped with its reason,
-what you deliberately skipped, and the existing cards you cited instead of duplicating. It also carries
+The report's first line names the profile, and it carries counts per priority, the four weight
+numbers, the product format chosen for the churn filter, the card titles, the triage ledger (card id,
+verdict, action), each audit finding and its card, the lenses read and those not read with the
+reason, the cards the triage reviewer dropped with its reason, what you deliberately skipped, and the
+existing cards you cited instead of duplicating. It also carries
 the second read: one line per card at priority 5 or 3, `re-read — confirm`,
 `re-read — rejected, <what changed>` or `not re-read — <why>`, and one line naming the cards at
 priority 2 or 1 that were not re-read because severity does not fund it.
