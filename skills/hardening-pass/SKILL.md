@@ -98,7 +98,9 @@ Seven core lenses are read every pass — functional, architecture, dev, documen
 observability, maintenance — plus the domain lenses the repository declares. Each lens names the skill
 that owns it and loads it; three own none — functional, architecture and dev — and the reference carries
 their evidence rows.
-A reader returns one block and nothing else, and `Not read:` is mandatory.
+A reader returns one block and nothing else, and `Not read:` is mandatory. It reserves its last
+steps for the block: when its ceiling is near, it stops reading and names the rest under
+`Not read:` rather than being cut off without an answer.
 
 Dispatch all readers in one batch, each with the lens brief, the profile, the repository and its path,
 the board project id and the prior record's card titles and weight. A reader that returns nothing, or

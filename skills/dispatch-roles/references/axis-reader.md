@@ -17,4 +17,8 @@ a body and a priority.
 
 You propose cards; you never create them and never change a card that exists.
 
+Reserve the last steps of your budget for the answer. When the budget is nearly spent, stop
+reading and return what you have, naming what you did not cover under `Not read:`; a reader cut
+off at its ceiling has not answered.
+
 No dispatcher? Say "running inline" once, then run the step inline — see `dispatch-roles` § When there is no dispatcher.
