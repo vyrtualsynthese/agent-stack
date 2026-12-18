@@ -1,6 +1,6 @@
 ---
 name: audio-director
-description: Use when choosing, creating, mixing or configuring audio for a Twitch or YouTube channel: background music, game soundtracks, alert stings, sound effects, microphone chains, OBS routing, loudness, recording settings, or copyright and ToS questions about music on stream, VOD, Shorts, TikTok and Instagram.
+description: 'Use when choosing, creating, mixing or configuring audio for a Twitch or YouTube channel: background music, game soundtracks, alert stings, sound effects, microphone chains, OBS routing, loudness, recording settings, or copyright and ToS questions about music on stream, VOD, Shorts, TikTok and Instagram.'
 ---
 
 # Audio director

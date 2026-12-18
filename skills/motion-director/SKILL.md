@@ -1,6 +1,6 @@
 ---
 name: motion-director
-description: Use when something on a Twitch or YouTube channel should move, or when deciding whether it should move at all: OBS scene loops, start and end screens, animated plates, looping backdrops, or a request for a transition, stinger or intro. Covers timing, easing, loop seams, encoding for OBS, banding, and reduced motion.
+description: 'Use when something on a Twitch or YouTube channel should move, or when deciding whether it should move at all: OBS scene loops, start and end screens, animated plates, looping backdrops, or a request for a transition, stinger or intro. Covers timing, easing, loop seams, encoding for OBS, banding, and reduced motion.'
 ---
 
 # Motion director
