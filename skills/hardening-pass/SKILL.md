@@ -56,7 +56,12 @@ git -C <repo> ls-files | wc -l
 git -C <repo> status --short
 git -C <repo> log --oneline -1
 git -C <repo> rev-parse --short origin/main
+git -C <repo> submodule status
 ```
+
+The `submodule status` line is the preflight for the checks: a line beginning `-` is an
+uninitialised submodule, so initialise it with `git -C <repo> submodule update --init` before
+trusting any check failure. An empty vendored tree is not the edit.
 
 A checkout behind its remote is a finding in its own right (Low), and the tree in front of you is not
 the application: read the remote with the GitHub MCP, and never quote code the remote no longer has.
@@ -101,11 +106,13 @@ their evidence rows.
 A reader returns one block and nothing else, and `Not read:` is mandatory, even when it stops at
 its step budget.
 
-Dispatch all readers in one batch, each with the lens brief, the profile, the repository and its path,
-the board project id and the prior record's card titles and weight. A reader that returns nothing, or
-no `Not read:` line, is dispatched once more; a second failure makes that lens `not read` in the
-report, and the other lenses still file. A session that cannot dispatch runs the lenses itself, as one
-context, and says so.
+Dispatch one reader as a probe first, then the rest of the lens set in one batch, each with the lens
+brief, the profile, the repository and its path, the board project id and the prior record's card
+titles and weight. A reader that returns nothing, or no `Not read:` line, is dispatched once more; a
+second bad block makes that lens `not read` in the report, and the other lenses still file. When the
+probe comes back cancelled or fails to start — dispatch is unavailable, not a reader with a bad
+block — do not spend the batch on retries: run the remaining lenses in this session, as one context,
+load the skill each lens names before reading that lens, and say so in the report.
 
 **The pass weighs the repository and stores the weight** in §8's block; the maintenance lens consumes
 it. Every lens passes through `solution-first` before it files a card that builds or replaces
@@ -235,8 +242,11 @@ much. A pass whose prior record carries no weight says it is the first to weigh.
 
 The report carries the posture list: one line per Scorecard check, each `present`, `gap` or
 `not applicable` with its evidence or reason, and the card covering every `gap`. The security lens
-returns those lines as its `Posture:` block from `references/posture.md`, and the report copies them
-unchanged. A check the pass did not answer is a check it did not read.
+answers every line fresh in this pass and returns them as its `Posture:` block from
+`references/posture.md`, and the report copies that block unchanged. Remote settings — branch
+protection, review rules, workflow permissions — are re-read in the same pass with the GitHub access
+§2 uses; a line from a previous pass or an earlier error is never inherited. A check the pass did not
+answer is a check it did not read.
 
 Run `python3 ~/.opencode/skills/vikunja-board/audit.py --project <id>` again after filing — check 11 is
 a card's place in the column, and the handover gate refuses a card the audit flags. Name every finding

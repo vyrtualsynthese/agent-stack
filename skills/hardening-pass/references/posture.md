@@ -2,6 +2,11 @@
 
 Read this when you are the security lens, or when the report needs the posture list.
 
+**A posture line is read in this pass, never inherited.** Read the remote settings — branch
+protection, review rules, workflow permissions — again with the GitHub access §2 uses. A line copied
+from a previous pass, a prior report or yesterday's error is not evidence; every line is answered
+fresh before the vulnerability reading.
+
 **The posture list comes first.** Before the vulnerability reading, answer one line for every check
 OpenSSF Scorecard publishes — 18 on 2026-12-02, and
 [the published page](https://scorecard.dev/#the-checks) wins if it changes. Scorecard is a published
