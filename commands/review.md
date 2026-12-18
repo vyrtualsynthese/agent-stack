@@ -4,7 +4,7 @@ description: Review this branch against origin/develop, or origin/main where the
 
 Review the work on this branch. Target: $ARGUMENTS — empty means the branch's own range
 `git merge-base origin/develop HEAD`..`HEAD` (`origin/main` where the remote has no `develop`, as in
-the `handbook` and this stack — § Git workflow); a pull request number, a path or a commit range
+the `handbook` and `agent-stack` — § Git workflow); a pull request number, a path or a commit range
 narrows it to that.
 
 Follow the `requesting-code-review` skill (superpowers', a dependency of this stack). The branch

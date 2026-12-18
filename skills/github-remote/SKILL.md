@@ -105,7 +105,7 @@ create_pull_request({ owner, repo, head: "<branch>", base: "<integration branch>
 ```
 
 `base` is the repository's integration branch: `develop` normally, `main` where the remote has none,
-as this stack's own and the `handbook` do.
+as `agent-stack` and the `handbook` do.
 
 Mark it ready or close it:
 

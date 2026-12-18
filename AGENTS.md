@@ -247,7 +247,7 @@ own stylesheet do not call it.
   through pull requests. The exception is the `handbook`, whose pull requests target `main` —
   § Documentation has it.
 - A feature branch goes to a pull request against `develop`, then a release PR from `develop` to
-  `main`. A repository whose remote has no `develop` — this stack's own is one — creates its feature
+  `main`. A repository whose remote has no `develop` — `agent-stack` is one — creates its feature
   branches from `main` and opens them there; the integration branch is absent, not renamed, and
   `main` is never pushed to directly either.
 - `git` owns fetch, rebase, push, delete and tag; the GitHub MCP reads at a ref and drives pull
@@ -256,7 +256,7 @@ own stylesheet do not call it.
 - Never write the token to a file or to git config, and never change `origin`, `~/.ssh/config` or
   `core.sshCommand`: that setup is the operator's.
 - Handover, from the worktree: fetch, rebase onto the repository's integration branch —
-  `origin/develop`, or `origin/main` where the remote has none, as this stack's own and the
+  `origin/develop`, or `origin/main` where the remote has none, as `agent-stack` and the
   `handbook` do — run the full suite, push, open the pull request against that branch. Never
   `git checkout develop` in a worktree and never `git merge` a feature branch. The missing-branch
   recovery and the release are the instance's own procedure. The rebase
