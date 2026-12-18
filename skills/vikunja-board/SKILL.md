@@ -40,6 +40,7 @@ operator's identity.
 | the board, or one column | `GET /projects/{p}/views/{v}/buckets/tasks?page=N` — 100 tasks a column per page |
 | move a task | `PUT /projects/{p}/views/{v}/buckets/{col}/tasks` `{"task_id": N}` |
 | comment on a card | `POST /tasks/{id}/comments?format=markdown` `{"comment": "…"}` — the format is required when the text carries Markdown, as the handover links do |
+| delete a comment | `DELETE /tasks/{id}/comments/{comment}` → 204, empty body |
 | change title, priority or progress | `PATCH /tasks/{id}` with `Content-Type: application/merge-patch+json` |
 | rewrite a description, fields kept | `PATCH /tasks/{id}` with `Content-Type: application/merge-patch+json` and `X-Vikunja-Format: markdown`, body `{"description": "…"}` |
 | attach a label, or detach one | `POST /tasks/{id}/labels` `{"label_id": N}` / `DELETE /tasks/{id}/labels/{label}` |
@@ -49,8 +50,8 @@ operator's identity.
 | check a card or a board | `python3 ~/.opencode/skills/vikunja-board/audit.py` |
 
 The recipes below are the calls in full. A job the recipes do not cover — freezing, thawing, editing
-or deleting one comment, a card's trip to the trash, a new project's view and buckets — is spelled out
-in the section that names it, and the instance serves its own spec at `/api/v2/openapi.json`.
+one comment, a card's trip to the trash, a new project's view and buckets — is spelled out in the
+section that names it, and the instance serves its own spec at `/api/v2/openapi.json`.
 
 **A card whose blocker sits in `Idea` is split, not waited on.** Create the dependent slice in `Idea`
 with its own `blocked` relation, then `DELETE /tasks/{original}/relations/blocked/{idea}` and
@@ -245,8 +246,13 @@ card then carries the three facts the contract names, and a reminder that brings
 `start_date` and `reminders` by sending `null` for each, and a comment `Unfrozen — <what changed>.`. The relation stays if it is
 still true, and the assignee stays: the card is the operator's decision.
 
-**Handing over.** Comment the four facts with `POST /tasks/{id}/comments?format=markdown` (the card
-and PR links are Markdown), move the card to `Validation`, then set `percent_done` to 1.0 with a
+**Handing over.** Write the comment body in the session's own worktree — under
+`.superpowers/sdd/<plan>/` when a plan owns the work — and never a host-wide path such as
+`/tmp/opencode`, which every session on the host shares and another session can overwrite between
+writing and posting. Post the four facts from that file with
+`POST /tasks/{id}/comments?format=markdown` (the card and PR links are Markdown); if the comment
+lands on the wrong card, remove it with `DELETE /tasks/{id}/comments/{comment}`, which answers 204
+with an empty body. Then move the card to `Validation`, and set `percent_done` to 1.0 with a
 `PATCH`:
 
 ```text
