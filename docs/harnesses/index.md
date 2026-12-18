@@ -1,8 +1,10 @@
 # Harnesses
 
-How each coding agent is supported. The facts — paths, dispatch action, permission grammar, agent
-file template and install — live in `adapters/<harness>.md` at the root of this repository; the
-adapter page is the authority and this table only points at it. This page is read on GitHub; the
+How each coding agent is supported. This is the one table of harnesses, their tier and whether the
+acceptance run has happened here, and the tiers are defined once below; `adapters/README.md` points
+here for the table and repeats only the acceptance-run column. The facts — paths, dispatch action,
+permission grammar, agent file template and install — live in `adapters/<harness>.md` at the root of
+this repository, and the adapter page is the authority for them. This page is read on GitHub; the
 page column cites each adapter page by its repository path.
 
 | harness | tier | proven here | page |

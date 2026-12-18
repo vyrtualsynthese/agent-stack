@@ -22,9 +22,9 @@ configuration — is not here; the `config` repository owns it and installs this
 with a flow graph. [`docs/harnesses/index.md`](docs/harnesses/index.md) says which agents are
 supported, at what tier, and which have actually been run here.
 
-**Tier, in one line.** Tier 1 is a pointer file, an adapter page and an acceptance test; tier 2 is an
-adapter page and inline mode; tier 3 is the skills and inline mode. "Proven here" is a separate
-column, because a harness can be supported before anyone has run the test on it.
+**Tier.** The levels, and the one table of which harness sits at which, are defined in
+[`docs/harnesses/index.md`](docs/harnesses/index.md). "Proven here" is a separate column there,
+because a harness can be supported before anyone has run the test on it.
 
 **Install.** `config` owns the instance: it pins this repository at a tag in
 `config/vendor/agent-stack`, links the shareable files into its own `opencode/` directory, and
