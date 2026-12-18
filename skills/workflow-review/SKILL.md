@@ -40,7 +40,8 @@ finding to fill the page.
 ## File and report
 
 For each kept group, search the owning repository's project on the board for an existing card
-first, and file a `task` card with the `vikunja-board` recipe only when none matches: the finding,
-the sessions it was seen in, and what would be shorter or different. The card belongs to the
-project whose skill, agent or rule is named. Report the groups and the cards, or say that nothing
-repeated.
+first, and update that card when one matches or file a `task` card with the `vikunja-board` recipe
+when none does: the finding, the sessions it was seen in, and what would be shorter or different.
+File it in `Backlog` when the work is already clear and in `Idea` when it still needs refinement.
+The card belongs to the project whose skill, agent or rule is named, even when that is another
+project's board. Report the groups and the cards, or say that nothing repeated.

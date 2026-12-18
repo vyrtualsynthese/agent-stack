@@ -158,9 +158,12 @@ Three questions, asked by the session, at the handover rather than after the mer
 >
 > What would you do differently next time, even if nothing went wrong?
 
-"Nothing" is a complete answer to any of them, and the usual one. A card is filed in `Backlog`, in
-the right project, only when an answer is something. The session does not invent a finding to fill
-the space: a board of speculative cards costs more attention than the next session has.
+"Nothing" is a complete answer to any of them, and the usual one. When an answer offers an
+improvement, the session files a `task` card in the project that owns the rule, skill, agent or
+tool it names, even when that is another project's board, and updates an existing matching card
+there instead of filing a second. It files the card in `Backlog` when the work is clear, and in
+`Idea` when it still needs refinement. The session does not invent a finding to fill the space: a
+board of speculative cards costs more attention than the next session has.
 
 The handover comment that carries the PR and card links also carries one `Improvements:` line, in
 the shapes `vikunja-board` gives: the observation of what stood out, then one concrete solution or

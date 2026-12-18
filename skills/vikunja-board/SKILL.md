@@ -325,10 +325,12 @@ Improvements: none — no step stood out, no improvement to offer
 
 The left of the dash states what stood out, in the session's short estimate; the right states the
 offer: the rule, script, skill, agent or tool to change and how, or the way the operator could
-phrase the prompt next time. It is an offer in the comment, not
-a card the session files on its own; `none —` stays the honest answer when nothing stood out, and
-the session invents no offer to fill the space. Like the `Security:` and `Observability:` lines, it
-is convention only: `audit.py` and the board gate do not require it.
+phrase the prompt next time. The session also files that offer as a `task` card in the project that
+owns it, even another project's board, and updates an existing matching card there instead of
+filing a second: `Backlog` when the work is clear, `Idea` when it still needs refinement. `none —`
+stays the honest answer when nothing stood out, and the session invents no offer to fill the space.
+Like the `Security:` and `Observability:` lines, it is convention only: `audit.py` and the board
+gate do not require it.
 
 **A project is not a board.** A new repository gets a project on its first card, and the project needs
 its view and buckets or the card shows only in a default list. `POST /projects` already creates the
