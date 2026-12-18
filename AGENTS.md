@@ -86,7 +86,7 @@ stalls, the board's host, `api.github.com` and every other lookup fail together.
   set `percent_done` to 0.5, and leave the card in `Doing`. The operator fixes the host and a new
   session resumes from the card.
 - The manual hardening steps (pin the home DNS, `generateResolvConf = false`) and the doctor's `dns:`
-  warning are in `docs/using/troubleshooting.md`.
+  warning are in the instance's troubleshooting page.
 
 ## Subagents
 
@@ -111,7 +111,7 @@ stalls, the board's host, `api.github.com` and every other lookup fail together.
   leaves the session, and say in the prompt that it was redacted. `auditor` is the same shape,
   below.
 - Model tiers. The paid lanes draw on three separate wallets, so the model,
-  price and wallet behind each lane are held once, in `docs/agent/opencode.md`;
+  price and wallet behind each lane are held once in the instance's agent configuration;
   the table here is the ladder, not the bill. Route by role to keep cheap work
   off the expensive lanes. When a skill says "choose a model" or "specify the
   model explicitly", use these agents; do not invent a model ID.
@@ -131,7 +131,7 @@ stalls, the board's host, `api.github.com` and every other lookup fail together.
   A mechanical task goes to `general`, a multi-file plan task to `implementer`,
   and a fix loop that has already failed three rounds to `implementer-deep`;
   that is the whole escalation ladder, and nothing else writes. The model,
-  price and wallet behind each lane are in `docs/agent/opencode.md`.
+  price and wallet behind each lane are in the instance's agent configuration.
 
 - A security audit sizes the run before it dispatches a subagent: quote the
   profile (`quick`, `standard` or `deep`), the scope and the maximum agent calls
@@ -155,8 +155,9 @@ stalls, the board's host, `api.github.com` and every other lookup fail together.
   reserved calls and one `auditor` call launches nothing, so the session reads
   the diff itself. It runs before Phase 1 (the reconnaissance step) and returns
   four parts — Surfaces, Controls, Candidates, Not read — and nothing else, so
-  the tree is not read a second time into the session. The shape, the budget's
-  arithmetic and the glosses are in `docs/agent/workflows-and-gates.md`.
+  the tree is not read a second time into the session. The four-part shape is in
+  `skills/dispatch-roles/references/auditor.md`; the profiles and the budget's
+  arithmetic belong to the `security-audit` dependency.
 
 ## Editing files: `edit` before `write`
 
@@ -206,9 +207,10 @@ name the guides that shaped the code under a `### Modern Web Guidance` heading. 
 tooling and infra changes do not call it.
 
 Never call front-end work done from the source alone: the browser pass is part of the change, at
-desktop and phone widths, with the screenshots read and every offered check run. The full pass — the
-toolset, the widths, the states to exercise, the Docker fallback and what to report — is
-`docs/agent/front-end-work.md`.
+desktop and phone widths, with the screenshots read and every offered check run. The full pass —
+the toolset, the widths, the states to exercise, the Docker fallback and what to report — runs
+through the `web-design-reviewer` skill, the `modern-web-guidance` dependency and the checks in
+`skills/site-design/SKILL.md`.
 
 ## Site design: start from the tokens
 
@@ -238,8 +240,8 @@ own stylesheet do not call it.
 - Handover, from the worktree: fetch, rebase onto the repository's integration branch —
   `origin/develop`, or `origin/main` where the remote has none, as this stack's own and the
   `handbook` do — run the full suite, push, open the pull request against that branch. Never
-  `git checkout develop` in a worktree and never `git merge` a feature branch. The steps, the
-  missing-branch recovery and the release are in `docs/agent/workflows-and-gates.md`. The rebase
+  `git checkout develop` in a worktree and never `git merge` a feature branch. The missing-branch
+  recovery and the release are the instance's own procedure. The rebase
   is non-interactive whatever the login shell says: the wrapper and the service environment both
   set `GIT_EDITOR=true`, so a conflict's `git rebase --continue` finishes instead of opening an
   editor nobody can type in.
