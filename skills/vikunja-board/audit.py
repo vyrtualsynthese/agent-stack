@@ -22,17 +22,25 @@ from typing import Any, Callable, Dict, Iterable, List, NamedTuple, Optional, Se
 # The board modules are the instance's, not this repository's: `audit.py` is the
 # shared skill and the code it checks the board with stays private. Name that
 # directory with `VIKUNJA_BOARD_DIR`, or let one of the conventional homes
-# answer: `board/` or `opencode/board/` at any ancestor of this file (the
-# in-repo layout, and the checkout that carries this skill as a submodule), then
-# the instance's `~/.opencode/board`.
+# answer: the instance's `~/.config/opencode/board`, then `opencode/board/` at an
+# ancestor of this file outside this repository's tree (so the config checkout
+# that carries the skill as a submodule is searched, this repository is not),
+# then `~/.opencode/board`. The repository root is fixed by this file's layout,
+# <root>/skills/vikunja-board/audit.py, so the exclusion needs no `.git` marker;
+# an `opencode/board/` committed here is never imported and run with the
+# session's environment.
 def _board_dir() -> Optional[Path]:
+    here = Path(__file__).resolve()
+    own_root = here.parents[2] if len(here.parents) > 2 else here.parent
     candidates: List[Path] = []
     if os.environ.get("VIKUNJA_BOARD_DIR"):
         candidates.append(Path(os.environ["VIKUNJA_BOARD_DIR"]).expanduser())
-    here = Path(__file__).resolve()
+    candidates.append(Path.home() / ".config" / "opencode" / "board")
     for parent in here.parents:
-        candidates.append(parent / "opencode" / "board")
-        candidates.append(parent / "board")
+        candidate = (parent / "opencode" / "board").resolve()
+        if candidate == own_root or own_root in candidate.parents:
+            continue
+        candidates.append(candidate)
     candidates.append(Path.home() / ".opencode" / "board")
     for candidate in candidates:
         if (candidate / "cardstate.py").is_file():
