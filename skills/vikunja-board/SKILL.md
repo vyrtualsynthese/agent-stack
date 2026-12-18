@@ -403,6 +403,31 @@ one card together with the project-level findings that apply to every card; exit
 clean, 2 is a missing token or a target that is not a board. It never fixes anything — the recipes above
 do. A finding the operator accepted lives in `waivers.txt` beside it.
 
+**The checks.** Each finding prints its check number and name. The audit's table
+`CHECKS` in `audit.py` is the one registry of their number, name, predicate and
+the buckets each applies to:
+
+| # | name | applies to | reports |
+|---|---|---|---|
+| 1 | `kind-and-priority` | open task cards | no kind label, or priority 0 |
+| 2 | `markdown-links` | every card except `Done` | Markdown stored as characters instead of links |
+| 3 | `removed-block-lines` | open task cards | a removed `repo:`, `site:`, `branch:` or `pr:` block line |
+| 4 | `branch-links` | every card except `Done` | a link to a short-lived branch |
+| 5 | `task-links` | every card except `Done` | an absolute task link, or a link to a missing card |
+| 6 | `frozen-record` | every card except `Done` | a frozen card missing a date, reminder, colour or assignee |
+| 7 | `freeze-reason` | every card except `Done` | a frozen card with no relation and no freeze comment |
+| 8 | `handover-links` | `Validation` | no handover, a non-clickable `PR:` link, or a dead `Cards:` link |
+| 9 | `done-handover` | `Done` | moved to `Done` after 2026-11-26 with no handover |
+| 10 | `body-budget` | open task cards | body over 2,500 characters |
+| 11 | `card-order` | open task cards | above a blocker, or below a lower-priority card in its band |
+| 12 | `contract-buckets` | the project | not the six contract buckets in order |
+| 13 | `column-progress` | open task cards | `percent_done` does not match the column |
+| 14 | `handover-facts` | `Validation` | a recent handover missing a required fact |
+| 15 | `done-bucket` | the project | the view's done bucket is not its own `Done` bucket |
+| 16 | `stale-handover` | `Doing` | carries a handover and was not claimed or parked since |
+| 17 | `waiting-label` | every card except `Done` | the `waiting` label and its `Waiting:` reason disagree |
+| 18 | `placeholder-body` | open task cards | the body is only the Markdown placeholder |
+
 **Bodies are strict** (`additionalProperties: false`): one field too many is a `422`. The error body is
 `application/problem+json` (RFC 9457) carrying `title`, `status`, `detail`, `code` and usually an
 `errors` array that names every invalid field, so read `detail` and `errors` rather than the status

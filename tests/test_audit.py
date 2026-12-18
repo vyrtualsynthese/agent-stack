@@ -934,5 +934,47 @@ class AuditMain(unittest.TestCase):
                 AUDIT.parse_waivers(Path(tmp) / "absent.txt"), {}
             )
 
+
+class CheckRegistry(unittest.TestCase):
+    def test_one_registry_names_every_check_and_the_skill_page_lists_it(self):
+        numbers = [check.number for check in AUDIT.CHECKS]
+        self.assertEqual(sorted(numbers), list(range(1, 19)))
+        names = [check.name for check in AUDIT.CHECKS]
+        self.assertEqual(len(set(names)), len(names))
+        page = (ROOT / "skills" / "vikunja-board" / "SKILL.md").read_text(
+            encoding="utf-8"
+        )
+        for check in AUDIT.CHECKS:
+            with self.subTest(number=check.number):
+                self.assertRegex(check.name, r"^[a-z][a-z0-9-]*$")
+                self.assertTrue(callable(check.predicate))
+                self.assertTrue(
+                    check.buckets is None
+                    or all(bucket in BUCKETS for bucket in check.buckets)
+                )
+                self.assertIn("`%s`" % check.name, page)
+
+    def test_format_finding_prints_the_check_name_beside_its_number(self):
+        self.assertEqual(
+            AUDIT.format_finding(AUDIT.Finding(4, 1, "no kind label")),
+            "#4 check 1 (kind-and-priority): no kind label",
+        )
+        self.assertEqual(
+            AUDIT.format_finding(AUDIT.Finding(0, 12, "buckets are wrong")),
+            "check 12 (contract-buckets): buckets are wrong",
+        )
+
+    def test_stray_bucket_keeps_the_non_done_checks(self):
+        body = "Docs: [the page](https://example.org/page)"
+        stray = AUDIT.findings(
+            [card(bucket="Archive", description=body)], project(), set()
+        )
+        self.assertEqual(checks(stray), [(1, 2)])
+        done = AUDIT.findings(
+            [card(bucket="Done", description=body)], project(), set()
+        )
+        self.assertEqual(done, [])
+
+
 if __name__ == "__main__":
     unittest.main()
