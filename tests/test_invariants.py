@@ -362,6 +362,18 @@ class HardeningPassRules(unittest.TestCase):
         self.assertIn("never inherited", posture)
         self.assertIn("re-read in the same pass", skill)
 
+    def test_overlapping_lens_findings_are_clustered_before_filing(self):
+        skill = read("skills/hardening-pass/SKILL.md")
+        self.assertIn("Cluster before filing", skill)
+        self.assertIn("one card per distinct cluster", " ".join(skill.split()))
+        self.assertIn("names every merged cluster", skill)
+        self.assertIn("does not replace the cluster-before-filing rule", skill)
+        lenses = read("skills/hardening-pass/references/lenses.md")
+        self.assertIn("cards this pass has already filed", lenses)
+        self.assertIn("fold it into the existing card", lenses)
+        page = read("docs/workflows/hardening-pass.md")
+        self.assertIn("one card per distinct cluster before a block's", " ".join(page.split()))
+
 
 class WorkflowPages(unittest.TestCase):
     def test_every_procedure_page_has_a_table_and_graph_that_agree(self):
