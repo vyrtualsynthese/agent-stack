@@ -33,9 +33,9 @@ and points at where that process already refuses something; it never restates a 
 
 Every page opens with the same rule:
 
-> **Capability check.** Dispatch a role when this harness has one. When it does not, say once
-> "running inline — this procedure works better with subagents", then do each step yourself in this
-> session, keeping the order, the gates and the report.
+> **Capability check.** Dispatch a role when this harness has one. No dispatcher? Say
+> "running inline" once, then run the step inline — see `dispatch-roles` § When there is no
+> dispatcher.
 
 ## The procedures
 

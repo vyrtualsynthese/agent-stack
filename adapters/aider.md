@@ -11,8 +11,7 @@ tier 3: conventions file only, no skills mechanism. Every step runs inline.
 | permissions | the session's |
 | instructions | `CONVENTIONS.md` |
 
-When this harness has no dispatch action for the step at hand, say "running inline — this procedure
-works better with subagents" once and run the step in the session. This page is tier 3: the skills and native mode, and no dispatch layer.
+No dispatcher? Say "running inline" once, then run the step inline — see `dispatch-roles` § When there is no dispatcher. This page is tier 3: the skills and native mode, and no dispatch layer.
 
 ## Agent file
 

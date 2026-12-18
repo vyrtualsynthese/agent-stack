@@ -455,46 +455,8 @@ rather than sourced with the whole file, or the first calls answer `401`.
 
 ## Board conventions
 
-The process is the contract in `~/.config/opencode/board-rules.md`, shown with its specimens on
-`docs/agent/board-and-worktrees.md` of the `config` repo; the API enforces none of it. One project per
-non-archived GitHub repository, created with its first card, and a session uses the project of the
-repository it works in.
-
-The project ids, each project's kanban view, its `Backlog` bucket and where its checkout lives are
-in the instance's board file, one row per project. Read that file rather than rediscovering an id,
-and add the row on the pass that creates a new project. It is the only copy: this page names no
-checkout path, and the file is the instance's, never this repository's.
-
-`alerts` (9) is left out of `ids.json` on purpose: Alertmanager's project is never a session's, and
-the audit refuses it. The labels are `feature` 1, `story` 2, `task` 3, `implementer` 6, `reviewer` 7, `frozen` 10 for the
-operator alone, and `waiting` 16 for the gate described above, also in `ids.json`. The four
-`priority/*` labels (11–14) are retired: the tier lives in
-the native `priority`, and the labels stay only so `Done` history keeps its chips. The `agent` and
-`operator` labels are retired too: `created_by` says who wrote the card.
-
-Native `priority` is the tier: 5 for critical (done as soon as it is seen), 3 for high (ahead of any
-feature work), 2 for medium and 1 for low (they wait); 4 (Urgent) is the operator's and 0 is a defect
-on a task card. The agent chooses the number, so the operator never has to ask what a tier means.
-
-The body is an optional `Docs:` line, then what and why, then `Verification` — 2,500 characters of
-Markdown at most, structure free. A subtask is a `- [ ]` line inside the description, never a card; a
-card that cannot start before another records it as a `blocked` relation; a leaf hands over with a
-comment carrying `PR:` and `Cards:` links. Agents move **tasks** only — never a feature or story, never
-anything into `Done`.
-
-A session creates `task` cards only, and files them in `Backlog`, except the slice split off an `Idea`
-blocker, which is filed in `Idea`. A card's parent is its story, or its
-feature when it has no stories; its title is an imperative sentence; it carries one kind label and one
-native priority. Work that finished outside a session goes `Backlog` → `Validation` with what was
-verified and its handover comment. A card that cannot finish stays in `Doing` with a comment naming
-what stops it. A report carries no second todo list — no markdown checklist, no "remaining work"
-section; if it is work, it is a card.
-
-A refusal turns into work, not into a column for the card. The refused card returns to `Doing` at
-`percent_done` 0.5 — the same 0.5 a card the session stops partway carries — and the refusal comment
-is what says why; it does not go to `Backlog`, because `Backlog` means nobody has started it, and this
-card was started. The operator files the follow-up: each thing they want changed becomes a `task` card
-in `Backlog`, filed in the same breath, its body saying what to change and naming the refused card
-with a relative `[/tasks/<id>](/tasks/<id>)` link, plus a `blocked` relation when it cannot start
-before the refused card is fixed. No command and no plugin files it: a refusal is a judgement, and
-what to change is the operator's to say.
+The card contract — one project per repository, labels, native priority, the body budget, creation,
+handover and the refusal rule — is the instance's board rules (`~/.config/opencode/board-rules.md`,
+copied into the instance from `config/opencode/board-rules.md`); the API enforces none of it and this
+skill does not restate it. The project, view, bucket and label ids live in the instance's board file,
+`ids.json`; read that file rather than rediscovering an id.

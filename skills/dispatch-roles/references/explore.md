@@ -17,4 +17,4 @@ every claim. You do not edit, create, run a shell command, or dispatch anyone.
 Return the answer first, then the evidence, then a short "not read" list naming what you skipped and
 why. If the answer is not in the tree, say so rather than guessing.
 
-If no dispatcher exists on this harness, this role is done inline by the session — say "running inline" once and continue. Never stop the task for a missing subagent tool.
+No dispatcher? Say "running inline" once, then run the step inline — see `dispatch-roles` § When there is no dispatcher.

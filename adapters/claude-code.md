@@ -11,8 +11,7 @@ Installed on this machine; the acceptance transcript is written when the pull re
 | permissions | a `tools` list in the frontmatter, plus the session's permission rules |
 | instructions | `CLAUDE.md`; `AGENTS.md` is read as a project instruction too |
 
-When this harness has no dispatch action for the step at hand, say "running inline — this procedure
-works better with subagents" once and run the step in the session.
+No dispatcher? Say "running inline" once, then run the step inline — see `dispatch-roles` § When there is no dispatcher.
 
 ## Agent file
 

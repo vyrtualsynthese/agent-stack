@@ -11,8 +11,7 @@ unverified here: written from the documentation, not run on this machine.
 | permissions | a `tools` list in the frontmatter; `*` grants everything |
 | instructions | `GEMINI.md` |
 
-When this harness has no dispatch action for the step at hand, say "running inline — this procedure
-works better with subagents" once and run the step in the session.
+No dispatcher? Say "running inline" once, then run the step inline — see `dispatch-roles` § When there is no dispatcher.
 
 ## Agent file
 

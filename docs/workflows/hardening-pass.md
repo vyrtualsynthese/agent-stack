@@ -13,9 +13,9 @@ Triages a repository's open cards, reads the project through the lenses that rep
 files cards. It changes no code. The lenses, the budget and the card rules are the `hardening-pass`
 skill; this page is its shape.
 
-> **Capability check.** Dispatch a role when this harness has one. When it does not, say once
-> "running inline — this procedure works better with subagents", then do each step yourself in this
-> session, keeping the order, the gates and the report.
+> **Capability check.** Dispatch a role when this harness has one. No dispatcher? Say
+> "running inline" once, then run the step inline — see `dispatch-roles` § When there is no
+> dispatcher.
 
 ## Steps
 
