@@ -51,9 +51,9 @@ they cannot.
 
 ## Memory: one durable summary per session, in English
 
-The memory store (`opencode-mem`, reached with the `memory` tool) holds what a later session should
-know; it is not a log of what happened. Automatic capture is off because it wrote one memory per
-prompt — 160 in a single session. A session writes its own summary instead.
+The memory store holds what a later session should know; it is not a log of what happened.
+Automatic capture is off because it wrote one memory per prompt — 160 in a single session. A
+session writes its own summary through the memory facility its harness provides instead.
 
 - Write one summary when the work reaches its stopping point: the card handover, the merged pull
   request, the answered question. A session that covered genuinely separate pieces of work may write
@@ -63,7 +63,7 @@ prompt — 160 in a single session. A session writes its own summary instead.
   the failure.
 - Say what was asked, what changed and why, and how it was verified. A decision, a trap and its
   reason survive; "investigated X" does not. Do not repeat what a file in the repo already says.
-- Search with `scope: "all-projects"` for a fact that is not specific to the current project — the
+- Search the store across all projects for a fact that is not specific to the current project — the
   audit findings, the model routing, the board rules.
 
 A card is not finished until its session's memory is written: the summary belongs in the handover
@@ -74,11 +74,12 @@ step with the pull request and the related cards.
 When a task does not need its result in the current turn, run it in the background instead of
 blocking the session. Do this without being asked.
 
-- Set `background: true` for anything long-running: dev servers, watchers, builds, test suites,
-  package installs, downloads, `docker compose up`, log tails. Notify on completion; do not poll.
-- Keep it foreground only when the next step consumes the output (e.g. `git status` before a commit,
-  a failing test you are about to read, a command whose exit code gates the next action).
-- Long but bounded work that is needed this turn → foreground with an explicit `timeout` instead.
+- Run anything long-running in the background: dev servers, watchers, builds, test suites, package
+  installs, downloads, `docker compose up`, log tails. Notify on completion; do not poll.
+- Keep it in the foreground only when the next step consumes the output (e.g. `git status` before a
+  commit, a failing test you are about to read, a command whose exit code gates the next action).
+- Long but bounded work that is needed this turn → run it in the foreground with a time limit
+  instead.
 
 ## When name resolution fails: park, do not route around
 
@@ -98,14 +99,14 @@ stalls, the board's host, `api.github.com` and every other lookup fail together.
 
 ## Subagents
 
-- Launch subagents in the background (`background: true`) when the work is independent: research,
-  searches, log scans, "where is X" lookups, reading lots of files to summarize.
+- Launch subagents in the background when the work is independent: research, searches, log scans,
+  "where is X" lookups, reading lots of files to summarize.
 - Keep the foreground default when the next step needs the answer in the same turn, for example
   explore first then edit based on what was found. A background result arrives as a later
   notification and cannot be used by the turn that launched it.
-- `explore` runs on a free model and has the GitHub MCP tools. Remote reads are safe to delegate to
-  it: a branch, a file at a ref, a commit, a pull request diff. Never send it a task that needs an
-  `opencode_*` or `quota_*` tool: its permissions deny those.
+- `explore` runs on a free model and has the GitHub tools. Remote reads are safe to delegate to it:
+  a branch, a file at a ref, a commit, a pull request diff. Never send it a task that needs a tool
+  its permissions deny, such as the instance's board or quota tools.
 - Read-only research — reading, searching, summarizing, "where is X" — is `explore`'s work, not
   `general`'s. `general` executes mechanical changes that write; it is never the default for a
   lookup.
@@ -169,20 +170,20 @@ stalls, the board's host, `api.github.com` and every other lookup fail together.
 
 ## Reading files: locate first, then read the range
 
-- For a file over roughly 200 lines, locate the range with `grep -n` first, then use the built-in
-  `read` offset/limit or a bounded `sed -n`; never `cat` or `sed` a whole large file into the
-  transcript.
+- For a file over roughly 200 lines, locate the range with a line-number search (`grep -n`) first,
+  then read that range (offset and limit) or a bounded `sed -n`; never `cat` or `sed` a whole large
+  file into the transcript.
 - After an edit, read only the changed range or `git diff`.
-- No new script: the built-in `read` already has the limit.
+- No new script: the file-reading tool already has an offset and a limit.
 
-## Editing files: `edit` before `write`
+## Editing files: change in place before rewriting whole
 
-A `write` makes the model send the whole file back into the conversation, and that output is what
-costs the time: measured over 19 days of sessions, a `write` took 10.5 s on average (789 calls,
-8,281 s) against 2.3 s for an `edit` (3,216 calls, 7,489 s).
+A whole-file rewrite makes the model send the whole file back into the conversation, and that
+output is what costs the time: measured over 19 days of sessions, a whole-file write took 10.5 s on
+average (789 calls, 8,281 s) against 2.3 s for an in-place edit (3,216 calls, 7,489 s).
 
-- Change an existing file with `edit`, not `write`.
-- Use `write` only for a new file or a real whole-file rewrite, not for a change in one spot.
+- Change an existing file with an in-place edit, not a whole-file write.
+- Rewrite whole only for a new file or a real whole-file rewrite, not for a change in one spot.
 
 ## Solution before build: reuse first, standard second
 
@@ -248,7 +249,7 @@ own stylesheet do not call it.
   `main`. A repository whose remote has no `develop` — `agent-stack` is one — creates its feature
   branches from `main` and opens them there; the integration branch is absent, not renamed, and
   `main` is never pushed to directly either.
-- `git` owns fetch, rebase, push, delete and tag; the GitHub MCP reads at a ref and drives pull
+- `git` owns fetch, rebase, push, delete and tag; the GitHub tools read at a ref and drive pull
   requests. Never push history through a file API. The tool table, the authentication setup and the
   recipes are in the `github-remote` skill.
 - Never write the token to a file or to git config, and never change `origin`, `~/.ssh/config` or
@@ -269,10 +270,10 @@ own stylesheet do not call it.
 
 ## Worktrees and assets
 
-- One worktree per conversation, using the built-in tools. Before any other tool call in a new
-  conversation: `worktree_create` with a short name taken from the task, then in the new directory
-  `git switch -c feature/<name>`, then `session_move` into it. `worktree_create` always checks out
-  detached; without a branch, a push has no ref.
+- One worktree per conversation, using the harness's worktree tools. Before any other tool call in
+  a new conversation: create a worktree with a short name taken from the task, then in the new
+  directory `git switch -c feature/<name>`, then move the session into it. The worktree tool always
+  checks out detached; without a branch, a push has no ref.
 - Name the worktree after the task. When the first message is empty or a slash command, use
   `task`.
 - If worktree creation fails (a directory without git, or a tool error), stay where you are and
@@ -286,12 +287,12 @@ own stylesheet do not call it.
   canonical checkout, so `git fetch --depth=1` in a worktree writes the shared `.git/shallow` and
   leaves every checkout of the repository one commit deep until `git fetch --unshallow` repairs it.
   Read-only commands (`status`, `log`, `diff`) are fine where the work is.
-- A guard the instance loads refuses an `edit`, `write` or patch whose path resolves outside the
-  session's worktree and is not under `/tmp` or `~/.opencode/plan`; the refusal names the worktree
-  and the resolved path. It also refuses a `read`, `grep`, `glob` or `list` of `~/.ssh` or `~/.kube`,
-  resolving the path through every symlink first. It is an accident guard, not a boundary: a `shell`
-  command writes past it and reads the key, and it fails open when it cannot read the session's
-  directory.
+- A guard the instance loads refuses an edit, file creation or patch whose path resolves outside
+  the session's worktree and is not under `/tmp` or `~/.opencode/plan`; the refusal names the
+  worktree and the resolved path. It also refuses reading, searching or listing `~/.ssh` or
+  `~/.kube`, resolving the path through every symlink first. It is an accident guard, not a
+  boundary: a shell command writes past it and reads the key, and it fails open when it cannot read
+  the session's directory.
 - The `post-checkout` hook links the shared asset folders from the canonical checkout into every
   worktree: `out/validated`, `out/wip`, `ref/assets/*`, `ref/official/*`, `models`, `_trash`,
   `analytics/corpus` and `.venv`. The authoritative list is `.githooks/worktree-links` in the
@@ -304,13 +305,13 @@ own stylesheet do not call it.
   guard against an accident, not a boundary: `git push --no-verify` skips it, and a repository with its
   own `core.hooksPath` — the `creator` repository uses `.githooks` — never reaches it.
 - Remove a worktree only after its branch is merged or deleted and the session that worked in it has
-  ended. Never force-remove one that holds uncommitted work. The same guard refuses a
-  removal (`worktree_remove`, or a `shell` command that removes the directory) while a session whose
-  recorded directory is inside it wrote in the last 120 minutes, or may still be in a turn; a refusal
-  is a wait. A shell removal it can see whose target it cannot read — a variable, a command
-  substitution, a glob with no literal directory before it, or a loop feeding `xargs` — is refused too
-  and points at `worktree_remove`: name the directory literally or use the tool (card #1238). The
-  operator may remove any worktree by hand.
+  ended. Never force-remove one that holds uncommitted work. The same guard refuses a worktree
+  removal, or a shell command that removes the directory, while a session whose recorded directory
+  is inside it wrote in the last 120 minutes, or may still be in a turn; a refusal is a wait. A shell
+  removal it can see whose target it cannot read — a variable, a command substitution, a glob with
+  no literal directory before it, or a loop feeding `xargs` — is refused too and points at the
+  worktree-removal tool: name the directory literally or use that tool (card #1238). The operator
+  may remove any worktree by hand.
 
 ## Project boundaries
 

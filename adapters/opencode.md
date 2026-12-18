@@ -31,5 +31,7 @@ with `model` and the permission list, and OpenCode merges the two when the ids m
 ## Install
 
 Install the skills where the `skills` row names, and write one agent file per role from the block
-above. Nothing here is generated: copy the text, change the header, keep the body to the single
-pointer line.
+above at the agent-file paths in the table. OpenCode v2.6.4 was checked on 2026-12-18: a project
+`.opencode/agents/<id>.md` file appeared in `opencode debug agents`, and the V2 docs list the same
+path globally at `~/.config/opencode/agents/<id>.md`. Nothing here is generated: copy the text,
+change the header, keep the body to the single pointer line.

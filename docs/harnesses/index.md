@@ -1,5 +1,14 @@
 # Harnesses
 
+> **In one line.** How each coding agent is supported: the single table of harness tiers, whether
+> an acceptance run has happened here, and where its adapter page lives.
+>
+> **Use it when** you are choosing a harness, checking whether its adapter is proven here, or
+> looking for the page that owns a harness's paths and tool names · **Verified** 2026-12-18 ·
+> **Kind:** reference
+>
+> **Sources** `adapters/`, `skills/dispatch-roles/SKILL.md`
+
 How each coding agent is supported. This is the one table of harnesses, their tier and whether the
 acceptance run has happened here, and the tiers are defined once below; `adapters/README.md` points
 here for the table and repeats only the acceptance-run column. The facts — paths, dispatch action,

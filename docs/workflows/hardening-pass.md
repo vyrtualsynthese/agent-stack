@@ -1,5 +1,14 @@
 # Hardening pass
 
+> **In one line.** The shape of a hardening pass: scope and budget, backlog triage, the declared
+> lenses, a budgeted card set, and a report.
+>
+> **Use it when** you are running a hardening pass on a repository's board, or checking the order
+> its lenses and cards take · **Verified** 2026-12-18 · **Kind:** how-to
+>
+> **Sources** `skills/hardening-pass/SKILL.md`, `skills/hardening-pass/references/`,
+> `skills/vikunja-board/SKILL.md`
+
 Triages a repository's open cards, reads the project through the lenses that repository has, and
 files cards. It changes no code. The lenses, the budget and the card rules are the `hardening-pass`
 skill; this page is its shape.

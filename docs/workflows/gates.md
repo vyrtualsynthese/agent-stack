@@ -1,5 +1,13 @@
 # Gates
 
+> **In one line.** What a gate must refuse, how it should fail, and why the code that enforces a
+> rule lives with each harness instead of this repository.
+>
+> **Use it when** you are writing or reviewing a gate, or wondering what a skill alone cannot
+> enforce on a session · **Verified** 2026-12-18 · **Kind:** explanation
+>
+> **Sources** `AGENTS.md`, `skills/dispatch-roles/SKILL.md`, `skills/vikunja-board/SKILL.md`
+
 A gate is the part of a rule a machine enforces. A skill can tell a session to claim a card, write
 the handover facts or keep a secret out of a diff; only something the harness runs at the tool call
 can refuse the step when it does not. This page says what a gate must do and why the code that does
@@ -26,7 +34,8 @@ harness that can refuse.
    list of sessions must fail open when it cannot read them: a guard that refuses because its own
    input was missing stops every session, and the accident it prevents is rarer than that outage.
    A gate that decides whether an action is safe must fail closed: "I could not check" is not
-   "safe". The worktree-removal rule below is the second kind.
+   "safe". A guard that refuses to remove a worktree while a session may still be inside it is the
+   second kind.
 4. **Say whether it is a boundary or an accident guard.** A shell command can write past a file
    guard, and reading a file through a shell bypasses a read guard. A gate that says it is advisory
    is honest about what it catches; one that claims to be a boundary and is not gives false comfort.

@@ -1,5 +1,15 @@
 # Procedures
 
+> **In one line.** The map of procedure skills and their pages, their shared terms, and where the
+> gate, role and instance-step rules live.
+>
+> **Use it when** you are choosing a procedure, looking for the page that owns a step or gate, or
+> checking why a page under this directory is not itself a procedure · **Verified** 2026-12-18 ·
+> **Kind:** reference
+>
+> **Sources** `docs/workflows/`, `skills/dispatch-roles/SKILL.md`,
+> `skills/skill-authoring/SKILL.md`
+
 A procedure is the order a piece of work takes: which step runs when, which role does it, the skill
 that step loads, and the gate that lets the next one start. A procedure page describes a procedure
 skill: it carries the step table and the flow graph, never the prompt text — that lives in the skill
