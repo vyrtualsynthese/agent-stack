@@ -176,7 +176,7 @@ below = [n for n, c in enumerate(cards) if c["id"] in waits and column_of(c) != 
 if below:                                                   # under what it waits on, whatever the bands
     j = below[-1] + 1
 else:                                                       # nothing holds it here: the band decides
-    j = next((n for n, c in enumerate(cards) if band(c) >= band(new)), len(cards))
+    j = next((n for n, c in enumerate(cards) if c["id"] != new["id"] and band(c) >= band(new)), len(cards))
 
 if not cards:          pos = 1
 elif j == 0:           pos = cards[0]["position"] / 2
@@ -186,7 +186,11 @@ else:                  pos = (cards[j - 1]["position"] + cards[j]["position"]) /
 
 `j` is the index the card goes at. `waiting_on` needs the whole view indexed, because a nested
 `related_tasks` comes back empty: the chain is walked through `board`, which is why the board read
-comes before the placement, not the single column.
+comes before the placement, not the single column. The band scan skips `new` because a create
+usually leaves its own card in that column at a provisional position near the top: without the
+guard the scan meets the new card and sets `j` to its own index (0 when the provisional row sorts
+first), above every higher-priority card, so this bites a single create even when cards are filed
+one at a time.
 
 **Two sessions, one column.** Single-resource `GET` carries an `ETag`, and `If-None-Match` answers
 `304`. The docs say `If-Match` and `If-Unmodified-Since` preconditions are supported, but the spec
