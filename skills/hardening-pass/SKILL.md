@@ -223,12 +223,16 @@ stop before the ceiling, file what is in hand before stopping.
 **The weight.** Four numbers go in the closing report and the memory record, so the next pass compares
 instead of starting from nothing. `product` is the filter the dev lens defines in `references/lenses.md`:
 the tracked files the repository's product takes, in the paths and format chosen for it, not the
-tests or the `docs/` pages. Define it in the same shell before the two commands — without it both
-answer a zero line and exit 0, which is a weight nobody took:
+tests or the `docs/` pages. The weigh counts only regular tracked files (`git ls-files -s` modes
+100644 and 100755, never symlinks 120000 or gitlinks 160000), because `git ls-files` follows a
+symlink into a vendored submodule and counts lines the repository does not own. Report both the
+regular-only and the `git ls-files` numbers when the delta matters. Define `product` in the same
+shell before the two commands — without it both answer a zero line and exit 0, which is a weight
+nobody took:
 
 ```bash
-git ls-files | product | xargs wc -l 2>/dev/null | tail -1
-git ls-files | product | xargs wc -l 2>/dev/null | sort -rn | head -6
+git ls-files -s | awk '$1=="100644" || $1=="100755" {print $4}' | product | xargs wc -l 2>/dev/null | tail -1
+git ls-files -s | awk '$1=="100644" || $1=="100755" {print $4}' | product | xargs wc -l 2>/dev/null | sort -rn | head -6
 ```
 
 The first line is the product files and their lines; the second is the total, then the five largest
