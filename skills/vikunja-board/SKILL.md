@@ -36,7 +36,7 @@ operator's identity.
 
 | job | call |
 |---|---|
-| the card to start | the board read, then the picker rule below: an open `Doing` card first, else the first `Backlog` task with no open blocker and no `waiting` label |
+| the card to start | the board read, then the picker rule: the first open `Doing` card that is not `waiting`, else the first `Backlog` task with no open blocker and no `waiting` label — a `waiting` card is skipped in every column, `Doing` included |
 | one card with its labels and comments | `GET /tasks/{id}`, `GET /tasks/{id}/comments`, `GET /tasks/{id}/labels` |
 | the board, or one column | `GET /projects/{p}/views/{v}/buckets/tasks?page=N` — 100 tasks a column per page |
 | move a task | `PUT /projects/{p}/views/{v}/buckets/{col}/tasks` `{"task_id": N}` |

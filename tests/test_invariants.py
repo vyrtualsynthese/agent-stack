@@ -334,6 +334,20 @@ class CatalogueAndDocs(unittest.TestCase):
         self.assertNotIn("No test command", text)
 
 
+class BoardPicker(unittest.TestCase):
+    def test_a_waiting_card_is_skipped_in_every_column_including_doing(self):
+        text = read("skills/vikunja-board/SKILL.md")
+        row = next(
+            line
+            for line in text.splitlines()
+            if line.startswith("| the card to start |")
+        )
+        self.assertIn("`Doing`", row)
+        self.assertIn("`waiting`", row)
+        self.assertNotIn("open `Doing` card first", row)
+        self.assertIn("in every column", row)
+
+
 class WorkflowPages(unittest.TestCase):
     def test_every_procedure_page_has_a_table_and_graph_that_agree(self):
         pages = sorted(
