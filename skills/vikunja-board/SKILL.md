@@ -386,9 +386,13 @@ the full-board pass.
 **The audit.** `skills/vikunja-board/audit.py` is read-only. From a session in the instance it is
 `python3 ~/.opencode/skills/vikunja-board/audit.py`. The board modules it imports — `cardstate`,
 `cardbody`, `client`, `handover`, `pager` and `waiting` — stay in the instance's `opencode/board`, so
-the script looks for them in this order: `$VIKUNJA_BOARD_DIR`, then `opencode/board` and `board` at
-every ancestor of the skill file (which covers the in-repo checkout and a repository that carries the
-skill as a submodule, and is what CI resolves), then `~/.opencode/board`. `--project <id|name>` checks
+the script looks for them in this order: `$VIKUNJA_BOARD_DIR`, then `~/.config/opencode/board`, then
+`opencode/board` at every ancestor of the resolved skill file outside this repository's own tree — so
+the config checkout that carries the skill as a submodule is searched, this repository is not — then
+`~/.opencode/board`. The excluded root is the directory above `skills/` in the file's own layout, so
+no `.git` marker is needed; a bare `board` directory and any ancestor candidate inside this
+repository are never searched, so a `board/` committed here cannot be imported.
+`--project <id|name>` checks
 one project, `--all` checks every board project except `alerts`, and `--project <p> --task <id>` checks
 one card together with the project-level findings that apply to every card; exit 1 is a finding, 0 is
 clean, 2 is a missing token or a target that is not a board. It never fixes anything — the recipes above
