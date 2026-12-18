@@ -32,14 +32,12 @@ they cannot.
 
 - `README.md` is a short presentation and how to use the repo: quick start, update, and pointers.
   Anything deeper is a page under `docs/`, never a new section in the README.
-- The pages are published by the instance's docs site (the address is a host fact),
-  and an agent reads the same files as raw Markdown. Write for both: pages must render on GitHub
-  too, so blockquotes rather than `!!!` admonitions.
-- A page is in `mkdocs.yml`'s nav or nothing links to it. Add the page and its nav entry in the same
-  edit. Repo paths are cited in backticks; relative links stay inside `docs/`, because a link out of
-  the docs directory 404s on the site.
+- The pages are read on GitHub, and an agent reads the same files as raw Markdown. Write for
+  GitHub: blockquotes rather than `!!!` admonitions.
+- A new page is linked from its section index in the same edit. Repo paths are cited in backticks;
+  relative links stay inside `docs/`.
 - Superpowers writes its specs and plans to `docs/superpowers/{specs,plans}`. Those paths are fixed
-  by the skills: keep them, and keep them out of the nav.
+  by the skills: keep them, and keep them out of the indexes.
 - Every plan carries the documentation work as a step of the task that creates or rewrites the page,
   never as a closing "update the docs": that step names the page's path, its kind and the check
   that proves the page correct, and a plan whose change touches no page says so in one line. Load
@@ -151,7 +149,7 @@ stalls, the board's host, `api.github.com` and every other lookup fail together.
   launches nothing — record the run incomplete and say no audit ran.
 
 - A full security audit's record is never published: it stays in its output
-  directory, outside the audited target and outside `docs/`. The docs site only
+  directory, outside the audited target and outside `docs/`. The instance's docs site only
   says how to ask the operator for a copy. This is the instance's publishing
   policy, not the upstream skill's line, which is why it lives here now that the
   skill is a clone `config` records and pins outside its tree.

@@ -2,9 +2,8 @@
 
 How each coding agent is supported. The facts — paths, dispatch action, permission grammar, agent
 file template and install — live in `adapters/<harness>.md` at the root of this repository; the
-adapter page is the authority and this table only points at it. The links here are backticked paths
-rather than relative links, because `docs/` is published on its own and a link that leaves it would
-404 there.
+adapter page is the authority and this table only points at it. This page is read on GitHub; the
+page column cites each adapter page by its repository path.
 
 | harness | tier | proven here | page |
 |---|---|---|---|
