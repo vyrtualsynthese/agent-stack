@@ -17,12 +17,13 @@ URL is the instance's, `https://vikunja.kub.internal/api/v2` here; another insta
 
 ## The token
 
-`VIKUNJA_MCP_TOKEN` is the bot `bot-opencode`. Each shell call is a fresh process, so source it in the
-same command, from the environment file the instance keeps it in (`$BOARD_ENV`). If `$BOARD_ENV` is
-unset, ask the operator for the path rather than guessing:
+`VIKUNJA_MCP_TOKEN` is the bot `bot-opencode`. Each shell call is a fresh process, so read that one
+variable in the same command, from the secrets file the instance keeps it in (`$BOARD_ENV`). Do not
+source the file: that exports every secret it holds into the shell. If `$BOARD_ENV` is unset, ask
+the operator for the path rather than guessing:
 
 ```bash
-set -a; . "$BOARD_ENV"; set +a
+export VIKUNJA_MCP_TOKEN=$(grep -m1 '^VIKUNJA_MCP_TOKEN=' "$BOARD_ENV" | cut -d= -f2-)
 curl -s -H "Authorization: Bearer $VIKUNJA_MCP_TOKEN" \
   "https://vikunja.kub.internal/api/v2/projects/3/views/17/buckets/tasks?page=1"
 ```
@@ -403,8 +404,9 @@ takes `application/merge-patch+json` (`application/json-patch+json` takes an RFC
 instead); a plain JSON body is documented as a merge patch, but the spec advertises the merge-patch
 type, so name it explicitly.
 
-**Each shell call is a fresh process.** `VIKUNJA_MCP_TOKEN` has to be sourced inside the command
-(`set -a; . "$BOARD_ENV"; set +a`) or the first calls answer `401`.
+**Each shell call is a fresh process.** `VIKUNJA_MCP_TOKEN` has to be read inside the command from
+`$BOARD_ENV` (`export VIKUNJA_MCP_TOKEN=$(grep -m1 '^VIKUNJA_MCP_TOKEN=' "$BOARD_ENV" | cut -d= -f2-)`)
+rather than sourced with the whole file, or the first calls answer `401`.
 
 ## Traps
 
