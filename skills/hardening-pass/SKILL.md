@@ -121,10 +121,12 @@ answer — the candidates, the criterion, the licence.
 
 ## 5. Triage review
 
-The pass files each lens's cards as its block lands, and then one `critic` reads the set the pass
-filed. It returns keep, drop or merge per card, with one line of reason; it picks the merge target; it
-never drops a priority 5 card; the board-triage guards apply to its drops too. The session applies the
-verdicts — trash or merge-and-trash — and the report lists every dropped card with its reason.
+The pass files each lens's clustered card set as its block lands, and then one `critic` reads the set
+the pass filed. The critic reviews for priority, and for any drop or merge that clustering missed,
+and holds the ceiling; it does not replace the cluster-before-filing rule in §7. It returns keep, drop or merge
+per card, with one line of reason; it picks the merge target; it never drops a priority 5 card; the
+board-triage guards apply to its drops too. The session applies the verdicts — trash or
+merge-and-trash — and the report lists every dropped card with its reason.
 
 **Priority 5 outranks the ceiling.** The ceiling binds cards at 3, 2, 1 and 0; when the confirmed
 priority-5 cards alone exceed it, every 5 is kept and the report states the overflow.
@@ -150,6 +152,15 @@ One per card, and the choice is yours: **5 for critical**, 3 for high, 2 for med
 `priority/*` labels are retired, and a pass never attaches one.
 
 ## 7. Filing
+
+**Cluster before filing.** A lens's `Cards:` are candidates, not filings: before the first POST
+that block makes, the session clusters its candidates by subject — the same file, component or
+failure — against each other and against every card this pass has already filed. File one card per
+distinct cluster. A candidate that repeats a filed card's subject adds its evidence and its lens to
+that card (a comment on it, or one more evidence line in its description) and is not POSTed again; a
+cluster several lenses reported becomes one card that names every lens that reported it. Only a new
+cluster is filed. The report names every merged cluster and the lenses it came from, beside the
+triage reviewer's drops.
 
 File as you go, one card at a time, and **file each lens's cards before you open the next reader's
 report**. Do not accumulate findings to file at the end: the run has a bounded number of steps, and a

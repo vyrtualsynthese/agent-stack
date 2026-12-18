@@ -144,10 +144,10 @@ where it has one, and that page is named as the lens's skill.
 ## The reader's brief
 
 Each reader receives: the lens and what it reads, the profile, the repository and its path, the
-resolved board project id, the domain line if the repository declares one, and the prior record's card
-titles and weight. It returns one block and nothing else; the `axis-reader` contract tells it to
-reserve the last steps of its step budget for the block, and a deep profile's wider reading never
-overrides that rule.
+resolved board project id, the domain line if the repository declares one, the prior record's card
+titles and weight, and the titles of the cards this pass has already filed. It returns one block and
+nothing else; the `axis-reader` contract tells it to reserve the last steps of its step budget for
+the block, and a deep profile's wider reading never overrides that rule.
 
 ```text
 Lens: <name>
@@ -161,14 +161,17 @@ Posture: (the security lens only)
 ```
 
 `Not read:` is mandatory: a reader that read the lens whole says `none` and why. `Cards: none` is a
-complete answer. `Posture:` is the security lens's alone, because the 18 checks are its own reading;
-a security block without it is a lens that did not answer, and the report says so rather than
-inheriting yesterday's lines.
+complete answer. A candidate that overlaps a card this pass has already filed names that card's title
+in its evidence line, so the session can fold it into the existing card instead of filing a second
+one. `Posture:` is the security lens's
+alone, because the 18 checks are its own reading; a security block without it is a lens that did not
+answer, and the report says so rather than inheriting yesterday's lines.
 
 ## Dispatch
 
 - Dispatch one reader as a probe first; once it answers, the rest of the profile's lens set goes out
-  in one batch.
+  in one batch, each brief carrying the cards this pass has already filed so a reader can mark an
+  overlap instead of restating it.
 - A block with no `Not read:` line, or nothing at all, is dispatched once more; a second bad block
   makes that lens `not read` in the report, with the reason, and the other lenses still file.
 - When the probe comes back cancelled or fails to start, dispatch is unavailable rather than a reader

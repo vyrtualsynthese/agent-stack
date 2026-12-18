@@ -4,7 +4,7 @@
 > lenses, a budgeted card set, and a report.
 >
 > **Use it when** you are running a hardening pass on a repository's board, or checking the order
-> its lenses and cards take · **Verified** 2026-12-18 · **Kind:** how-to
+> its lenses and cards take · **Verified** 2026-12-19 · **Kind:** how-to
 >
 > **Sources** `skills/hardening-pass/SKILL.md`, `skills/hardening-pass/references/`,
 > `skills/vikunja-board/SKILL.md`
@@ -24,7 +24,7 @@ skill; this page is its shape.
 | 1 | `hardening-pass` | the scope, the profile and the prior record are written before a card is read | the scope and the budget | — |
 | 2 | `vikunja-board`, `hardening-pass` | every card in the `Backlog` scope has a verdict, and every change carries its `Pass:` comment | the triage ledger | — |
 | 3 | `hardening-pass` | every declared domain lens is named, or the report says none is declared | the lens list | — |
-| 4 | `vikunja-board`, the skill each lens names | a block carries `Not read:`; each priority 5 or 3 card is read once **before** it is filed; each filed card passes `audit.py --task` | one findings block per lens, and that lens's cards | `axis-reader`, `critic`, `general` |
+| 4 | `vikunja-board`, the skill each lens names | a block carries `Not read:`; each priority 5 or 3 card is read once **before** it is filed; overlapping findings are clustered by subject into one card per distinct cluster before a block's POSTs; each filed card passes `audit.py --task` | one findings block per lens, and one card per cluster | `axis-reader`, `critic`, `general` |
 | 5 | `hardening-pass` | the ceiling holds, and every drop has its reason | the kept cards, the dropped and merged ones | `critic` |
 | 6 | `vikunja-board` | `audit.py --project <id> --task <card>` exits 0 on every card the pass touched | the final positions | `general` |
 | 7 | `vikunja-board`, `hardening-pass` | the audit is re-run and every finding it prints has a card | the report, the memory record, the improvement card | — |
@@ -39,7 +39,7 @@ flowchart TD
   A -->|block with Not read| C[<b>critic</b><br/>goal: second read, is it real]
   C -->|priority 5 or 3 confirmed| F[<b>general</b><br/>goal: file the lens's cards]
   A -->|priority 2, 1 or 0| F
-  F -->|every lens filed| R[<b>critic</b><br/>goal: cut the set to the ceiling]
+  F -->|one card per distinct cluster| R[<b>critic</b><br/>goal: cut the set to the ceiling]
   R -->|every drop has its reason| G[<b>general</b><br/>goal: the audit verdict on each card]
   G -->|exit 0 per card| P[report and record]
   subgraph loaded [skills this procedure loads]
