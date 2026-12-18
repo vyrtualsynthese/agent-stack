@@ -1,0 +1,26 @@
+name: test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: offline suite and tree invariants
+        run: python3 -m unittest discover -s tests -v
+      - name: lint audit.py
+        run: |
+          python3 -m pip install uv==0.10.7
+          uvx ruff@0.14.5 check skills/vikunja-board/audit.py
+      - name: audit help exits 0
+        run: python3 skills/vikunja-board/audit.py --help > /dev/null
