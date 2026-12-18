@@ -455,7 +455,7 @@ rather than sourced with the whole file, or the first calls answer `401`.
 
 ## Board conventions
 
-The process is the contract in `~/.config/opencode/AGENTS.md` §Task board, shown with its specimens on
+The process is the contract in `~/.config/opencode/board-rules.md`, shown with its specimens on
 `docs/agent/board-and-worktrees.md` of the `config` repo; the API enforces none of it. One project per
 non-archived GitHub repository, created with its first card, and a session uses the project of the
 repository it works in.

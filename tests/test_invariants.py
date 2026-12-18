@@ -219,18 +219,68 @@ class Adapters(unittest.TestCase):
                 )
 
 
+class SharedRules(unittest.TestCase):
+    def test_agents_md_names_no_harness_tool(self):
+        text = read("AGENTS.md")
+        for token in (
+            "worktree_create",
+            "session_move",
+            "worktree_remove",
+            "background: true",
+            "`memory`",
+            "opencode_*",
+            "quota_*",
+            "`edit`",
+            "`write`",
+            "`read`",
+            "`grep`",
+            "`glob`",
+            "`list`",
+            "`shell`",
+        ):
+            with self.subTest(token=token):
+                self.assertNotIn(token, text, "AGENTS.md names harness tool %s" % token)
+
+
 class CatalogueAndDocs(unittest.TestCase):
-    def test_the_catalogue_lists_every_shipped_skill_with_its_own_description(self):
+    def test_the_catalogue_lists_every_shipped_skill_by_name(self):
         page = re.sub(r"\s+", " ", read("docs/skills/index.md"))
+        self.assertIn("does not copy the descriptions", page)
         for skill in sorted(path.name for path in SKILLS.iterdir() if path.is_dir()):
             with self.subTest(skill=skill):
                 self.assertTrue((SKILLS / skill / "SKILL.md").is_file())
                 self.assertIn("`%s`" % skill, page)
                 data, _ = frontmatter("skills/%s/SKILL.md" % skill)
-                first = re.sub(r"\s+", " ", data["description"])[:40]
-                self.assertIn(first, page, "catalogue misdescribes %s" % skill)
+                self.assertTrue(
+                    data.get("description"),
+                    "%s: frontmatter has no description" % skill,
+                )
         for dependency in ("superpowers", "security-audit", "modern-web-guidance"):
             self.assertIn(dependency, page)
+
+    def test_every_docs_page_carries_the_five_part_banner(self):
+        for relative in markdown_files("docs"):
+            if relative.startswith("docs/superpowers/"):
+                continue
+            with self.subTest(file=relative):
+                text = read(relative)
+                match = re.match(r"^# [^\n]+\n\n((?:>[^\n]*\n)+)", text)
+                self.assertIsNotNone(
+                    match, "%s: no opening blockquote after its title" % relative
+                )
+                banner = match.group(1)
+                self.assertIn("**In one line.**", banner)
+                self.assertIn("**Use it when**", banner)
+                verified = re.search(r"\*\*Verified\*\* (\d{4}-\d{2}-\d{2})", banner)
+                self.assertIsNotNone(verified, "%s: banner has no Verified date" % relative)
+                kind = re.search(r"\*\*Kind:\*\* ([a-z-]+)", banner)
+                self.assertIsNotNone(kind, "%s: banner has no Kind" % relative)
+                self.assertIn(
+                    kind.group(1),
+                    ("explanation", "how-to", "reference", "record"),
+                    "%s: unknown Kind %s" % (relative, kind.group(1)),
+                )
+                self.assertIn("**Sources**", banner)
 
     def test_every_skill_frontmatter_name_matches_its_directory(self):
         pattern = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")

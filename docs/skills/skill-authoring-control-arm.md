@@ -1,5 +1,14 @@
 # Skill-authoring control arm
 
+> **In one line.** The comparison run that shows `skill-authoring` beating a no-skill baseline on a
+> small plain skill, with both arms' costs and checks recorded.
+>
+> **Use it when** you want the evidence behind `skill-authoring`'s place or a specimen of the
+> control-arm comparison it asks for · **Verified** 2026-12-18 · **Kind:** record
+>
+> **Sources** `skills/skill-authoring/SKILL.md`,
+> `docs/skills/skill-authoring-control-arm-baseline.md`
+
 The comparison `skill-authoring`'s "Before you ship" list asks for: an agent given the authoring
 task without the skill against one with it. This is that run, done 2026-12-18 on OpenCode with two
 fresh `general` subagents, model `gateway/general`, same task with prompts differing only in the

@@ -1,5 +1,14 @@
 # Skill authoring
 
+> **In one line.** The order for making a skill or procedure: candidate search and a controlled
+> comparison first, then the body, test, dry run and catalogue row.
+>
+> **Use it when** you are authoring or changing a skill or procedure page, or checking what
+> evidence lets it ship · **Verified** 2026-12-18 · **Kind:** how-to
+>
+> **Sources** `skills/skill-authoring/SKILL.md`, `skills/skill-authoring/references/`,
+> `skills/dispatch-roles/SKILL.md`
+
 How a skill comes to exist: a candidate search first, then a controlled comparison, then the body,
 the test and the catalogue row. Which test a skill needs depends on its kind — pressure scenarios for
 a rule, and task or retrieval evals for everything else — and that split belongs to the

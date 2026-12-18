@@ -1,5 +1,14 @@
 # Task workflow
 
+> **In one line.** The order of one card from reading it through claim, plan, build, checks and
+> handover.
+>
+> **Use it when** you are working a technical task handed over as a Vikunja card URL or name, or
+> checking which stop and gate belongs to each step · **Verified** 2026-12-18 · **Kind:** how-to
+>
+> **Sources** `skills/task-workflow/SKILL.md`, `skills/vikunja-board/SKILL.md`,
+> `skills/dispatch-roles/SKILL.md`
+
 One card, from reading it to handing it back. The order, the stops and the claim comment are the
 `task-workflow` skill and the board rules; this page is its shape.
 

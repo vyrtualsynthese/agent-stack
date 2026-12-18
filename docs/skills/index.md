@@ -1,5 +1,13 @@
 # Skills
 
+> **In one line.** The human map of every skill shipped here, with its scope marker and a
+> plain-words reminder of when to load it, pointing at each `SKILL.md` for the routing description.
+>
+> **Use it when** you are choosing a skill, checking whether this repository ships it, or confirming
+> which dependencies sit beside the stack · **Verified** 2026-12-18 · **Kind:** reference
+>
+> **Sources** `skills/`, `skills/dispatch-roles/references/`
+
 A skill is a directory holding a `SKILL.md`. The harness reads its frontmatter `description` and
 loads the body when the description matches what the session is doing. `SKILL.md` is the only index:
 there is no README beside a skill, because the description is the routing key and a second copy of it

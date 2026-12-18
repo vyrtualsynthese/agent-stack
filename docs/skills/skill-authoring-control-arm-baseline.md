@@ -1,3 +1,13 @@
+# Skill-authoring control arm baseline
+
+> **In one line.** The normalised transcript of the no-skill control arm in the `skill-authoring`
+> comparison, kept so the baseline's behaviour and cost can be re-read.
+>
+> **Use it when** you are checking what the baseline session did, what it cost, or why the
+> comparison was needed · **Verified** 2026-12-18 · **Kind:** record
+>
+> **Sources** `docs/skills/skill-authoring-control-arm.md`
+
 Session `ses_d75a390c9ffeOkVkWq07Umwozs` — agent `general`, model `gateway/general`, cost $0.0105, tokens: 33,998 input, 1,647 output, 2,732 reasoning, 118,336 cache read. Paths normalised to `<worktree>` and `~`.
 
 **User**
