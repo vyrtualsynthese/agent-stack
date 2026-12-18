@@ -159,6 +159,14 @@ stalls, the board's host, `api.github.com` and every other lookup fail together.
   `skills/dispatch-roles/references/auditor.md`; the profiles and the budget's
   arithmetic belong to the `security-audit` dependency.
 
+## Reading files: locate first, then read the range
+
+- For a file over roughly 200 lines, locate the range with `grep -n` first, then use the built-in
+  `read` offset/limit or a bounded `sed -n`; never `cat` or `sed` a whole large file into the
+  transcript.
+- After an edit, read only the changed range or `git diff`.
+- No new script: the built-in `read` already has the limit.
+
 ## Editing files: `edit` before `write`
 
 A `write` makes the model send the whole file back into the conversation, and that output is what

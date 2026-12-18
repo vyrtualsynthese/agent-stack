@@ -58,8 +58,8 @@ on the actual tree.
 
 ## Instance steps
 
-The claim, the moves, the memory summary and the pull request are named by the instance's `AGENTS.md`,
-which supplies their commands and paths.
+The claim, the moves, the memory summary, the pull request and the reading rule for large files are
+named by the instance's `AGENTS.md`, which supplies their commands and paths.
 
 ## The close
 

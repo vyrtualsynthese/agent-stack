@@ -5,6 +5,9 @@ description: Use when the operator hands over a technical task by pasting a Viku
 
 # Task workflow
 
+Reading a large file follows the shared AGENTS rules' reading rule, written there once and not
+restated here.
+
 One order for a technical card, from the read to the hand-back. It is written once, in the instance's
 `config` repository at `opencode/overlay/plugins/board-gate/workflow.json`, beside the `board-gate`
 plugin that enforces it; that file carries
