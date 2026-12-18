@@ -75,5 +75,7 @@ named by the instance's `AGENTS.md`, which supplies their commands and paths.
 At the handover the session runs `task-workflow`'s self-review: what made this hard, wrong or slow,
 where the task spent the most steps or tokens, and what would be done differently next time. It
 writes the `Improvements:` line in the same comment as the PR and card links, pairing the
-observation with one concrete solution or improvement offer, and files a card only when an answer
-is something.
+observation with one concrete solution or improvement offer. When an answer offers an improvement,
+it files or updates a `task` card on the board of the project that owns it — another project's board
+when that is where the rule, skill, agent or tool lives — in `Backlog` when the work is clear and in
+`Idea` when it still needs refinement.
