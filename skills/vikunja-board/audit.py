@@ -2,7 +2,8 @@
 
 One door: the shared `client.Api` transport, with the bot's token. The loader
 turns Vikunja's JSON into plain card dicts; the checks are pure functions over
-those dicts, so every rule is tested from a fixture with no network.
+those dicts, so every rule is tested from a fixture with no network
+(`tests/test_audit.py`, beside the fixture board modules).
 
 Exit 0 when the board is clean, 1 on any active finding, 2 when the token is
 missing or the target is not a board. It fixes nothing: the skill's recipes
@@ -49,22 +50,29 @@ def _board_dir() -> Optional[Path]:
 
 
 _BOARD = _board_dir()
-if _BOARD is None:
+# `--help` must answer 0 even from a checkout with no board modules: argparse
+# needs none, and the board imports are only reached by a real run.
+_HELP_ONLY = _BOARD is None and any(
+    arg in ("-h", "--help") for arg in sys.argv[1:]
+)
+if _BOARD is None and not _HELP_ONLY:
     print(
         "audit: no board modules found; set VIKUNJA_BOARD_DIR to the directory "
         "holding cardstate.py (the instance's opencode/board)",
         file=sys.stderr,
     )
     raise SystemExit(2)
-# The one statement of what "done" means. The column is the authority and the
-# raw flag is only a hint; see `cardstate`.
-sys.path.insert(0, str(_BOARD))
-import cardbody  # noqa: E402 — imported after the board path is on sys.path
-import cardstate  # noqa: E402 — imported after the board path is on sys.path
-import client  # noqa: E402 — the board's one transport
-import handover  # noqa: E402 — the handover facts and their shapes
-import pager  # noqa: E402 — the board read, one page at a time
-import waiting  # noqa: E402 — the gate for a card that cannot start yet
+if _BOARD is not None:
+    # The one statement of what "done" means. The column is the authority and
+    # the raw flag is only a hint; see `cardstate`.
+    sys.path.insert(0, str(_BOARD))
+if not _HELP_ONLY:
+    import cardbody  # noqa: E402 — imported after the board path is on sys.path
+    import cardstate  # noqa: E402 — imported after the board path is on sys.path
+    import client  # noqa: E402 — the board's one transport
+    import handover  # noqa: E402 — the handover facts and their shapes
+    import pager  # noqa: E402 — the board read, one page at a time
+    import waiting  # noqa: E402 — the gate for a card that cannot start yet
 
 KIND_LABELS = ("task", "feature", "story")
 OPEN_COLUMNS = ("Backlog", "Doing", "Validation")
@@ -271,7 +279,7 @@ def check_3(card: Dict[str, Any]) -> List[Finding]:
     if not is_open(card) or not is_task(card):
         return []
     found = []
-    for body in (body_text(card["description"]), card["description_markdown"]):
+    for body in (stored_text(card["description"]), card["description_markdown"]):
         for line in body.splitlines():
             match = REMOVED_BLOCK_LINE.match(line) or REMOVED_BLOCK_BULLET.match(line)
             if match:
@@ -452,16 +460,18 @@ def _line_values(text: str, prefix: str) -> List[str]:
     ]
 
 
-class _BodyText(HTMLParser):
-    """A description's text, with each block element kept on its own line.
+class _StoredText(HTMLParser):
+    """The one reader of a stored body: HTML back to the Markdown contract lines.
 
-    The board stores a description as HTML, so `<p>Verification: …</p>` carries
-    the word at the start of a line. An inline tag leaves no break: the
-    `<code>Verification</code>` in a sentence is a mention, not the line.
+    The board stores descriptions and `?format=markdown` comments as HTML, while
+    a comment posted without that flag is stored as the plain text sent. One
+    parser handles both shapes: a link becomes `[text](href)`, a list item
+    `- `, each block keeps its line, and inline tags leave no break so a
+    `<code>Verification</code>` in a sentence is a mention, not a heading.
     """
 
     BLOCKS = frozenset(
-        "address article aside blockquote br dd div dl dt figcaption figure "
+        "a address article aside blockquote br dd div dl dt figcaption figure "
         "footer h1 h2 h3 h4 h5 h6 header hr li main nav ol p pre section table "
         "tbody td tfoot th thead tr ul".split()
     )
@@ -469,78 +479,66 @@ class _BodyText(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.parts: List[str] = []
+        self.links: List[Optional[str]] = []
 
     def handle_starttag(self, tag: str, attrs: Any) -> None:
-        if tag in self.BLOCKS:
+        if tag == "a":
+            href = next((value for key, value in attrs if key == "href"), None)
+            self.links.append(href)
+            if href is not None:
+                self.parts.append("[")
+        elif tag == "li":
+            self.parts.append("- ")
+        elif tag == "br":
+            self.parts.append("\n")
+        elif tag in self.BLOCKS:
             self.parts.append("\n")
 
     def handle_endtag(self, tag: str) -> None:
-        if tag in self.BLOCKS:
+        if tag == "a":
+            href = self.links.pop() if self.links else None
+            if href is not None:
+                self.parts.append("](%s)" % href)
+        elif tag == "li":
+            self.parts.append("\n")
+        elif tag == "br":
+            return
+        elif tag in self.BLOCKS:
             self.parts.append("\n")
 
     def handle_data(self, data: str) -> None:
         self.parts.append(data)
 
 
-def body_text(description: str) -> str:
-    """A card body as text, whether the board stored it as HTML or as characters."""
-    parser = _BodyText()
-    parser.feed(description or "")
-    parser.close()
-    return "".join(parser.parts)
-
-
 _STORED_MARKUP = re.compile(
-    r"<(p|a|li|ul|ol|br|div|blockquote|pre|h[1-6])\b", re.IGNORECASE
+    r"<(%s)\b" % "|".join(sorted(_StoredText.BLOCKS)), re.IGNORECASE
 )
 
 
 def stored_text(text: str) -> str:
-    """A comment as the board stored it, read as the Markdown the contract talks about.
+    """A card body or comment as the Markdown the contract talks about.
 
     A comment posted with `?format=markdown` — the recipe the skill gives, so
     that its links are clickable — is stored as HTML, while one posted without
-    it is stored as the plain text that was sent. Both live on the same card, so
-    one reader handles both: this turns the stored HTML back into the Markdown it
-    came from. A link becomes `[text](href)`, a list item `- `, a paragraph
-    break a blank line, and the inline tags that carry nothing are dropped.
-
-    The `board-gate` plugin reads a stored comment the same way
-    (`storedText()` in `gate.js`), so the two doors agree on what a `Claim:` or
-    a `PR:` line is (#1437). Asking the API for `?format=markdown` is not the
-    answer: measured on the live instance, that conversion joins a paragraph's
-    lines, so `PR:` stops starting a line and every line-anchored rule stops
-    matching.
+    it is stored as the plain text that was sent. A description is stored as
+    HTML too. One reader handles both, so `check_3`, `check_14` and the
+    `board-gate` plugin (`storedText()` in `gate.js`) agree on what a line is
+    (#1437). Asking the API for `?format=markdown` is not the answer: measured
+    on the live instance, that conversion joins a paragraph's lines, so `PR:`
+    stops starting a line and every line-anchored rule stops matching.
     """
     raw = text or ""
     # A card may hold only plain-text comments, and a comment is stored in one
     # shape or the other. Plain text is returned untouched, so a sentence that
-    # merely contains angle brackets is not read as markup.
+    # merely contains angle brackets is not read as markup; one that literally
+    # spells a block tag would be read as HTML, which the board never stores as
+    # plain text.
     if not _STORED_MARKUP.search(raw):
         return raw
-    out = re.sub(
-        r'<a\s[^>]*href="([^"]*)"[^>]*>([\s\S]*?)</a>',
-        r"[\2](\1)",
-        raw,
-        flags=re.IGNORECASE,
-    )
-    out = re.sub(r"<li\b[^>]*>", "- ", out, flags=re.IGNORECASE)
-    out = re.sub(r"</li>", "\n", out, flags=re.IGNORECASE)
-    out = re.sub(r"<br\s*/?>", "\n", out, flags=re.IGNORECASE)
-    out = re.sub(r"</p>", "\n", out, flags=re.IGNORECASE)
-    out = re.sub(
-        r"<(p|ul|ol|div|blockquote|pre|h[1-6]|tr|td)\b[^>]*>",
-        "",
-        out,
-        flags=re.IGNORECASE,
-    )
-    out = re.sub(r"<[^>]+>", "", out)
-    out = out.replace("&nbsp;", " ")
-    out = out.replace("&lt;", "<")
-    out = out.replace("&gt;", ">")
-    out = out.replace("&quot;", '"')
-    out = re.sub(r"&#0*39;", "'", out)
-    out = out.replace("&amp;", "&")
+    parser = _StoredText()
+    parser.feed(raw)
+    parser.close()
+    out = "".join(parser.parts).replace("\xa0", " ")
     out = re.sub(r"[ \t]+\n", "\n", out)
     out = re.sub(r"\n{3,}", "\n\n", out)
     # A list belongs to the paragraph above it: the HTML that separates them is
@@ -686,7 +684,7 @@ def check_14(card: Dict[str, Any]) -> List[Finding]:
     found = []
     for comment in recent:
         text = stored_text(comment.get("comment") or "")
-        missing = handover.problems(text, body_text(card["description"]))
+        missing = handover.problems(text, stored_text(card["description"]))
         if missing:
             found.append(Finding(card["id"], 14, "; ".join(missing)))
     return found
@@ -1022,7 +1020,7 @@ def _run(argv: Optional[Iterable[str]] = None, fetch: Optional[Fetcher] = None) 
     try:
         args = parse_args(argv)
     except SystemExit as exc:
-        return int(exc.code or 2)
+        return int(exc.code or 0)
     if not os.environ.get("VIKUNJA_MCP_TOKEN"):
         print(
             "VIKUNJA_MCP_TOKEN is not set; the audit reads with the bot token",
