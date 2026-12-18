@@ -21,7 +21,7 @@ step hands on.
 | 5 | `dispatch-roles` | procedure | all four parts of the test hold | the step table | — |
 | 6 | — | procedure | the flow completes and the failing gate refuses the step | the dry-run record, completed at step 8, and the page when step 5 passed | `general` |
 | 7 | — | both | `references/contract.md` passes, frontmatter included | the check result | — |
-| 8 | — | both | the rows are verbatim; the role calls are within budget | the rows in `docs/skills/index.md` | — |
+| 8 | — | both | each row carries a plain-words when-to-load and a scope marker where one applies, never a copy of its description; the role calls are within budget | the rows in `docs/skills/index.md` | — |
 
 The `skill-authoring` body holds these eight steps' authority; this table is their shape, and the
 body wins where the two disagree. The path column marks the steps only a procedure runs: a plain
@@ -50,7 +50,7 @@ flowchart TD
   S -->|"four parts hold"| D[<b>general</b><br/>goal: the page and the dry-run record]
   D -->|"the forced gate refuses"| K
   K -->|passes| R[the catalogue rows<br/>goal: the rows in docs/skills/index.md]
-  R -->|"within budget"| Z[instance: the catalogue and the pull request]
+  R -->|"plain words, within budget"| Z[instance: the catalogue and the pull request]
   subgraph loaded [skills this procedure loads]
     SK1[solution-first]
     SK2[writing-skills]

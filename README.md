@@ -17,7 +17,7 @@ description matches, roles a procedure can hand a step to, and one page per harn
 actions. The instance-specific half — the model gateway, the secret paths, the board, the OpenCode
 configuration — is not here; the `config` repository owns it and installs this one at a pinned tag.
 
-**Read first.** [`docs/skills/index.md`](docs/skills/index.md) lists every skill and when to use it.
+**Read first.** [`docs/skills/index.md`](docs/skills/index.md) lists every skill with its scope and when to load it.
 [`docs/workflows/index.md`](docs/workflows/index.md) lists the orders a piece of work can take, each
 with a flow graph. [`docs/harnesses/index.md`](docs/harnesses/index.md) says which agents are
 supported, at what tier, and which have actually been run here.
@@ -87,5 +87,6 @@ subagents*, then do the step in the session. Signal, never stop.
 
 **The invariants a reviewer checks.** Every role reference is complete and leaf-only, every agent file
 is a pointer rather than a copy, every adapter page carries its fact table, no shared skill names a
-personal path, the catalogue lists every skill with its own description, every procedure page's table
-and graph agree, and this README serves humans before agents.
+personal path, the catalogue lists every skill with its scope and a plain-words when-to-load that
+copies no description, every procedure page's table and graph agree, and this README serves humans
+before agents.
