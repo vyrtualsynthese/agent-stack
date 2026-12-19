@@ -201,7 +201,9 @@ function auditInPage() {
 
   for (const url of opts.urls) {
     for (const width of opts.widths) {
-      const context = await browser.newContext({ viewport: { width, height: 900 } });
+      // axe is injected as an inline script, which a strict page CSP blocks; bypass CSP
+      // only for the scan (when axe is loaded) so the page's own policy stays in force for visitors.
+      const context = await browser.newContext({ viewport: { width, height: 900 }, bypassCSP: Boolean(axe) });
       const page = await context.newPage();
       const consoleErrors = [];
       const requestErrors = [];
