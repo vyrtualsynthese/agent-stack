@@ -1,53 +1,54 @@
 ---
 name: vikunja-board
-description: Use when reading or writing the Vikunja task board — listing cards, filing a task, moving it between columns, changing its fields, relating it, labelling it, freezing or thawing it, gating it on a condition it waits to be re-checked, handing it over, ordering it, or running its audit — through the REST API, and when a call answers 405, 422 or "unexpected additional properties", or a Markdown description or comment landed as literal text
+description: Use when reading or writing the Vikunja task board — listing cards, filing a task, moving it between columns, changing its fields, relating it, labelling it, freezing or thawing it, gating it on a condition it waits to be re-checked, handing it over, ordering it, or running its audit — through the REST v2 API with `vjk`, and when a call answers 405, 422 or "unexpected additional properties", or a Markdown description or comment landed as literal text
 ---
 
 # Vikunja Board
 
 The REST **v2** API is the door. The v1 API is frozen and inverts the verbs (it creates with `PUT`
 and updates with `POST`; v2 is the opposite), so a call that answers `405` usually came from the wrong
-version. The `vikunja` MCP server was removed in card #1296, and the command line that replaced it in
-card #1410: what is left is this page and `audit.py` as the check.
+version. The `vikunja` MCP server was removed in card #1296. The board calls run through `vjk` on
+`PATH`, a thin transport over the Vikunja REST v2 API that holds HTTP, the base URL and the bot token
+and knows no board verb; what is left is this page and `audit.py` as the check.
 
 The ids live in the instance's board file, `~/.config/opencode/board/ids.json`, or wherever
 `$VIKUNJA_BOARD_IDS` points. It holds the project, its view, its six buckets and the label ids. Read it
 rather than rediscovering an id — that lookup cost 136 calls in the 30 days to 2026-11-28. The base
-URL is the instance's, `https://vikunja.kub.internal/api/v2` here; another instance reads its own.
+URL is the instance's, `https://vikunja.kub.internal/api/v2` here, unless `VIKUNJA_BASE` overrides it;
+another instance reads its own.
 
 ## The token
 
-`VIKUNJA_MCP_TOKEN` is the bot `bot-opencode`. Each shell call is a fresh process, so read that one
-variable in the same command, from the secrets file the instance keeps it in (`$BOARD_ENV`). Do not
-source the file: that exports every secret it holds into the shell. If `$BOARD_ENV` is unset, ask
-the operator for the path rather than guessing:
+`VIKUNJA_MCP_TOKEN` is the bot `bot-opencode`. `vjk` resolves the token itself: it uses
+`VIKUNJA_MCP_TOKEN` when it is set, else reads only that key from the file named by `$BOARD_ENV`
+(default `~/.config/secrets/homelab.env`). Never source a secrets file — that exports every secret it
+holds into the shell — and never add a token header by hand. If the token is still missing, ask the
+operator for the path rather than guessing:
 
 ```bash
-export VIKUNJA_MCP_TOKEN=$(grep -m1 '^VIKUNJA_MCP_TOKEN=' "$BOARD_ENV" | cut -d= -f2-)
-curl -s -H "Authorization: Bearer $VIKUNJA_MCP_TOKEN" \
-  "https://vikunja.kub.internal/api/v2/projects/3/views/17/buckets/tasks?page=1"
+vjk GET '/projects/3/views/17/buckets/tasks?page=1'
 ```
 
-`$VIKUNJA_API_TOKEN` is the operator: a call that uses it writes cards as them, which is the defect
-this rule prevents. If a write fails with the bot token, report the permission gap; do not borrow the
-operator's identity.
+`$VIKUNJA_API_TOKEN` is the operator: `vjk` does not use it, and a call that did would write cards as
+them, which is the defect this rule prevents. If a write fails with the bot token, report the
+permission gap; do not borrow the operator's identity.
 
 ## The jobs, and the call that does each
 
-| job | call |
+| job | `vjk` recipe |
 |---|---|
 | the card to start | the board read, then the picker rule: the first open `Doing` card that is not `waiting`, else the first `Backlog` task with no open blocker and no `waiting` label — a `waiting` card is skipped in every column, `Doing` included |
-| one card with its labels and comments | `GET /tasks/{id}`, `GET /tasks/{id}/comments`, `GET /tasks/{id}/labels` |
-| the board, or one column | `GET /projects/{p}/views/{v}/buckets/tasks?page=N` — 100 tasks a column per page |
-| move a task | `PUT /projects/{p}/views/{v}/buckets/{col}/tasks` `{"task_id": N}` |
-| comment on a card | `POST /tasks/{id}/comments?format=markdown` `{"comment": "…"}` — the format is required when the text carries Markdown, as the handover links do |
-| delete a comment | `DELETE /tasks/{id}/comments/{comment}` → 204, empty body |
-| change title, priority or progress | `PATCH /tasks/{id}` with `Content-Type: application/merge-patch+json` |
-| rewrite a description, fields kept | `PATCH /tasks/{id}` with `Content-Type: application/merge-patch+json` and `X-Vikunja-Format: markdown`, body `{"description": "…"}` |
-| attach a label, or detach one | `POST /tasks/{id}/labels` `{"label_id": N}` / `DELETE /tasks/{id}/labels/{label}` |
-| record a relation, or remove it | `POST /tasks/{id}/relations` / `DELETE /tasks/{id}/relations/{kind}/{other}` |
-| file a task | `POST /projects/{p}/tasks?format=markdown`, then the label, the relations and the position |
-| hand a task over | the four facts as a comment, the move, then `PATCH {"percent_done": 1.0}` |
+| one card with its labels and comments | `vjk GET '/tasks/{id}'`, `vjk GET '/tasks/{id}/comments'`, `vjk GET '/tasks/{id}/labels'` |
+| the board, or one column | `vjk GET '/projects/{p}/views/{v}/buckets/tasks?page=N'` — 100 tasks a column per page |
+| move a task | `vjk PUT '/projects/{p}/views/{v}/buckets/{col}/tasks' --data '{"task_id": N}'` |
+| comment on a card | `vjk POST '/tasks/{id}/comments?format=markdown' --data '{"comment": "…"}'` — the format is required when the text carries Markdown, as the handover links do |
+| delete a comment | `vjk DELETE '/tasks/{id}/comments/{comment}'` → 204, empty body |
+| change title, priority or progress | `vjk PATCH '/tasks/{id}' --data '{"priority": 2}'` — writes only the fields in the body |
+| rewrite a description, fields kept | `vjk PATCH '/tasks/{id}' --header 'X-Vikunja-Format: markdown' --data '{"description": "…"}'` |
+| attach a label, or detach one | `vjk POST '/tasks/{id}/labels' --data '{"label_id": N}'` / `vjk DELETE '/tasks/{id}/labels/{label}'` |
+| record a relation, or remove it | `vjk POST '/tasks/{id}/relations' --data '{"relation_kind": "blocked", "other_task_id": N}'` / `vjk DELETE '/tasks/{id}/relations/{kind}/{other}'` |
+| file a task | `vjk POST '/projects/{p}/tasks?format=markdown' --data '{…}'`, then the label, the relations and the position |
+| hand a task over | the four facts as a comment, the move, then `vjk PATCH '/tasks/{id}' --data '{"percent_done": 1.0}'` |
 | check a card or a board | `python3 ~/.opencode/skills/vikunja-board/audit.py` |
 
 The recipes below are the calls in full. A job the recipes do not cover — freezing, thawing, editing
@@ -55,9 +56,9 @@ one comment, a card's trip to the trash, a new project's view and buckets — is
 section that names it, and the instance serves its own spec at `/api/v2/openapi.json`.
 
 **A card whose blocker sits in `Idea` is split, not waited on.** Create the dependent slice in `Idea`
-with its own `blocked` relation, then `DELETE /tasks/{original}/relations/blocked/{idea}` and
-`POST /tasks/{original}/relations` `{"relation_kind": "related", "other_task_id": <new>}`. The
-original keeps its column and its place.
+with its own `blocked` relation, then `vjk DELETE '/tasks/{original}/relations/blocked/{idea}'` and
+`vjk POST '/tasks/{original}/relations' --data '{"relation_kind": "related", "other_task_id": <new>}'`.
+The original keeps its column and its place.
 
 
 ## REST v2 recipes
@@ -65,38 +66,38 @@ original keeps its column and its place.
 Verified 2026-11-26 and measured again 2026-12-07 on the live 2.8.0 instance. Its spec at
 `/api/v2/openapi.json` is the reference for shapes, but it is wrong about the bucket read's
 pagination — it calls the read "not paginated", and the instance slices 100 tasks a column — so where
-the two disagree, the measured instance wins. Base `https://vikunja.kub.internal/api/v2` — the host is
-whatever `BASE` holds at the top of `opencode/board/client.py`, not a hostname from memory. The calls
-take `Authorization: Bearer $VIKUNJA_MCP_TOKEN` and `Content-Type: application/json`; a `PATCH` takes
-`application/merge-patch+json`.
+the two disagree, the measured instance wins. Base `https://vikunja.kub.internal/api/v2` —
+`vjk` uses that unless `VIKUNJA_BASE` overrides it; never a hostname from memory.
 
-`$VIKUNJA_MCP_TOKEN` is the bot `bot-opencode` (id 2). `$VIKUNJA_API_TOKEN` is the operator `ashuv`
-(id 1): an agent that uses it writes cards as the operator, which is the defect this rule exists to
-prevent. If a write fails with the bot token, report the permission gap; do not borrow the operator's
-identity.
+`vjk` resolves the bot token itself (see **The token** above). It sends `Content-Type: application/json`
+when a body is present and defaults `PATCH` to `application/merge-patch+json`; `--content-type`
+overrides it. Its options are in its usage (run it with no arguments): `--data '<json>'`,
+`--data @file` or `--data -` (stdin), `--content-type TYPE`, and repeatable `--header 'Name: Value'`.
+It refuses redirects, so the token is never forwarded to another host. It signs with the bot token
+only, never the operator's `$VIKUNJA_API_TOKEN` (see **The token**).
 
-| Job | Call |
+| Job | `vjk` recipe |
 |---|---|
-| read a board, columns **with** cards | `GET /projects/{p}/views/{v}/buckets/tasks?page=N` — the answer is `{"items": [bucket, …], "total": <bucket count>}`; `total` counts **buckets, not cards**. Each bucket carries its `count` and its `tasks`, but only **100 tasks a column per page**: page 2 gives the next 100 of a long column and none of a short one, so repeat with `&page=2,3,…` until every bucket has its `count` or a page adds nothing. `per_page` is ignored (measured 2026-12-07: `Done` had `count: 301`, 100 on page 1 and a different 100 on page 2). An empty column carries `tasks: null` or no `tasks` key, so read it with `b.get("tasks") or []` |
-| create a card in a column, converted | `POST /projects/{p}/tasks?format=markdown` `{"title": "…", "description": "…", "bucket_id": <col>, "position": <float>, "priority": 2}` → 201 |
-| move a card to another column | `PUT /projects/{p}/views/{v}/buckets/{col}/tasks` `{"task_id": N}` → 200 |
-| order a card inside its column | `PUT /tasks/{id}/position` `{"position": <float>, "project_view_id": <v>}` → 200 |
-| comment on a card | `POST /tasks/{id}/comments?format=markdown` `{"comment": "…"}` → 201; without `format=markdown` the text is stored as HTML and `[label](url)` stays literal |
-| attach a label | `POST /tasks/{id}/labels` `{"label_id": N}` → 201 |
-| detach a label | `DELETE /tasks/{id}/labels/{label}` → 204 |
-| read a card's labels | `GET /tasks/{id}/labels` → `{"items": [...], "total": n}` |
-| read a card's comments | `GET /tasks/{id}/comments` → `{"items": [...], "total": n}` |
-| read a card's column without reading its board | `GET /tasks/{id}?expand=buckets` → `buckets[]`, each with `title` and `project_view_id` (the view it belongs to) |
-| set a card's native state | `PATCH /tasks/{id}` with only the fields that change — `priority`, `percent_done`, `hex_color`, `start_date`, `due_date`, `reminders` → 200. A JSON Merge Patch writes the fields in the body and leaves the rest alone |
-| assign the operator | `POST /tasks/{id}/assignees` `{"user_id": 1}` → 201; read them back with `GET /tasks/{id}/assignees` |
-| change the title | `PATCH /tasks/{id}` `{"title": "…"}` — only the fields in the body are written; a description is the same call with `X-Vikunja-Format: markdown` |
-| edit a description without breaking its links | `PATCH /tasks/{id}` with `Content-Type: application/merge-patch+json` and `X-Vikunja-Format: markdown`, body `{"description": "…"}` → 200; the merge patch writes that one field and leaves `priority`, `percent_done` and the rest alone. The header is required: a merge patch drops the query string, so `?format=markdown` is ignored and the Markdown is stored as literal text |
-| remove a card | `DELETE /tasks/{id}` → 204 (trash); the bot gets `403` on `/permanent`, so the operator empties the trash |
-| record that a card waits on another | `POST /tasks/{id}/relations` `{"relation_kind": "blocked", "other_task_id": N}` → 201; the inverse `blocking` lands on the other card |
-| read what a card waits on | `GET /tasks/{id}` → `related_tasks.blocked`; the board read carries `related_tasks` on every card, but **not** inside a nested task |
-| create a project | `POST /projects` `{"title": "<repo>", "identifier": "<REPO>", "description": "…"}` → 201 |
-| give it a kanban view | `POST /projects/{p}/views` `{"title": "Board", "view_kind": "kanban"}` → 201 |
-| add one bucket | `POST /projects/{p}/views/{v}/buckets` `{"title": "Idea"}` → 201 |
+| read a board, columns **with** cards | `vjk GET '/projects/{p}/views/{v}/buckets/tasks?page=N'` — the answer is `{"items": [bucket, …], "total": <bucket count>}`; `total` counts **buckets, not cards**. Each bucket carries its `count` and its `tasks`, but only **100 tasks a column per page**: page 2 gives the next 100 of a long column and none of a short one, so repeat with `&page=2,3,…` until every bucket has its `count` or a page adds nothing. `per_page` is ignored (measured 2026-12-07: `Done` had `count: 301`, 100 on page 1 and a different 100 on page 2). An empty column carries `tasks: null` or no `tasks` key, so read it with `b.get("tasks") or []` |
+| create a card in a column, converted | `vjk POST '/projects/{p}/tasks?format=markdown' --data '{"title": "…", "description": "…", "bucket_id": <col>, "position": <float>, "priority": 2}'` → 201 |
+| move a card to another column | `vjk PUT '/projects/{p}/views/{v}/buckets/{col}/tasks' --data '{"task_id": N}'` → 200 |
+| order a card inside its column | `vjk PUT '/tasks/{id}/position' --data '{"position": <float>, "project_view_id": <v>}'` → 200 |
+| comment on a card | `vjk POST '/tasks/{id}/comments?format=markdown' --data '{"comment": "…"}'` → 201; without `format=markdown` the text is stored as HTML and `[label](url)` stays literal |
+| attach a label | `vjk POST '/tasks/{id}/labels' --data '{"label_id": N}'` → 201 |
+| detach a label | `vjk DELETE '/tasks/{id}/labels/{label}'` → 204 |
+| read a card's labels | `vjk GET '/tasks/{id}/labels'` → `{"items": [...], "total": n}` |
+| read a card's comments | `vjk GET '/tasks/{id}/comments'` → `{"items": [...], "total": n}` |
+| read a card's column without reading its board | `vjk GET '/tasks/{id}?expand=buckets'` → `buckets[]`, each with `title` and `project_view_id` (the view it belongs to) |
+| set a card's native state | `vjk PATCH '/tasks/{id}' --data '{…}'` with only the fields that change — `priority`, `percent_done`, `hex_color`, `start_date`, `due_date`, `reminders` → 200. A JSON Merge Patch writes the fields in the body and leaves the rest alone |
+| assign the operator | `vjk POST '/tasks/{id}/assignees' --data '{"user_id": 1}'` → 201; read them back with `vjk GET '/tasks/{id}/assignees'` |
+| change the title | `vjk PATCH '/tasks/{id}' --data '{"title": "…"}'` — only the fields in the body are written; a description is the same call with `--header 'X-Vikunja-Format: markdown'` |
+| edit a description without breaking its links | `vjk PATCH '/tasks/{id}' --header 'X-Vikunja-Format: markdown' --data '{"description": "…"}'` → 200; the merge patch writes that one field and leaves `priority`, `percent_done` and the rest alone. The header is required: a merge patch drops the query string, so `?format=markdown` is ignored and the Markdown is stored as literal text |
+| remove a card | `vjk DELETE '/tasks/{id}'` → 204 (trash); the bot gets `403` on `/permanent`, so the operator empties the trash |
+| record that a card waits on another | `vjk POST '/tasks/{id}/relations' --data '{"relation_kind": "blocked", "other_task_id": N}'` → 201; the inverse `blocking` lands on the other card |
+| read what a card waits on | `vjk GET '/tasks/{id}'` → `related_tasks.blocked`; the board read carries `related_tasks` on every card, but **not** inside a nested task |
+| create a project | `vjk POST '/projects' --data '{"title": "<repo>", "identifier": "<REPO>", "description": "…"}'` → 201 |
+| give it a kanban view | `vjk POST '/projects/{p}/views' --data '{"title": "Board", "view_kind": "kanban"}'` → 201 |
+| add one bucket | `vjk POST '/projects/{p}/views/{v}/buckets' --data '{"title": "Idea"}'` → 201 |
 
 **A rich-text field is written by `PATCH`, with the format in a header.** Descriptions, project
 descriptions and comments are stored as HTML: a read without `format` answers HTML, and a write
@@ -219,13 +220,13 @@ what the board read is filtered on, so the card costs no session until the condi
 stays in its column with its reason.
 
 ```text
-POST /tasks/323/labels            {"label_id": 16}
-POST /tasks/323/comments          {"comment": "Waiting: anomalyco/opencode#54192 is still open; re-check when it closes"}
+vjk POST '/tasks/323/labels' --data '{"label_id": 16}'
+vjk POST '/tasks/323/comments' --data '{"comment": "Waiting: anomalyco/opencode#54192 is still open; re-check when it closes"}'
 
 # A re-check that still finds it open posts another Waiting: comment with the new date.
 # The trigger arrived: remove the label and record what was found.
-DELETE /tasks/323/labels/16
-POST /tasks/323/comments          {"comment": "Woke: #54192 closed on 2026-12-10; 2.4.4 carries the fix"}
+vjk DELETE '/tasks/323/labels/16'
+vjk POST '/tasks/323/comments' --data '{"comment": "Woke: #54192 closed on 2026-12-10; 2.4.4 carries the fix"}'
 ```
 
 A `Claim:` after the marker does not clear it; only the label removal and the `Woke:` block do. The
@@ -234,31 +235,33 @@ audit's check 17 fails a `waiting` label with no reason and a `Waiting:` reason 
 **Freezing a card.** The operator sets `frozen`; an agent does it only on an explicit instruction. The
 card then carries the three facts the contract names, and a reminder that brings it back:
 
-1. `POST /tasks/{id}/labels` `{"label_id": 10}` — `frozen`.
-2. `PATCH /tasks/{id}` `{"hex_color": "6e7781", "start_date": "<the day it froze>"}` — only the
-   fields in the body are written.
-3. `POST /tasks/{id}/comments` `{"comment": "Frozen — <why>; ends when <condition>."}`. The comment's
-   own timestamp is the second record of the date.
-4. `POST /tasks/{id}/relations` `{"relation_kind": "blocked", "other_task_id": N}` when a card holds
-   it, and copy that card's `due_date` into this one in the same `PATCH` that sets the rest. No blocker
-   with a date, and no date from the operator, means the freeze is incomplete: stop and ask.
-5. A second `PATCH` with `"reminders": [{"reminder": "<one day before due, at 09:00>",
-   "relative_period": -86400, "relative_to": "due_date"}]`.
-6. `POST /tasks/{id}/assignees` `{"user_id": 1}`. Assignment subscribes the operator, and Vikunja
-   notifies subscribers and assignees, so this is what makes the reminder reach a human.
+1. `vjk POST '/tasks/{id}/labels' --data '{"label_id": 10}'` — `frozen`.
+2. `vjk PATCH '/tasks/{id}' --data '{"hex_color": "6e7781", "start_date": "<the day it froze>"}'` —
+   only the fields in the body are written.
+3. `vjk POST '/tasks/{id}/comments' --data '{"comment": "Frozen — <why>; ends when <condition>."}'`.
+   The comment's own timestamp is the second record of the date.
+4. `vjk POST '/tasks/{id}/relations' --data '{"relation_kind": "blocked", "other_task_id": N}'` when a
+   card holds it, and copy that card's `due_date` into this one in the same `PATCH` that sets the
+   rest. No blocker with a date, and no date from the operator, means the freeze is incomplete: stop
+   and ask.
+5. A second `vjk PATCH '/tasks/{id}' --data '{"reminders": [{"reminder": "<one day before due, at 09:00>", "relative_period": -86400, "relative_to": "due_date"}]}'`.
+6. `vjk POST '/tasks/{id}/assignees' --data '{"user_id": 1}'`. Assignment subscribes the operator, and
+   Vikunja notifies subscribers and assignees, so this is what makes the reminder reach a human.
 
-**Thawing a card** is the inverse: `DELETE /tasks/{id}/labels/10`, a `PATCH` that clears `hex_color`,
-`start_date` and `reminders` by sending `null` for each, and a comment `Unfrozen — <what changed>.`. The relation stays if it is
-still true, and the assignee stays: the card is the operator's decision.
+**Thawing a card** is the inverse: `vjk DELETE '/tasks/{id}/labels/10'`, a `vjk PATCH '/tasks/{id}'`
+that clears `hex_color`, `start_date` and `reminders` by sending `null` for each, and a
+`vjk POST '/tasks/{id}/comments'` with `{"comment": "Unfrozen — <what changed>."}`. The relation stays
+if it is still true, and the assignee stays: the card is the operator's decision.
 
 **Handing over.** Write the comment body in the session's own worktree — under
 `.superpowers/sdd/<plan>/` when a plan owns the work — and never a host-wide path such as
 `/tmp/opencode`, which every session on the host shares and another session can overwrite between
-writing and posting. Post the four facts from that file with
-`POST /tasks/{id}/comments?format=markdown` (the card and PR links are Markdown); if the comment
-lands on the wrong card, remove it with `DELETE /tasks/{id}/comments/{comment}`, which answers 204
-with an empty body. Then move the card to `Validation`, and set `percent_done` to 1.0 with a
-`PATCH`:
+writing and posting. Put the four facts in `handover.md` in that directory, wrap it as JSON and post
+it with `jq -Rs '{comment: .}' handover.md | vjk POST '/tasks/{id}/comments?format=markdown' --data -`
+(the card and PR links are Markdown). If the comment lands on the wrong card, remove it with
+`vjk DELETE '/tasks/{id}/comments/{comment}'`, which answers 204 with an empty body. Then move the
+card to `Validation`, and set `percent_done` to 1.0 with
+`vjk PATCH '/tasks/{id}' --data '{"percent_done": 1.0}'`:
 
 ```text
 Handover
@@ -356,19 +359,20 @@ says `done: false`. Measured 2026-12-01 on 2.8.0, a board left in that state for
 writable on the same view, so the create has one last step:
 
 ```text
-GET  /projects/{p}/views/{v}            # read it, keep the whole body
-PUT  /projects/{p}/views/{v}            # the same body, with both ids set
-     {"default_bucket_id": <Backlog>, "done_bucket_id": <Done>}
+vjk GET '/projects/{p}/views/{v}'          # read it, keep the whole body as view.json
+vjk PUT '/projects/{p}/views/{v}' --data @view.json
+                                           # the same body, with both ids set:
+                                           # "default_bucket_id": <Backlog>, "done_bucket_id": <Done>
 ```
 
 The audit's check 15 reports a view whose `done_bucket_id` is not its own `Done` bucket. The fix on
 an existing board is the same `PUT`; the cards already parked in `Done` behind the dangling id keep
-`done: false`, so each one is then marked with `PATCH /tasks/{id}` `{"done": true}` — the move cannot
-retroactively mark them.
+`done: false`, so each one is then marked with `vjk PATCH '/tasks/{id}' --data '{"done": true}'` — the
+move cannot retroactively mark them.
 
-**Repairing a body.** Read the card as Markdown (`GET /tasks/{id}?format=markdown`), edit only its
-description, and write that one field back with a `PATCH` carrying
-`X-Vikunja-Format: markdown`, so `priority`, `percent_done` and the rest are never in the request and
+**Repairing a body.** Read the card as Markdown (`vjk GET '/tasks/{id}?format=markdown'`), edit only
+its description, and write that one field back with
+`vjk PATCH '/tasks/{id}' --header 'X-Vikunja-Format: markdown' --data '{"description": "…"}'`, so `priority`, `percent_done` and the rest are never in the request and
 cannot be zeroed. Keep the description within the budget — 2,500 characters of Markdown — so a repair
 cannot leave a card the audit will reject. A description written without `format=markdown` stores
 `[label](url)` as characters; a Markdown read hands them back unchanged, and the Markdown write
@@ -439,15 +443,15 @@ takes `application/merge-patch+json` (`application/json-patch+json` takes an RFC
 instead); a plain JSON body is documented as a merge patch, but the spec advertises the merge-patch
 type, so name it explicitly.
 
-**Each shell call is a fresh process.** `VIKUNJA_MCP_TOKEN` has to be read inside the command from
-`$BOARD_ENV` (`export VIKUNJA_MCP_TOKEN=$(grep -m1 '^VIKUNJA_MCP_TOKEN=' "$BOARD_ENV" | cut -d= -f2-)`)
-rather than sourced with the whole file, or the first calls answer `401`.
+**Each shell call is a fresh process.** `vjk` resolves the bot token on every call (see **The token**
+above), so no recipe needs to source the secrets file or pass a token header by hand. A missing token
+exits `2` rather than sending an unauthenticated call.
 
 ## Traps
 
 | Symptom | Cause |
 |---|---|
-| a `302`, or `jq: Cannot iterate over null` on a board read | the host was `vikunja.kub.local`, which redirects to `.internal`: the 302 body is not JSON, and `curl -L` follows the redirect without the `Authorization` header, so the answer is a `401` whose JSON has no `items`. Use `vikunja.kub.internal`. |
+| a `302`, or `vjk: GET … returned 302` on a board read | the host was `vikunja.kub.local`, which redirects to `.internal`: `vjk` returns `302` and exits 1 rather than following it, where an earlier `curl -L` would drop the `Authorization` header and answer a `401` whose JSON has no `items` (so `jq: Cannot iterate over null`). Use `vikunja.kub.internal`. |
 | `405 Method Not Allowed` on a create | v1 creates with `PUT` and updates with `POST`; v2 is the inverse. Check the `/api/vN` prefix before the verb. |
 | `405` on `GET …/views/{v}/buckets/{b}/tasks` | that path is `PUT` only; read the board with `…/views/{v}/buckets/tasks` |
 | a board read hands you buckets where you expected tasks | `…/buckets/tasks` answers `{"items": [bucket, …], "total": <bucket count>}`, each bucket with a `tasks` list; flatten `items[*].tasks`, and read `total` as the column count, not the card count |
