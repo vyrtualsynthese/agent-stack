@@ -46,8 +46,9 @@ uvx ruff@0.14.5 check skills/vikunja-board/audit.py
 python3 skills/vikunja-board/audit.py --help > /dev/null
 ```
 
-The suite covers `audit.py`'s 18 checks from fixtures under `tests/fixtures/board/` with no
-network, and the invariants below. CI runs the same three checks on every pull request and push to
+The suite covers `audit.py`'s 18 checks from fixtures under `tests/fixtures/board/` and the
+hardening-pass two-reader overlap dry run under `tests/fixtures/hardening_pass/`, with no network,
+and the invariants below. CI runs the same three checks on every pull request and push to
 `main`; the instance that consumes this tree still checks the instance facts it depends on in its
 own suite.
 
