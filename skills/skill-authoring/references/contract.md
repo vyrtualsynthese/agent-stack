@@ -90,4 +90,4 @@ skills-ref validate ./my-skill
 ```
 
 It does not check the body, the description's triggering, or whether anyone can follow the skill.
-Those are the evals in [evals.md](evals.md), and the baseline `writing-skills` describes.
+Those are the evals `SKILL.md` names, and the baseline `writing-skills` describes.

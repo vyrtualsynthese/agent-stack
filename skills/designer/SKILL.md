@@ -152,7 +152,7 @@ Name the camera, lens, and light (e.g. "35mm, hard rim light from camera left, c
 
 ComfyUI is the render box, not the design tool. Every decision above stays in this file; ComfyUI only produces the art layer.
 
-Portable technique (validation, the six calls, failure triage, output types, memory) is in [`references/comfyui.md`](references/comfyui.md). Project facts (paths, installed weights, graph contracts) stay in the repository's own render-box document, never here.
+Read [`references/comfyui.md`](references/comfyui.md) when you need the portable technique: validation, the six calls, failure triage, output types or memory. Project facts (paths, installed weights, graph contracts) stay in the repository's own render-box document, never here.
 
 - **Confirm it is running before planning a session.** If the install is offline, deliver the brief, the prompt, the overlay spec and both concepts anyway, and mark the export pending. Do not quietly substitute a different generator and present it as the same thing.
 - **Start from the frame-pick template, not a blank graph.** The official *Branded Comfy Thumbnail* workflow is the right shape for gameplay: `LoadVideo` → `GetVideoComponents` → `ImageFromBatch` (pick exact frames by index) → `BatchImages` → grid composite with logo and colour references → `SaveImage`. No diffusion model required, and its 2-up/4-up toggle is how you compare candidates honestly instead of falling for the first render.

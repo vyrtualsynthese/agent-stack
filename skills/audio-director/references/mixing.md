@@ -4,6 +4,19 @@ Checked once against a live OBS collection and a multistream profile, not copied
 Re-read the live configuration before changing a number, and treat every device name below as the rig
 this was written against rather than the rig you have.
 
+## Contents
+
+- [Signal flow](#signal-flow)
+- [What the rig is now](#what-the-rig-is-now)
+- [Microphone chain](#microphone-chain)
+- [Levels](#levels)
+- [Game audio and ducking](#game-audio-and-ducking)
+- [Recording](#recording)
+- [Monitoring](#monitoring)
+- [Common fixes](#common-fixes)
+- [Platform encoding](#platform-encoding)
+- [Sources](#sources)
+
 ## Signal flow
 
 ```

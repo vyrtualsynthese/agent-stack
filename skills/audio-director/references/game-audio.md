@@ -1,5 +1,14 @@
 # Game music and sound effects
 
+## Contents
+
+- [Why game music is not film music](#why-game-music-is-not-film-music)
+- [What to listen for before selecting](#what-to-listen-for-before-selecting)
+- [The channel's games](#the-channels-games)
+- [Sound effects](#sound-effects)
+- [Capturing game audio](#capturing-game-audio)
+- [Sources](#sources)
+
 ## Why game music is not film music
 
 A film score runs once, to picture. A game score is built to be entered, left, repeated and layered.

@@ -24,7 +24,8 @@ One fact, one home. Read the row that owns your question, not the whole list.
 ## Pick the test before the words
 
 A skill's kind decides its main proof. Writing the body first is how a skill ships untested. One row
-is the kind's test; the last two rows apply to **every** skill whatever its kind.
+is the kind's test; the last two rows apply to **every** skill whatever its kind. Read
+[references/evals.md](references/evals.md) when the row names it.
 
 | kind of skill | the main test that proves it |
 |---|---|
@@ -50,8 +51,7 @@ A skill written before its task has been run carries no gotchas, and should not 
 
 ## The contract, short
 
-The full table, the optional fields and what varies per client are in
-[references/contract.md](references/contract.md). The parts an author gets wrong:
+Read [`references/contract.md`](references/contract.md) when you need the full table, the optional fields or what varies per client. The parts an author gets wrong:
 
 - `name` is lowercase, hyphens only, no leading, trailing or doubled hyphen, and **matches its
   directory**.
@@ -60,7 +60,7 @@ The full table, the optional fields and what varies per client are in
 - The body is under 500 lines and about 5,000 tokens. Past that, move detail out.
 - References are **one level deep** from `SKILL.md`, named for their content, with a table of contents
   once they pass about 100 lines.
-- Say **when** to load a reference: "read `references/api-errors.md` if the API returns a non-200"
+- Say **when** to load a reference: "read `references/<topic>.md` if the API returns a non-200"
   beats "see `references/` for details".
 
 ## What this stack adds

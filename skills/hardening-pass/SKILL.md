@@ -257,8 +257,9 @@ much. A pass whose prior record carries no weight says it is the first to weigh.
 
 The report carries the posture list: one line per Scorecard check, each `present`, `gap` or
 `not applicable` with its evidence or reason, and the card covering every `gap`. The security lens
-answers every line fresh in this pass and returns them as its `Posture:` block from
-`references/posture.md`, and the report copies that block unchanged. Remote settings — branch
+answers every line fresh in this pass and returns them as its `Posture:` block, read from
+`references/posture.md` when you are the security lens or the report needs the posture list, and the
+report copies that block unchanged. Remote settings — branch
 protection, review rules, workflow permissions — are re-read in the same pass with the GitHub access
 §2 uses; a line from a previous pass or an earlier error is never inherited. A check the pass did not
 answer is a check it did not read.

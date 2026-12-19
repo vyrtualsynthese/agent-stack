@@ -15,6 +15,19 @@ a skill is discovered by its description. An agent that loaded the art-direction
 thumbnail will not go looking for a second skill unless the first one sends it. Keep the technique
 where the trigger is, in a reference file, and keep the facts in the repository.
 
+## Contents
+
+- [Five ways a graph is wrong](#five-ways-a-graph-is-wrong)
+- [Validate in about a minute](#validate-in-about-a-minute)
+- [The calls that matter](#the-calls-that-matter)
+- [Reading a failure](#reading-a-failure)
+- [Output types are the quiet trap](#output-types-are-the-quiet-trap)
+- [Memory](#memory)
+- [Comparing candidates honestly](#comparing-candidates-honestly)
+- [Licence is per render, not per graph](#licence-is-per-render-not-per-graph)
+- [Common mistakes](#common-mistakes)
+- [Red flags](#red-flags)
+
 ## Five ways a graph is wrong
 
 Check these before the run, not after it. They are ordered by how much time the mistake costs.
