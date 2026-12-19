@@ -6,6 +6,7 @@ repository checks together.
 """
 
 import re
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -89,6 +90,108 @@ def harnesses():
         for path in (ROOT / "adapters").glob("*.md")
         if path.name != "README.md"
     )
+
+
+REFERENCE_PATH = re.compile(r"references/[A-Za-z0-9_./-]+\.md")
+WHEN_TO_READ = re.compile(
+    r"\b(when|whenever|if|before|after|during|unless|until|while|once)\b",
+    re.IGNORECASE,
+)
+MARKDOWN_LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)(?:\s+[^)]*)?\)")
+CONTENTS_HEADING = re.compile(r"^#{1,6}\s+Contents\s*$", re.IGNORECASE)
+ANCHOR_ITEM = re.compile(r"^\s*[-*]\s+\[[^\]]+\]\(#[^)]+\)")
+
+
+def _markdown_body(text):
+    if text.startswith("---\n"):
+        return text[4:].split("\n---", 1)[-1].lstrip("\n")
+    return text
+
+
+def _skill_units(body):
+    """Paragraphs, list items, table rows and headings as separate units."""
+    units, current, fenced = [], [], False
+    for line in body.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("```"):
+            if current:
+                units.append(" ".join(current))
+                current = []
+            fenced = not fenced
+            continue
+        if fenced:
+            continue
+        if not stripped:
+            if current:
+                units.append(" ".join(current))
+                current = []
+        elif stripped.startswith(("- ", "* ", "|", "#")):
+            if current:
+                units.append(" ".join(current))
+                current = []
+            units.append(stripped)
+        else:
+            current.append(stripped)
+    if current:
+        units.append(" ".join(current))
+    return units
+
+
+def _strip_code(text):
+    kept, fenced = [], False
+    for line in text.splitlines():
+        if line.strip().startswith("```"):
+            fenced = not fenced
+            continue
+        if not fenced:
+            kept.append(line)
+    without_blocks = "\n".join(kept)
+    return re.sub(r"`[^`\n]*`", "", without_blocks)
+
+
+def _has_contents(text):
+    lines = text.splitlines()
+    for index, line in enumerate(lines[:25]):
+        if CONTENTS_HEADING.match(line.strip()):
+            following = lines[index + 1 : index + 25]
+            if any(re.match(r"^\s*[-*]\s+\S", item) for item in following):
+                return True
+    anchor_items = sum(1 for line in lines[:25] if ANCHOR_ITEM.match(line))
+    return anchor_items >= 2
+
+
+def reference_problems(skill_dir):
+    """Every violation of the skill reference contract, as readable lines."""
+    skill_dir = Path(skill_dir)
+    skill_md = skill_dir / "SKILL.md"
+    problems = []
+    if not skill_md.is_file():
+        return ["%s: no SKILL.md" % skill_dir]
+    body = _markdown_body(skill_md.read_text(encoding="utf-8"))
+    units = _skill_units(body)
+    for relative in sorted(set(REFERENCE_PATH.findall(body))):
+        if not (skill_dir / relative).is_file():
+            problems.append("SKILL.md names missing reference %s" % relative)
+
+    references_dir = skill_dir / "references"
+    references = (
+        sorted(references_dir.rglob("*.md")) if references_dir.is_dir() else []
+    )
+    for path in references:
+        relative = path.relative_to(skill_dir).as_posix()
+        mentions = [unit for unit in units if relative in unit]
+        if not any(WHEN_TO_READ.search(unit) for unit in mentions):
+            problems.append("%s: not named with when to read it" % relative)
+        text = path.read_text(encoding="utf-8")
+        if len(text.splitlines()) > 100 and not _has_contents(text):
+            problems.append(
+                "%s: over 100 lines without a contents list" % relative
+            )
+        for target in MARKDOWN_LINK.findall(_strip_code(text)):
+            if target.startswith(("#", "http://", "https://", "mailto:")):
+                continue
+            problems.append("%s: links to another file %s" % (relative, target))
+    return problems
 
 
 class DispatchRoles(unittest.TestCase):
@@ -332,6 +435,61 @@ class CatalogueAndDocs(unittest.TestCase):
         for command in commands:
             self.assertIn(command, workflow)
         self.assertNotIn("No test command", text)
+
+
+class SkillReferenceContract(unittest.TestCase):
+    fixture = Path(__file__).resolve().parent / "fixtures" / "skill_contract"
+
+    def problems(self, name):
+        return reference_problems(self.fixture / name)
+
+    def test_a_missing_reference_named_by_skill_md_fails(self):
+        problems = self.problems("missing_reference")
+        self.assertTrue(
+            any("missing reference" in problem for problem in problems),
+            problems,
+        )
+
+    def test_a_reference_over_100_lines_without_contents_fails(self):
+        problems = self.problems("long_reference")
+        self.assertTrue(
+            any("over 100 lines without a contents list" in problem for problem in problems),
+            problems,
+        )
+
+    def test_a_reference_linking_to_another_file_fails(self):
+        problems = self.problems("linked_reference")
+        self.assertTrue(
+            any("links to another file" in problem for problem in problems),
+            problems,
+        )
+
+    def test_a_reference_without_a_when_to_read_trigger_fails(self):
+        problems = self.problems("missing_trigger")
+        self.assertTrue(
+            any("not named with when to read it" in problem for problem in problems),
+            problems,
+        )
+
+    def test_a_reference_of_exactly_100_lines_needs_no_contents_list(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            skill = Path(tmp) / "at-limit"
+            (skill / "references").mkdir(parents=True)
+            (skill / "SKILL.md").write_text(
+                "---\nname: at-limit\ndescription: Use when at the limit.\n---\n\n"
+                "Read `references/hundred.md` when the fixture runs.\n",
+                encoding="utf-8",
+            )
+            (skill / "references" / "hundred.md").write_text(
+                "\n".join("line %d" % number for number in range(1, 101)) + "\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(reference_problems(skill), [])
+
+    def test_every_shipped_skill_passes_the_reference_contract(self):
+        for skill_dir in sorted(path for path in SKILLS.iterdir() if path.is_dir()):
+            with self.subTest(skill=skill_dir.name):
+                self.assertEqual(reference_problems(skill_dir), [])
 
 
 class BoardPicker(unittest.TestCase):

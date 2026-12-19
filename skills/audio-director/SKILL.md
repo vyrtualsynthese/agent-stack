@@ -99,7 +99,7 @@ Platform consequences:
 - **TikTok and Instagram:** the commercial music library is the licence; a trending sound on a
   personal account is not cleared for a brand account; credit is not permission.
 
-Details, sources and the per-publisher table: `references/rights.md`.
+Read `references/rights.md` when you need details, sources or the per-publisher table.
 
 ## The project's standing decisions
 
@@ -157,7 +157,7 @@ Order matters: corrective first, creative second, safety last.
 One compressor and one limiter. No stacked plugins. If the chain is long, the fix is usually the
 source, not another filter.
 
-Full chain, recording, routing and diagnostics: `references/mixing.md`.
+Read `references/mixing.md` when you need the full chain, recording, routing or diagnostics.
 
 ## Music selection
 
@@ -176,7 +176,7 @@ than a neutral pad.
 
 For game music, know what the track is doing: diegetic (the character can hear it) or non-diegetic,
 adaptive layers, loop point, leitmotif (a recurring theme tied to a character), combat or
-exploration. `references/game-audio.md`.
+exploration. Read `references/game-audio.md` when selecting game music or sound effects.
 
 ## Music creation
 

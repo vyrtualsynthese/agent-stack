@@ -3,6 +3,18 @@
 Checked 6 November 2026 against the pages linked at the end. Policies change. Re-check before a
 rights call that costs money. This is a production check, not legal advice.
 
+## Contents
+
+- [The one question](#the-one-question)
+- [The four verdicts](#the-four-verdicts)
+- [Twitch](#twitch)
+- [YouTube](#youtube)
+- [TikTok and Instagram](#tiktok-and-instagram)
+- [Game publishers](#game-publishers)
+- [AI-generated music](#ai-generated-music)
+- [When a claim or strike lands](#when-a-claim-or-strike-lands)
+- [Sources](#sources)
+
 ## The one question
 
 **What right do you have to this recording, on this platform, in this format?**

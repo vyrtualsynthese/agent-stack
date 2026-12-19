@@ -201,7 +201,7 @@ Identify source files from problematic elements:
 
 #### Framework-specific Fix Guidelines
 
-See [references/framework-fixes.md](references/framework-fixes.md) for details.
+Read [references/framework-fixes.md](references/framework-fixes.md) when you need framework-specific fix techniques.
 
 #### Fix Principles
 

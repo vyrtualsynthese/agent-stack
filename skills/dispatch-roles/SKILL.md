@@ -34,8 +34,12 @@ the reader would have no way to know which ran.
 
 ## The role table
 
-A role is a subagent whose contract is written once, in `references/<role>.md`. The body lives
-there and nowhere else.
+A role is a subagent whose contract is written once in its page. Read
+`references/explore.md`, `references/general.md`, `references/axis-reader.md`,
+`references/implementer.md`, `references/reviewer.md`, `references/auditor.md`,
+`references/implementer-deep.md`, `references/reviewer-deep.md` or
+`references/critic.md` when a workflow dispatches that role or you review its contract; the body
+lives there and nowhere else.
 
 | role | tier | returns |
 |---|---|---|

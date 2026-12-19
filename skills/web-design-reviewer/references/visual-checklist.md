@@ -2,6 +2,19 @@
 
 This document is a comprehensive checklist of items to verify during web design visual inspection.
 
+## Contents
+
+- [1. Layout Verification](#1-layout-verification)
+- [2. Typography Verification](#2-typography-verification)
+- [3. Color & Contrast Verification](#3-color--contrast-verification)
+- [4. Responsive Verification](#4-responsive-verification)
+- [5. Interactive Element Verification](#5-interactive-element-verification)
+- [6. Images & Media Verification](#6-images--media-verification)
+- [7. Accessibility Verification](#7-accessibility-verification)
+- [8. Performance-related Visual Issues](#8-performance-related-visual-issues)
+- [Priority Matrix](#priority-matrix)
+- [Verification Tools](#verification-tools)
+
 ---
 
 ## 1. Layout Verification
