@@ -54,7 +54,7 @@ own suite.
 
 ### Dependencies
 
-Three things are dependencies, not part of this repository. A procedure names them at the step that
+Four things are dependencies, not part of this repository. A procedure names them at the step that
 needs them; nothing here restates what they say.
 
 | dependency | owns |
@@ -62,6 +62,7 @@ needs them; nothing here restates what they say.
 | **superpowers** | brainstorming, writing plans, test-driven development, the review loop, verification, finishing a branch |
 | **`security-audit`** | every security reading, its profiles and its budget. Cloned at a pinned commit by the instance. |
 | **`modern-web-guidance`** | every browser-facing rule: HTML, CSS, client-side JavaScript, accessibility, performance. Copied into the instance's overlay. |
+| **`find-skills`** | whether an external skill already exists for a need: the `skills find <need>` search over the skills.sh index. Shipped by `vercel-labs/skills` and cloned at a pinned commit by the instance. |
 
 ## For agents
 

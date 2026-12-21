@@ -65,9 +65,10 @@ here restates what they say.
 | `superpowers` | brainstorming, writing plans, test-driven development, the review loop, verification, finishing a branch | a plugin; the skills are plain Markdown |
 | `security-audit` | every security reading, its profiles and its budget | cloned at a pinned commit by the instance |
 | `modern-web-guidance` | every browser-facing rule: HTML, CSS, client-side JavaScript, accessibility, performance | copied into the instance's overlay |
+| `find-skills` | whether an external skill already exists for a need: the `skills find <need>` search over the skills.sh index | shipped by `vercel-labs/skills`, cloned at a pinned commit by the instance |
 
-`skill-authoring` loads `solution-first` at its first step and `writing-skills` at steps 2 to 4; both
-are the `solution-first` and `superpowers` entries above. The table lists plugins, so the per-skill
+`skill-authoring` loads `solution-first` and `find-skills` at its first step and `writing-skills` at
+steps 2 to 4; they are the `solution-first`, `find-skills` and `superpowers` entries above. The table lists plugins, so the per-skill
 dependency is stated here.
 
 The [procedures](../workflows/index.md) page names which of these each step loads.

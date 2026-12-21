@@ -41,6 +41,7 @@ DEPENDENCY_SKILLS = {
     "systematic-debugging",
     "security-audit",
     "modern-web-guidance",
+    "find-skills",
     "subagent-driven-development",
     "executing-plans",
     "using-git-worktrees",
