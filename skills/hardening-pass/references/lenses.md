@@ -89,7 +89,9 @@ it is compared to, and where the comparison comes from.
 **Security** is the `security-audit` skill, Guidance mode — no output directory, no artifacts — over
 the repository, its exposure surface and the linked resources; full audit mode only when the operator
 asks. Its findings become cards here; the findings file is not the deliverable. The 18-line posture
-list in `references/posture.md` comes first.
+list in `references/posture.md` comes first. A third-party skill the repository declares is the
+pre-install scan `skillspector scan <dir> --no-llm`: it runs offline and a finding is a lead for the
+reader, not a verdict. A skill the repository authors itself is not that scan's subject.
 
 **Observability** loads `observability-and-alerting` where the repository has it — the instance
 installs that skill only in the `homelab` project. Elsewhere the lens owns none: read the
