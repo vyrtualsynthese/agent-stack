@@ -67,6 +67,11 @@ depth.
 Then, in the same commit: the nav entry (R14). A page that is not in `mkdocs.yml`'s nav is built and
 linked from nothing.
 
+The site is built on the homelab side: the docs-site builder reads each repository's `mkdocs.yml`
+and renders it there. Do not install or run a local `mkdocs build` to validate a page: run the
+repository's own docs check (`hack/check_docs.py` in `config`) and its tests. A local
+`mkdocs-material` preview is optional, never the gate.
+
 ## 3. The voice: the reader's goal, then the machinery
 
 The voice is not invented here. It is [Google's developer documentation style
