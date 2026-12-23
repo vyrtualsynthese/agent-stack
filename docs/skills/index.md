@@ -35,6 +35,7 @@ disagree, the skill wins.
 | `logseq-notes` | Context is needed from the user's Logseq notes — past decisions, trade-offs or background. |
 | `motion-director` *(project-scoped)* | Deciding or designing channel motion — looping OBS scene art, start/end screens, animated backdrops, transitions, stingers and intros — with timing, loops, encoding and reduced motion. |
 | `observability-and-alerting` *(project-scoped)* | Keeping a dashboard or alert useful — Grafana panels, Prometheus or Loki queries, alert rules, where they page, or a panel nobody can read. |
+| `paperless` | Finding, filing, tagging or cleaning up documents in Paperless-ngx, or changing its tags, correspondents, types, custom fields, workflows, saved views or share links. |
 | `site-design` | A page or its new CSS must take the shared look from the tokens. |
 | `skill-authoring` | Writing or changing a `SKILL.md`, its frontmatter, description or references, or the test that proves it works. |
 | `solution-first` | Before recommending or building a tool, dependency, licence, service account, alert route, exporter or helper script, or when planning how to do X. |
