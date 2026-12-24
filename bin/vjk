@@ -119,31 +119,32 @@ def read_body(data):
     return data.encode("utf-8")
 
 
+def fail(message, code):
+    print("vjk: %s" % message, file=sys.stderr)
+    return code
+
+
 def main(argv):
     try:
         method, path, data, extra_headers, content_type, timeout = parse_args(argv)
     except ValueError as error:
-        print("vjk: %s\n%s" % (error, USAGE), file=sys.stderr)
-        return 2
+        return fail("%s\n%s" % (error, USAGE), 2)
     token = resolve_token()
     if not token:
-        print(
-            "vjk: VIKUNJA_MCP_TOKEN is not set; set VIKUNJA_MCP_TOKEN in the environment or point BOARD_ENV at the secrets file",
-            file=sys.stderr,
+        return fail(
+            "VIKUNJA_MCP_TOKEN is not set; set VIKUNJA_MCP_TOKEN in the environment or point BOARD_ENV at the secrets file",
+            2,
         )
-        return 2
     base = os.environ.get("VIKUNJA_BASE") or DEFAULT_BASE
     try:
         parts = urlsplit(base)
     except ValueError as error:
-        print("vjk: invalid VIKUNJA_BASE %r: %s" % (base, error), file=sys.stderr)
-        return 2
+        return fail("invalid VIKUNJA_BASE %r: %s" % (base, error), 2)
     if parts.scheme not in ("http", "https") or not parts.netloc:
-        print(
-            "vjk: invalid VIKUNJA_BASE %r: expected an http(s) URL" % base,
-            file=sys.stderr,
+        return fail(
+            "invalid VIKUNJA_BASE %r: expected an http(s) URL" % base,
+            2,
         )
-        return 2
     url = base.rstrip("/") + "/" + path.lstrip("/")
     headers = {"Authorization": "Bearer " + token, "Accept": "application/json"}
     body = None
@@ -151,8 +152,7 @@ def main(argv):
         try:
             body = read_body(data)
         except OSError as error:
-            print("vjk: cannot read --data %r: %s" % (data, error), file=sys.stderr)
-            return 2
+            return fail("cannot read --data %r: %s" % (data, error), 2)
         if content_type is None:
             content_type = (
                 "application/merge-patch+json"
@@ -162,8 +162,7 @@ def main(argv):
         headers["Content-Type"] = content_type
     for raw in extra_headers:
         if ":" not in raw:
-            print("vjk: header must be 'Name: Value': %r" % raw, file=sys.stderr)
-            return 2
+            return fail("header must be 'Name: Value': %r" % raw, 2)
         name, value = raw.split(":", 1)
         headers[name.strip()] = value.strip()
     try:
@@ -175,23 +174,13 @@ def main(argv):
             detail = error.read().decode("utf-8", "replace")
         except OSError:
             detail = ""
-        print(
-            "vjk: %s %s returned %s: %s" % (method, path, error.code, detail),
-            file=sys.stderr,
-        )
-        return 1
+        return fail("%s %s returned %s: %s" % (method, path, error.code, detail), 1)
     except urllib.error.URLError as error:
-        print("vjk: %s %s failed: %s" % (method, url, error.reason), file=sys.stderr)
-        return 1
+        return fail("%s %s failed: %s" % (method, url, error.reason), 1)
     except TimeoutError as error:
-        print("vjk: %s %s timed out: %s" % (method, url, error), file=sys.stderr)
-        return 1
-    except (http.client.HTTPException, OSError) as error:
-        print("vjk: %s %s failed: %s" % (method, url, error), file=sys.stderr)
-        return 1
-    except ValueError as error:
-        print("vjk: %s %s failed: %s" % (method, url, error), file=sys.stderr)
-        return 1
+        return fail("%s %s timed out: %s" % (method, url, error), 1)
+    except (http.client.HTTPException, OSError, ValueError) as error:
+        return fail("%s %s failed: %s" % (method, url, error), 1)
     sys.stdout.buffer.write(payload)
     return 0
 

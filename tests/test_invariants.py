@@ -444,33 +444,19 @@ class SkillReferenceContract(unittest.TestCase):
     def problems(self, name):
         return reference_problems(self.fixture / name)
 
-    def test_a_missing_reference_named_by_skill_md_fails(self):
-        problems = self.problems("missing_reference")
-        self.assertTrue(
-            any("missing reference" in problem for problem in problems),
-            problems,
-        )
-
-    def test_a_reference_over_100_lines_without_contents_fails(self):
-        problems = self.problems("long_reference")
-        self.assertTrue(
-            any("over 100 lines without a contents list" in problem for problem in problems),
-            problems,
-        )
-
-    def test_a_reference_linking_to_another_file_fails(self):
-        problems = self.problems("linked_reference")
-        self.assertTrue(
-            any("links to another file" in problem for problem in problems),
-            problems,
-        )
-
-    def test_a_reference_without_a_when_to_read_trigger_fails(self):
-        problems = self.problems("missing_trigger")
-        self.assertTrue(
-            any("not named with when to read it" in problem for problem in problems),
-            problems,
-        )
+    def test_fixture_violations_are_reported(self):
+        cases = [
+            ("missing_reference", "missing reference"),
+            ("long_reference", "over 100 lines without a contents list"),
+            ("linked_reference", "links to another file"),
+            ("missing_trigger", "not named with when to read it"),
+        ]
+        for name, expected in cases:
+            with self.subTest(fixture=name):
+                problems = self.problems(name)
+                self.assertTrue(
+                    any(expected in problem for problem in problems), problems
+                )
 
     def test_a_reference_of_exactly_100_lines_needs_no_contents_list(self):
         with tempfile.TemporaryDirectory() as tmp:
