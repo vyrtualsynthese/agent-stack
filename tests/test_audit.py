@@ -189,20 +189,19 @@ def board(projects):
 
 
 class AuditChecks(unittest.TestCase):
-    def test_check_1_reports_kindless_and_priority_zero(self):
+    def test_check_1_wants_a_kind_label_and_priority_on_tasks_only(self):
         got = AUDIT.findings(
             [card(id=4, labels=[], priority=0)], project(), set()
         )
         self.assertEqual(checks(got), [(4, 1)])
         self.assertIn("kind", got[0].message)
         self.assertIn("priority", got[0].message)
-
-    def test_check_1_ignores_features_and_stories(self):
         for kind in ("feature", "story"):
-            got = AUDIT.findings(
-                [card(labels=[{"title": kind}], priority=0)], project(), set()
-            )
-            self.assertEqual(got, [])
+            with self.subTest(kind=kind):
+                got = AUDIT.findings(
+                    [card(labels=[{"title": kind}], priority=0)], project(), set()
+                )
+                self.assertEqual(got, [])
 
     def test_check_2_reports_markdown_stored_as_characters(self):
         body = "Docs: [the page](https://example.org/page)"
@@ -227,16 +226,15 @@ class AuditChecks(unittest.TestCase):
             with self.subTest(body=body):
                 got = AUDIT.findings([card(description=body)], project(), set())
                 self.assertEqual(checks(got), [(1, 3)])
-        plain = '<p>Docs: <a href="https://example.org/page">the page</a></p>'
-        self.assertEqual(
-            AUDIT.findings([card(description=plain)], project(), set()), []
-        )
-
-    def test_check_3_leaves_a_link_wrapped_block_label_alone(self):
-        body = '<p><a href="https://example.org">repo: x</a></p>'
-        self.assertEqual(
-            AUDIT.findings([card(description=body)], project(), set()), []
-        )
+        accepted = [
+            '<p>Docs: <a href="https://example.org/page">the page</a></p>',
+            '<p><a href="https://example.org">repo: x</a></p>',
+        ]
+        for body in accepted:
+            with self.subTest(accepted=body):
+                self.assertEqual(
+                    AUDIT.findings([card(description=body)], project(), set()), []
+                )
 
     def test_check_4_reports_branch_links_and_accepts_durable_refs(self):
         body = 'See <a href="https://github.com/o/r/tree/feature/x">the branch</a>.'
@@ -364,8 +362,6 @@ class AuditChecks(unittest.TestCase):
         got = AUDIT.findings([dead], project(), {704})
         self.assertEqual(checks(got), [(1, 8)])
         self.assertIn("999", got[0].message)
-
-    def test_check_8_reads_a_handover_stored_as_html(self):
         stored = (
             "<p>Handover</p>\n"
             '<p>PR: <a href="https://github.com/o/r/pull/123">#123</a></p>\n'
@@ -622,14 +618,7 @@ class StoredBodyReader(unittest.TestCase):
         "<p>Verification: the suite passes</p>"
     )
 
-    def test_plain_text_with_a_block_tag_is_read_as_markup(self):
-        self.assertEqual(AUDIT.stored_text("plain <td>text</td>"), "plain\ntext")
-
-    def test_plain_text_is_left_alone(self):
-        plain = "Handover\nPR: none\nCards: none\nMemory: <the summary>"
-        self.assertEqual(AUDIT.stored_text(plain), plain)
-
-    def test_html_comment_returns_to_markdown_lines(self):
+    def test_stored_markup_is_read_back_as_markdown_lines(self):
         got = AUDIT.stored_text(self.STORED_HANDOVER)
         self.assertIn(
             "PR: [#123](https://github.com/vyrtualsynthese/config/pull/123)", got
@@ -640,34 +629,38 @@ class StoredBodyReader(unittest.TestCase):
         self.assertNotIn("<p>", got)
         self.assertIn("Memory: probe", got)
 
-    def test_entities_and_nbsp_are_decoded(self):
-        got = AUDIT.stored_text(
-            "<p>A &amp; B &lt;x&gt; &quot;q&quot; it&#39;s&nbsp;here</p>"
+        cases = [
+            (
+                "<p>A &amp; B &lt;x&gt; &quot;q&quot; it&#39;s&nbsp;here</p>",
+                'A & B <x> "q" it\'s here',
+            ),
+            ("PR: none<br>Cards: none", "PR: none\nCards: none"),
+            ("<p>a<br/>b</p>", "a\nb"),
+            ("plain <td>text</td>", "plain\ntext"),
+        ]
+        for markup, expected in cases:
+            with self.subTest(markup=markup):
+                self.assertEqual(AUDIT.stored_text(markup), expected)
+
+        table = AUDIT.stored_text("<table><tr><td>first</td><td>second</td></tr></table>")
+        self.assertEqual(
+            [line.strip() for line in table.splitlines() if line.strip()],
+            ["first", "second"],
         )
-        self.assertEqual(got, 'A & B <x> "q" it\'s here')
 
-    def test_br_is_a_line_break_in_the_shared_tag_list(self):
-        self.assertEqual(AUDIT.stored_text("PR: none<br>Cards: none"), "PR: none\nCards: none")
-        self.assertEqual(AUDIT.stored_text("<p>a<br/>b</p>"), "a\nb")
-
-    def test_table_markup_is_read_by_the_same_reader(self):
-        got = AUDIT.stored_text(
-            "<table><tr><td>first</td><td>second</td></tr></table>"
-        )
-        self.assertEqual([line.strip() for line in got.splitlines() if line.strip()], ["first", "second"])
-
-    def test_list_items_and_paragraphs_keep_block_boundaries(self):
-        got = AUDIT.stored_text(
+        listed = AUDIT.stored_text(
             "<p>Claim: Prerequisites:</p>\n<ul>\n"
             "<li>docs, read</li>\n<li>another card checked</li>\n</ul>"
         )
-        lines = [line.strip() for line in got.splitlines()]
+        lines = [line.strip() for line in listed.splitlines()]
         self.assertEqual(lines[0], "Claim: Prerequisites:")
         self.assertIn("- docs, read", lines)
         self.assertIn("- another card checked", lines)
-        self.assertTrue(AUDIT.opens_with_claim(got))
+        self.assertTrue(AUDIT.opens_with_claim(listed))
 
-    def test_one_reader_serves_descriptions_and_comments(self):
+    def test_plain_text_is_left_alone_and_one_reader_serves_both(self):
+        plain = "Handover\nPR: none\nCards: none\nMemory: <the summary>"
+        self.assertEqual(AUDIT.stored_text(plain), plain)
         self.assertTrue(hasattr(AUDIT, "stored_text"))
         self.assertFalse(
             hasattr(AUDIT, "body_text"),
@@ -707,44 +700,42 @@ class AuditMain(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("usage:", result.stdout)
 
-    def test_missing_token_exits_2(self):
+    def test_startup_target_and_transport_errors_exit_2(self):
         def boom(path):
-            raise AssertionError("no request without a token")
+            raise AssertionError("no request should be made")
 
-        with mock.patch.dict(os.environ, {}, clear=False):
-            os.environ.pop("VIKUNJA_MCP_TOKEN", None)
-            code, out, err = self.run_main(["--all"], fetch=boom)
-        self.assertEqual(code, 2)
-        self.assertIn("VIKUNJA_MCP_TOKEN", err)
+        with self.subTest(case="missing-token"):
+            with mock.patch.dict(os.environ, {}, clear=False):
+                os.environ.pop("VIKUNJA_MCP_TOKEN", None)
+                code, out, err = self.run_main(["--all"], fetch=boom)
+            self.assertEqual(code, 2)
+            self.assertIn("VIKUNJA_MCP_TOKEN", err)
 
-    def test_transport_failure_exits_2_and_names_it(self):
-        def offline(path):
-            raise urllib.error.URLError("Temporary failure in name resolution")
+        with self.subTest(case="transport-failure"):
+            def offline(path):
+                raise urllib.error.URLError("Temporary failure in name resolution")
 
-        with mock.patch.dict(os.environ, {"VIKUNJA_MCP_TOKEN": "test"}):
-            code, out, err = self.run_main(["--project", "7"], fetch=offline)
-        self.assertEqual(code, 2)
-        self.assertIn("Temporary failure in name resolution", err)
+            with mock.patch.dict(os.environ, {"VIKUNJA_MCP_TOKEN": "test"}):
+                code, out, err = self.run_main(["--project", "7"], fetch=offline)
+            self.assertEqual(code, 2)
+            self.assertIn("Temporary failure in name resolution", err)
 
-    def test_alerts_is_refused_by_name_and_by_id(self):
-        def boom(path):
-            raise AssertionError("alerts is refused before any request")
+        with self.subTest(case="alerts-refused"):
+            for target in ("alerts", "9"):
+                with self.subTest(target=target):
+                    with mock.patch.dict(os.environ, {"VIKUNJA_MCP_TOKEN": "test"}):
+                        code, out, err = self.run_main(
+                            ["--project", target], fetch=boom
+                        )
+                    self.assertEqual(code, 2)
+                    self.assertIn("Alertmanager", err)
 
-        for target in ("alerts", "9"):
-            with self.subTest(target=target):
-                with mock.patch.dict(os.environ, {"VIKUNJA_MCP_TOKEN": "test"}):
-                    code, out, err = self.run_main(
-                        ["--project", target], fetch=boom
-                    )
-                self.assertEqual(code, 2)
-                self.assertIn("Alertmanager", err)
-
-    def test_unknown_target_exits_2(self):
-        fetch = board({7: {"title": "demo", "buckets": BUCKETS, "cards": []}})
-        with mock.patch.dict(os.environ, {"VIKUNJA_MCP_TOKEN": "test"}):
-            code, out, err = self.run_main(["--project", "nope"], fetch=fetch)
-        self.assertEqual(code, 2)
-        self.assertIn("nope", err)
+        with self.subTest(case="unknown-target"):
+            fetch = board({7: {"title": "demo", "buckets": BUCKETS, "cards": []}})
+            with mock.patch.dict(os.environ, {"VIKUNJA_MCP_TOKEN": "test"}):
+                code, out, err = self.run_main(["--project", "nope"], fetch=fetch)
+            self.assertEqual(code, 2)
+            self.assertIn("nope", err)
 
     def test_clean_board_exits_0_and_a_finding_exits_1(self):
         clean = board({7: {"title": "demo", "buckets": BUCKETS, "cards": [raw()]}})
@@ -954,7 +945,7 @@ class CheckRegistry(unittest.TestCase):
                 )
                 self.assertIn("`%s`" % check.name, page)
 
-    def test_format_finding_prints_the_check_name_beside_its_number(self):
+    def test_format_finding_and_stray_bucket_scope(self):
         self.assertEqual(
             AUDIT.format_finding(AUDIT.Finding(4, 1, "no kind label")),
             "#4 check 1 (kind-and-priority): no kind label",
@@ -963,8 +954,6 @@ class CheckRegistry(unittest.TestCase):
             AUDIT.format_finding(AUDIT.Finding(0, 12, "buckets are wrong")),
             "check 12 (contract-buckets): buckets are wrong",
         )
-
-    def test_stray_bucket_keeps_the_non_done_checks(self):
         body = "Docs: [the page](https://example.org/page)"
         stray = AUDIT.findings(
             [card(bucket="Archive", description=body)], project(), set()

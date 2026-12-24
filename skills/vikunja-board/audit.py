@@ -148,6 +148,10 @@ def _is_empty_date(value: Any) -> bool:
     return not value or str(value).startswith(EMPTY_DATE)
 
 
+def _date_value(value: Any) -> Any:
+    return "" if _is_empty_date(value) else value
+
+
 def _as_list(value: Any) -> List[Any]:
     return list(value) if value else []
 
@@ -176,12 +180,10 @@ def normalize_task(
         "priority": int(raw.get("priority") or 0),
         "percent_done": float(raw.get("percent_done") or 0.0),
         "hex_color": raw.get("hex_color") or "",
-        "start_date": ""
-        if _is_empty_date(raw.get("start_date"))
-        else raw["start_date"],
-        "due_date": "" if _is_empty_date(raw.get("due_date")) else raw["due_date"],
+        "start_date": _date_value(raw.get("start_date")),
+        "due_date": _date_value(raw.get("due_date")),
         "done": bool(raw.get("done")),
-        "done_at": "" if _is_empty_date(raw.get("done_at")) else raw["done_at"],
+        "done_at": _date_value(raw.get("done_at")),
         "reminders": _as_list(raw.get("reminders")),
         "assignees": _as_list(raw.get("assignees")),
         "labels": _as_list(raw.get("labels")),
@@ -224,8 +226,29 @@ def is_open(card: Dict[str, Any]) -> bool:
     )
 
 
+def _open_task(card: Dict[str, Any]) -> bool:
+    """An open card of a kind the column rules govern."""
+    return is_open(card) and is_task(card)
+
+
+def _frozen_open(card: Dict[str, Any]) -> bool:
+    """A frozen card that is still in flight rather than in history."""
+    return is_frozen(card) and card["bucket"] != DONE_BUCKET
+
+
+def dead_task_links(text: str, instance_ids: Set[int]) -> List[int]:
+    """Sorted /tasks/<id> links in `text` that name no card on the instance."""
+    return sorted(
+        {
+            int(task_id)
+            for task_id in TASK_LINK.findall(text)
+            if int(task_id) not in instance_ids
+        }
+    )
+
+
 def check_1(card: Dict[str, Any], _ctx: Optional[AuditContext] = None) -> List[Finding]:
-    if not is_open(card) or not is_task(card):
+    if not _open_task(card):
         return []
     missing = []
     if kind_of(card) is None:
@@ -298,7 +321,7 @@ def check_3(card: Dict[str, Any], _ctx: Optional[AuditContext] = None) -> List[F
     body is scanned as written, so the bold bullet survives conversion without
     taking a quoted `<p>repo: …</p>` example for a block line.
     """
-    if not is_open(card) or not is_task(card):
+    if not _open_task(card):
         return []
     found = []
     for body in (stored_text(card["description"]), card["description_markdown"]):
@@ -326,7 +349,7 @@ def check_10(card: Dict[str, Any], _ctx: Optional[AuditContext] = None) -> List[
     with, so the writer and the audit agree; its docstring says what is counted
     and why.
     """
-    if not is_open(card) or not is_task(card):
+    if not _open_task(card):
         return []
     # `normalize_task` fills this from the HTML when no Markdown read was made,
     # so the fallback lives there once rather than again here.
@@ -352,7 +375,7 @@ def check_18(card: Dict[str, Any], _ctx: Optional[AuditContext] = None) -> List[
     scope is every sibling body check's — an open task — by choice: a `Done` card
     is history, and a feature or story is the operator's.
     """
-    if not is_open(card) or not is_task(card):
+    if not _open_task(card):
         return []
     if card["description"].strip() == PLACEHOLDER:
         return [
@@ -395,13 +418,7 @@ def check_5(card: Dict[str, Any], ctx: AuditContext) -> List[Finding]:
                 "absolute %s link; a task link is /tasks/<id>" % host,
             )
         )
-    dead = sorted(
-        {
-            int(task_id)
-            for task_id in TASK_LINK.findall(body)
-            if int(task_id) not in ctx.instance_ids
-        }
-    )
+    dead = dead_task_links(body, ctx.instance_ids)
     if dead:
         found.append(
             Finding(
@@ -416,7 +433,7 @@ def check_5(card: Dict[str, Any], ctx: AuditContext) -> List[Finding]:
 
 def check_6(card: Dict[str, Any], _ctx: Optional[AuditContext] = None) -> List[Finding]:
     """Frozen records, on the card: when, until when, and a reminder that brings it back."""
-    if not is_frozen(card) or card["bucket"] == "Done":
+    if not _frozen_open(card):
         return []
     missing = []
     if not card["start_date"]:
@@ -440,7 +457,7 @@ def check_6(card: Dict[str, Any], _ctx: Optional[AuditContext] = None) -> List[F
 
 def check_7(card: Dict[str, Any], _ctx: Optional[AuditContext] = None) -> List[Finding]:
     """A freeze says what holds it, in a relation or in a comment."""
-    if not is_frozen(card) or card["bucket"] == "Done":
+    if not _frozen_open(card):
         return []
     related = card["related_tasks"]
     if related["blocked"] or related["blocking"]:
@@ -638,7 +655,7 @@ def check_8(card: Dict[str, Any], ctx: AuditContext) -> List[Finding]:
                         card["id"], 8, "handover `Cards:` names no /tasks/<id> link"
                     )
                 )
-            dead = sorted({value for value in ids if value not in ctx.instance_ids})
+            dead = dead_task_links(cards, ctx.instance_ids)
             if dead:
                 found.append(
                     Finding(
@@ -670,7 +687,7 @@ def check_9(card: Dict[str, Any], _ctx: Optional[AuditContext] = None) -> List[F
 
 def check_11(card: Dict[str, Any], ctx: AuditContext) -> List[Finding]:
     """A card sits below every card it waits on in its column, and inside its band otherwise."""
-    if not is_open(card) or not is_task(card):
+    if not _open_task(card):
         return []
     column_cards = ctx.columns.get(card["bucket"], [])
     by_id = ctx.by_id
@@ -835,7 +852,7 @@ def check_17(card: Dict[str, Any], _ctx: Optional[AuditContext] = None) -> List[
 
 def check_13(card: Dict[str, Any], _ctx: Optional[AuditContext] = None) -> List[Finding]:
     """Progress matches the column: none in Backlog, all of it by Validation."""
-    if not is_open(card) or not is_task(card):
+    if not _open_task(card):
         return []
     progress = card["percent_done"]
     if card["bucket"] == "Backlog" and progress > 0:
