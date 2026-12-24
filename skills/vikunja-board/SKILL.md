@@ -8,8 +8,9 @@ description: Use when reading or writing the Vikunja task board — listing card
 The REST **v2** API is the door. The v1 API is frozen and inverts the verbs (it creates with `PUT`
 and updates with `POST`; v2 is the opposite), so a call that answers `405` usually came from the wrong
 version. The `vikunja` MCP server was removed in card #1296. The board calls run through `vjk` on
-`PATH`, a thin transport over the Vikunja REST v2 API that holds HTTP, the base URL and the bot token
-and knows no board verb; what is left is this page and `audit.py` as the check.
+`PATH` — shipped as `bin/vjk` in this repository and linked by the instance — a thin transport over
+the Vikunja REST v2 API that holds HTTP, the base URL and the bot token and knows no board verb;
+what is left is this page and `audit.py` as the check.
 
 The ids live in the instance's board file, `~/.config/opencode/board/ids.json`, or wherever
 `$VIKUNJA_BOARD_IDS` points. It holds the project, its view, its six buckets and the label ids. Read it

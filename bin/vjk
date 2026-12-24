@@ -1,0 +1,200 @@
+#!/usr/bin/env python3
+"""vjk — the thin Vikunja REST v2 transport.
+
+Usage: vjk METHOD PATH [--data DATA] [--header 'Name: Value']...
+                         [--content-type TYPE] [--timeout SECONDS]
+
+It knows HTTP and the token; the paths and the workflow contract stay in the
+vikunja-board skill.
+"""
+
+import http.client
+import os
+import sys
+import urllib.error
+import urllib.request
+from urllib.parse import urlsplit
+
+DEFAULT_BASE = "https://vikunja.kub.internal/api/v2"
+DEFAULT_ENV_FILE = "~/.config/secrets/homelab.env"
+USAGE = (
+    "usage: vjk METHOD PATH [--data DATA|-|@FILE] [--header 'Name: Value']...\n"
+    "                            [--content-type TYPE] [--timeout SECONDS]"
+)
+METHODS = {"GET", "POST", "PUT", "PATCH", "DELETE"}
+OPTIONS = {"--data", "-d", "--header", "-H", "--content-type", "-t", "--timeout"}
+SHORT_OPTIONS = {"-d", "-H", "-t"}
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Refuse a redirect rather than carry the token to wherever it points."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
+def token_from_file(path):
+    """Only the board token, never the rest of a secrets file."""
+    try:
+        with open(os.path.expanduser(path), encoding="utf-8") as handle:
+            for raw in handle:
+                line = raw.strip()
+                if line.startswith("export "):
+                    line = line[7:].strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                key, value = line.split("=", 1)
+                if key.strip() == "VIKUNJA_MCP_TOKEN":
+                    return value.strip().strip('"').strip("'")
+    except OSError:
+        return ""
+    return ""
+
+
+def resolve_token():
+    token = os.environ.get("VIKUNJA_MCP_TOKEN", "")
+    if token:
+        return token
+    env_file = os.environ.get("BOARD_ENV") or DEFAULT_ENV_FILE
+    return token_from_file(env_file)
+
+
+def _parse_timeout(raw, name):
+    try:
+        timeout = float(raw)
+    except ValueError:
+        raise ValueError("invalid %s %r" % (name, raw))
+    if timeout <= 0 or timeout != timeout or timeout == float("inf"):
+        raise ValueError("%s must be a positive number, got %r" % (name, raw))
+    return timeout
+
+
+def _looks_like_option(value):
+    return value.startswith("--") or value in SHORT_OPTIONS
+
+
+def parse_args(argv):
+    if len(argv) < 2:
+        raise ValueError("missing METHOD or PATH")
+    method, path = argv[0].upper(), argv[1]
+    if method not in METHODS:
+        raise ValueError("unknown METHOD %r" % argv[0])
+    data = None
+    headers = []
+    content_type = None
+    timeout = _parse_timeout(os.environ.get("VIKUNJA_TIMEOUT", "30"), "VIKUNJA_TIMEOUT")
+    index = 2
+    while index < len(argv):
+        arg = argv[index]
+        if arg not in OPTIONS:
+            raise ValueError("unknown option %r" % arg)
+        if index + 1 >= len(argv):
+            raise ValueError("%s needs a value" % arg)
+        value = argv[index + 1]
+        if _looks_like_option(value):
+            raise ValueError(
+                "%s needs a value, got option %r" % (arg, value)
+            )
+        if arg in ("--data", "-d"):
+            data = value
+        elif arg in ("--header", "-H"):
+            headers.append(value)
+        elif arg in ("--content-type", "-t"):
+            content_type = value
+        elif arg == "--timeout":
+            timeout = _parse_timeout(value, "--timeout")
+        index += 2
+    return method, path, data, headers, content_type, timeout
+
+
+def read_body(data):
+    if data == "-":
+        return sys.stdin.buffer.read()
+    if data.startswith("@"):
+        with open(os.path.expanduser(data[1:]), "rb") as handle:
+            return handle.read()
+    return data.encode("utf-8")
+
+
+def main(argv):
+    try:
+        method, path, data, extra_headers, content_type, timeout = parse_args(argv)
+    except ValueError as error:
+        print("vjk: %s\n%s" % (error, USAGE), file=sys.stderr)
+        return 2
+    token = resolve_token()
+    if not token:
+        print(
+            "vjk: VIKUNJA_MCP_TOKEN is not set; set VIKUNJA_MCP_TOKEN in the environment or point BOARD_ENV at the secrets file",
+            file=sys.stderr,
+        )
+        return 2
+    base = os.environ.get("VIKUNJA_BASE") or DEFAULT_BASE
+    try:
+        parts = urlsplit(base)
+    except ValueError as error:
+        print("vjk: invalid VIKUNJA_BASE %r: %s" % (base, error), file=sys.stderr)
+        return 2
+    if parts.scheme not in ("http", "https") or not parts.netloc:
+        print(
+            "vjk: invalid VIKUNJA_BASE %r: expected an http(s) URL" % base,
+            file=sys.stderr,
+        )
+        return 2
+    url = base.rstrip("/") + "/" + path.lstrip("/")
+    headers = {"Authorization": "Bearer " + token, "Accept": "application/json"}
+    body = None
+    if data is not None:
+        try:
+            body = read_body(data)
+        except OSError as error:
+            print("vjk: cannot read --data %r: %s" % (data, error), file=sys.stderr)
+            return 2
+        if content_type is None:
+            content_type = (
+                "application/merge-patch+json"
+                if method == "PATCH"
+                else "application/json"
+            )
+        headers["Content-Type"] = content_type
+    for raw in extra_headers:
+        if ":" not in raw:
+            print("vjk: header must be 'Name: Value': %r" % raw, file=sys.stderr)
+            return 2
+        name, value = raw.split(":", 1)
+        headers[name.strip()] = value.strip()
+    try:
+        request = urllib.request.Request(url, data=body, headers=headers, method=method)
+        with _OPENER.open(request, timeout=timeout) as response:
+            payload = response.read()
+    except urllib.error.HTTPError as error:
+        try:
+            detail = error.read().decode("utf-8", "replace")
+        except OSError:
+            detail = ""
+        print(
+            "vjk: %s %s returned %s: %s" % (method, path, error.code, detail),
+            file=sys.stderr,
+        )
+        return 1
+    except urllib.error.URLError as error:
+        print("vjk: %s %s failed: %s" % (method, url, error.reason), file=sys.stderr)
+        return 1
+    except TimeoutError as error:
+        print("vjk: %s %s timed out: %s" % (method, url, error), file=sys.stderr)
+        return 1
+    except (http.client.HTTPException, OSError) as error:
+        print("vjk: %s %s failed: %s" % (method, url, error), file=sys.stderr)
+        return 1
+    except ValueError as error:
+        print("vjk: %s %s failed: %s" % (method, url, error), file=sys.stderr)
+        return 1
+    sys.stdout.buffer.write(payload)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

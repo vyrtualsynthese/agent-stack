@@ -139,5 +139,5 @@ it when writing a query that is more than a couple of words.
 
 - `references/search-syntax.md` — full query syntax, field table, date forms and worked recipes.
 - `references/tools.md` — every `paperless` tool grouped by job, with key arguments and traps.
-- `references/automation.md` — workflows, matching, OCR templates, custom fields, saved views,
-  share links and mail rules. Load it when changing automation rather than one document.
+- `references/automation.md` — load it when changing automation rather than one document: workflows,
+  matching, OCR templates, custom fields, saved views, share links and mail rules.
