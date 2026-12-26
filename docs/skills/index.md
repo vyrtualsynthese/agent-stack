@@ -38,7 +38,7 @@ disagree, the skill wins.
 | `paperless` | Finding, filing, tagging or cleaning up documents in Paperless-ngx, or changing its tags, correspondents, types, custom fields, workflows, saved views or share links. |
 | `site-design` | A page or its new CSS must take the shared look from the tokens. |
 | `skill-authoring` | Writing or changing a `SKILL.md`, its frontmatter, description or references, or the test that proves it works. |
-| `solution-first` | Before recommending or building a tool, dependency, licence, service account, alert route, exporter or helper script, or when planning how to do X. |
+| `solution-first` | Before adopting or recommending a tool, dependency, licence, service account, alert route or exporter, or choosing one in a design. |
 | `task-workflow` | The operator hands over a technical task through a Vikunja card URL or name — read, prerequisites, claim, plan, build, hand back. |
 | `vikunja-board` | Reading or writing the Vikunja board through REST v2 — cards, moves, comments, labels, relations, waiting or frozen, handover, audit — or a call answers 405/422 or Markdown landed literal. |
 | `web-design-reviewer` | Inspecting a running website's visual design, layout, responsiveness or accessibility, or before calling front-end work done. |

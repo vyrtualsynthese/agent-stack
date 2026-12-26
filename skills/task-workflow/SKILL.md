@@ -117,17 +117,13 @@ and a plan file to the branch, so two sessions planning one card collide in exac
 exists to prevent. The claim is what makes this session the only one on that branch; the plan follows
 it, never the other way round.
 
-## Shaping: what already exists, before what to build
+## Shaping: what already exists, before what to adopt
 
 Shaping carries `solution-first` beside `brainstorming`. The design is where the alternatives are laid
-out, so the reuse-versus-build call is decided there and never inside the plan's first task. The
+out, so the adopt-versus-build call is decided there and never inside the plan's first task. The
 answer in the design or the reply is two or three lines: the candidates, the criterion that decided,
-and the licence with a link to it. A bespoke build is the answer only when the business standard for
-the need and an existing tool both fail, and it says why in the same breath.
-
-A card that arrives as "write a script that does X" is a card to shape, not one to build. That is the
-failure the step exists for: the trade has usually answered it already, and a card that skips the
-question hides the answer.
+and the licence with a link to it. A custom tool or service is the answer only when the business
+standard for the need and an existing tool both fail, and it says why in the same breath.
 
 The stop belongs to `shape-it`: nothing is built before the operator approves the design.
 
