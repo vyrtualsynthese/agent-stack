@@ -3,8 +3,7 @@ name: solution-first
 description: |
   Fires when a session is about to recommend or build something for a need: a new tool, service,
   product, dependency, product dependency, service account, licence, alert route, exporter, a
-  design of its own where software already exists for it, or a script, module or helper where the
-  stack or a maintained library already does it. Also fires when a plan is being shaped,
+  design of its own where software already exists for it. Also fires when a plan is being shaped,
   before the plan is written, and when a question starts "how should I do X" or "what should I use".
   Do NOT fire for a bug fix, a refactor, a configuration change, or a version bump inside what the
   stack already runs.
@@ -72,20 +71,11 @@ The candidates, the criterion that decided, the licence with a link, and nothing
 card, no refusal. Where the search is thin — no maintainer, no release in two years — say that rather
 than rank a guess.
 
-## New code is a build too
-
-The order covers code we would write ourselves, not only a tool or a service we would adopt: a
-helper, a script, a module, a workflow, a parser. Before writing one, name what already does it — the
-dependency the stack ships, the library that is one line in the manifest — and why it does not fit if
-the answer is still to write our own. The report is the same two or three lines: the candidates, the
-criterion, the licence with a link. A one-line helper needs the sentence, not the search; the point is
-that the sentence exists before the code does.
-
 ## When it does not apply
 
 A bug fix, a refactor, a configuration change, a version bump, or work inside something the stack
-already runs: that decision was made when it was adopted. The brake is at the moment new code is
-proposed, not at every edit: an ordinary refactor does not re-open the decision to run what the stack
-already runs. In a plan, the reuse-versus-build call belongs in the design before the plan, per
-`brainstorming`, not in the plan's first task.
+already runs: that decision was made when it was adopted. The brake is at the moment a new tool or
+dependency is proposed, not at every edit: an ordinary refactor does not re-open the decision to run
+what the stack already runs. In a plan, the reuse-versus-build call belongs in the design before the
+plan, per `brainstorming`, not in the plan's first task.
 

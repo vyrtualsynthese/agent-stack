@@ -125,10 +125,6 @@ answer in the design or the reply is two or three lines: the candidates, the cri
 and the licence with a link to it. A bespoke build is the answer only when the business standard for
 the need and an existing tool both fail, and it says why in the same breath.
 
-A card that arrives as "write a script that does X" is a card to shape, not one to build. That is the
-failure the step exists for: the trade has usually answered it already, and a card that skips the
-question hides the answer.
-
 The stop belongs to `shape-it`: nothing is built before the operator approves the design.
 
 ## The checks before handover

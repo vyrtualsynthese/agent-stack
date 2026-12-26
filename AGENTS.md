@@ -185,12 +185,6 @@ Before recommending a tool, a product or a design, or adding a licence, service 
 proprietary component to the stack, find out how people who solve this for a living solve it: the
 first answer to "how should I do X" is what already exists, not a design of ours.
 
-It covers code as well as tools. A helper, script, module, workflow or parser we would write
-ourselves owes the same two lines — the candidate, the licence, and why nothing existing fit —
-because the cheapest code is the code nobody maintains. The first candidates are what the stack
-already ships and what a maintained library does; a hand-rolled version is the answer only when both
-fail.
-
 The order is soft — a line below can overrule one above it, and "fits the stack" can veto any of
 them:
 

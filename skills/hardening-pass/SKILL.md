@@ -115,9 +115,8 @@ block — do not spend the batch on retries: run the remaining lenses in this se
 load the skill each lens names before reading that lens, and say so in the report.
 
 **The pass weighs the repository and stores the weight** in §8's block; the maintenance lens consumes
-it. Every lens passes through `solution-first` before it files a card that builds or replaces
-something: a card saying "write a script to collect X" or "add a wrapper for Y" owes the trade's
-answer — the candidates, the criterion, the licence.
+it. Every lens passes through `solution-first` before it files a card that adopts or replaces
+a tool or dependency: the candidates, the criterion, the licence.
 
 ## 5. Triage review
 
