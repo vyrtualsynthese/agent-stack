@@ -43,11 +43,10 @@ they cannot.
   that proves the page correct, and a plan whose change touches no page says so in one line. Load
   the `documentation` skill to pick the kind and the check.
 - State only what the source does. A coding convention in a page is a claim someone will act on.
-- A page that is true whichever repository you read it in belongs in the `handbook`, not here: one
-  site, one `main` branch, for what a reader needs before opening any of them
-  (the `handbook` repository, published separately). Writing such a page is
-  a card on the `handbook` project of the board and a session of its own, and it arrives as a pull
-  request against `main`, because that repository has no integration branch.
+- A page that is true whichever repository you read it in belongs in the shared handbook repository,
+  not here: one site, one `main` branch, for what a reader needs before opening any of them. Writing
+  such a page is a card on the handbook project of the board and a session of its own, and it
+  arrives as a pull request against `main`, because that repository has no integration branch.
 
 ## Memory: one durable summary per session, in English
 
@@ -118,15 +117,15 @@ stalls, the board's host, `api.github.com` and every other lookup fail together.
 - Keep the foreground default when the next step needs the answer in the same turn, for example
   explore first then edit based on what was found. A background result arrives as a later
   notification and cannot be used by the turn that launched it.
-- `explore` runs on a free model and has the GitHub tools. Remote reads are safe to delegate to it:
+- `explore` has the GitHub tools. Remote reads are safe to delegate to it:
   a branch, a file at a ref, a commit, a pull request diff. Never send it a task that needs a tool
   its permissions deny, such as the instance's board or quota tools.
 - Read-only research — reading, searching, summarizing, "where is X" — is `explore`'s work, not
   `general`'s. `general` executes mechanical changes that write; it is never the default for a
   lookup.
 - A review lane gets its diff pasted in, or a path inside the worktree. `reviewer` and
-  `reviewer-deep` have no shell, and their reads outside the worktree are granted only under
-  `~/projets/*`, so a diff written to `/tmp` is refused and the round is spent re-reading the tree.
+  `reviewer-deep` have no shell, and their reads outside the worktree are restricted to the project
+  directory tree, so a diff written to `/tmp` is refused and the round is spent re-reading the tree.
   Run `git diff` in the session and paste the output beside the card, or leave the diff file under
   `.superpowers/sdd/` and name that path, so the reviewer works from the diff rather than re-reading
   the tree. Leave a secret out of that diff: the `*.env` ask matches a file name, so a patch carrying
@@ -168,7 +167,7 @@ stalls, the board's host, `api.github.com` and every other lookup fail together.
   then read that range (offset and limit) or a bounded `sed -n`; never `cat` or `sed` a whole large
   file into the transcript.
 - After an edit, read only the changed range or `git diff`.
-- No new script: the file-reading tool already has an offset and a limit.
+- Use the reading tool's offset and limit rather than slicing the file with a script.
 
 ## Editing files: change in place before rewriting whole
 
@@ -181,16 +180,21 @@ average (789 calls, 8,281 s) against 2.3 s for an in-place edit (3,216 calls, 7,
 
 ## Solution before build: reuse first, standard second
 
-Before recommending a tool, a product or a design, or adding a licence, service account or
-proprietary component to the stack, find out how people who solve this for a living solve it: the
-first answer to "how should I do X" is what already exists, not a design of ours.
+Before recommending or adopting a tool, a product, a service, a dependency or a design of its own
+where software already exists for the need, or adding a licence, service account or proprietary
+component to the stack, find out how people who solve this for a living solve it: what already exists
+for the need, not a design of ours.
+
+The rule covers external tools, dependencies, services and licences. Writing code inside the
+repository — scripts, helpers, modules, workflows, parsers — is not an adoption decision and needs no
+tool-adoption search.
 
 The order is soft — a line below can overrule one above it, and "fits the stack" can veto any of
 them:
 
 1. **Reuse before creating.** Something already does this; say so if you looked and found nothing.
-2. **The business standard before a custom solution.** Use the shape the trade settled on, or say
-   why both of these failed.
+2. **The business standard before a custom tool or service.** Use the shape the trade settled on, or
+   say why both of these failed.
 3. Does a tool or app already exist. Search the usual places before trusting memory.
 4. Is it open source.
 5. Is it self-hostable.
@@ -231,20 +235,20 @@ own stylesheet do not call it.
 - Permanent branches: `main` (production) and `develop` (integration target). All work happens on
   short-lived feature branches created from the integration branch — `develop`, or `main` where the
   remote has none; never commit to or push either permanent branch. Both receive changes only
-  through pull requests. The exception is the `handbook`, whose pull requests target `main` —
-  § Documentation has it.
+  through pull requests. The exception is the shared handbook repository, whose pull requests target
+  `main` — § Documentation has it.
 - A feature branch goes to a pull request against `develop`, then a release PR from `develop` to
-  `main`. A repository whose remote has no `develop` — `agent-stack` is one — creates its feature
-  branches from `main` and opens them there; the integration branch is absent, not renamed, and
-  `main` is never pushed to directly either.
+  `main`. A repository whose remote has no `develop` creates its feature branches from `main` and
+  opens them there; the integration branch is absent, not renamed, and `main` is never pushed to
+  directly either.
 - `git` owns fetch, rebase, push, delete and tag; the GitHub tools read at a ref and drive pull
   requests. Never push history through a file API. The tool table, the authentication setup and the
   recipes are in the `github-remote` skill.
 - Never write the token to a file or to git config, and never change `origin`, `~/.ssh/config` or
   `core.sshCommand`: that setup is the operator's.
 - Handover, from the worktree: fetch, rebase onto the repository's integration branch —
-  `origin/develop`, or `origin/main` where the remote has none, as `agent-stack` and the
-  `handbook` do — run the full suite, push, open the pull request against that branch. Never
+  `origin/develop`, or `origin/main` where the remote has none, as the shared repositories do — run
+  the full suite, push, open the pull request against that branch. Never
   `git checkout develop` in a worktree and never `git merge` a feature branch. The missing-branch
   recovery and the release are the instance's own procedure. The rebase
   is non-interactive whatever the login shell says: the wrapper and the service environment both
@@ -268,8 +272,8 @@ own stylesheet do not call it.
   say so in your reply. Do not retry in a loop.
 - The operator can also open the same flow by hand from the command palette: "Move session",
   then `ctrl+a` to create a worktree and `ctrl+m` to move into it.
-- The canonical checkout is the project's main directory, for example
-  `~/projets/scripts/creator`. The operator reviews files there, not in a worktree.
+- The canonical checkout is the project's main directory. The operator reviews files there, not in
+  a worktree.
 - A test harness that exercises git gets its own throwaway clone under `/tmp` or a container, never
   the worktree and never the canonical checkout. A linked worktree shares its object store with the
   canonical checkout, so `git fetch --depth=1` in a worktree writes the shared `.git/shallow` and
@@ -284,22 +288,22 @@ own stylesheet do not call it.
 - The `post-checkout` hook links the shared asset folders from the canonical checkout into every
   worktree: `out/validated`, `out/wip`, `ref/assets/*`, `ref/official/*`, `models`, `_trash`,
   `analytics/corpus` and `.venv`. The authoritative list is `.githooks/worktree-links` in the
-  creator repo. Write renders, downloads and trash through those paths, never into a worktree-local
-  copy: the operator will not see it.
+  repository that writes the hook. Write renders, downloads and trash through those paths, never
+  into a worktree-local copy: the operator will not see it.
 - Scratch under `work/` stays local to each worktree, because a tracked script lives there.
 - The `pre-push` hook in the same shared `git/hooks` directory refuses a push to a permanent branch
   — the remote's default, `main`, `master` and `develop` — the deletion of one, and a non-fast-forward
   history rewrite. Deleting a feature branch and pushing a tag are ordinary work and pass. It is a
   guard against an accident, not a boundary: `git push --no-verify` skips it, and a repository with its
-  own `core.hooksPath` — the `creator` repository uses `.githooks` — never reaches it.
+  own `core.hooksPath` never reaches it.
 - Remove a worktree only after its branch is merged or deleted and the session that worked in it has
   ended. Never force-remove one that holds uncommitted work. The same guard refuses a worktree
   removal, or a shell command that removes the directory, while a session whose recorded directory
   is inside it wrote in the last 120 minutes, or may still be in a turn; a refusal is a wait. A shell
   removal it can see whose target it cannot read — a variable, a command substitution, a glob with
   no literal directory before it, or a loop feeding `xargs` — is refused too and points at the
-  worktree-removal tool: name the directory literally or use that tool (card #1238). The operator
-  may remove any worktree by hand.
+  worktree-removal tool: name the directory literally or use that tool. The operator may remove any
+  worktree by hand.
 
 ## Project boundaries
 
@@ -308,13 +312,13 @@ own stylesheet do not call it.
   follow the project, and an edit made from the outside skips all three.
 - The canonical checkout of another project is never a target. Reading it is fine, writing it is
   not, including a one-line fix found while browsing.
-- The case this is written for: `infra-main` declares under `projects/<name>` the GitHub
-  repositories and DNS records of projects that are also checked out under `~/projets`. A DNS
-  record, a repository setting or a Pages configuration for one of them is an infra change, so it
-  belongs to an `infra-main` session, where the pull request gets a plan posted as a comment and
-  the merge applies it. Made from the other project's session, the same edit has no plan, no
-  review and no gate.
-- Nothing on the remote catches that: `infra-main` is private on a plan without branch
-  protection, so `develop` accepts a push from any clone. The rule is the only thing between an
+- The case this is written for: an infrastructure repository declares under `projects/<name>` the
+  GitHub repositories and DNS records of projects that are also checked out locally. A DNS record,
+  a repository setting or a Pages configuration for one of them is an infra change, so it belongs to
+  an infrastructure-repository session, where the pull request gets a plan posted as a comment and
+  the merge applies it. Made from the other project's session, the same edit has no plan, no review
+  and no gate.
+- Nothing on the remote catches that: a private infrastructure repository on a plan without branch
+  protection accepts a push to `develop` from any clone. The rule is the only thing between an
   outside edit and a live apply.
 

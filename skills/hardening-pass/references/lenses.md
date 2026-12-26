@@ -26,7 +26,7 @@ evidence.
 | documentation | every page under `docs/` against the `documentation` skill | `documentation` |
 | security | exposure, auth gates, secrets, workflow permissions, unpinned actions | `security-audit`, and `references/posture.md` |
 | observability | metrics, logs, dashboards, alert rules, what is watched and what is not | `observability-and-alerting`, or none — evidence below where the repository does not load it |
-| maintenance | whether a part the repository maintains itself should be adopted instead | `solution-first` |
+| maintenance | whether an adopted tool, dependency or service is unmaintained or replaceable by a better-maintained one | `solution-first` |
 
 The board's own reading is the triage step, not a lens. It runs before these and it runs again as the
 audit at the end.
@@ -108,13 +108,13 @@ the uncited ones. In a repository that carries `hack/check_docs_staleness.py`, r
 card per pair it prints; priority 1, or 3 for a page about a restore, a rollback or a credential
 rotation.
 
-**Maintenance** starts from the churn ranking above and asks, for each of the top ten files and each
-component another lens opened, whether a maintained library, a dependency the stack already ships or a
-whole product would do the job. `solution-first` sets the evidence: the candidate with its link, the
-licence, a release in the last year, the features adoption would lose, and the criterion that decided.
-A candidate refused is reported in one line. A file of at least 400 lines **and** in the churn top ten
-is one simplification card even when no candidate exists. The card is titled "Adopt `<candidate>` for
-`<component>`", or "Evaluate `<candidate>` as a replacement for `<thing>`" for an application.
+**Maintenance** starts from the tools, dependencies and services the repository adopts, its
+manifests and infrastructure config, and asks whether any is unmaintained or whether a maintained
+standard already does the job instead. It does not ask whether code the repository maintains itself
+should be rewritten around a library: code written inside the repository is not an adoption
+decision. `solution-first` sets the evidence: the candidate with its link, the licence, a release in
+the last year, the features adoption would lose, and the criterion that decided. A candidate refused
+is reported in one line. The card is titled "Replace `<unmaintained>` with `<maintained standard>`".
 
 Check `https://github.com/vyrtualsynthese/handbook/blob/main/docs/sessions/solution-first.md` first: a
 need settled there is not searched again. A bug, a refactor, a configuration change or a version bump

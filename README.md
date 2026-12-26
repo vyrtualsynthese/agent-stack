@@ -83,8 +83,8 @@ there — fourteen pages, tier 1 to tier 3, each marked with whether its accepta
 file for any harness is a header plus one line: load the `dispatch-roles` skill and follow the role's
 reference. Never copy the body — two copies mean one is stale and nobody knows which ran.
 
-**No nesting.** OpenCode and Gemini CLI both refuse to let a subagent start another one, so a
-procedure never nests. The session that runs the procedure does every dispatch.
+**No nesting.** Some harnesses refuse to let a subagent start another one — the adapter page names
+which — so a procedure never nests. The session that runs the procedure does every dispatch.
 
 **When there is no dispatcher.** No dispatcher? Say "running inline" once, then run the step
 inline — see `dispatch-roles` § When there is no dispatcher. Signal, never stop.

@@ -289,9 +289,9 @@ class Adapters(unittest.TestCase):
                         "%s: claims a tier it has not proven" % harness,
                     )
 
-    def test_no_shared_skill_or_adapter_carries_a_personal_path(self):
-        for relative in list(markdown_files("skills")) + list(
-            markdown_files("adapters")
+    def test_no_shared_file_carries_a_personal_path(self):
+        for relative in (
+            ["AGENTS.md"] + list(markdown_files("skills")) + list(markdown_files("adapters"))
         ):
             with self.subTest(file=relative):
                 text = read(relative)
@@ -345,6 +345,24 @@ class SharedRules(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertNotIn(token, text, "AGENTS.md names harness tool %s" % token)
 
+    def test_the_custom_script_build_rule_stays_out(self):
+        for relative in (
+            "AGENTS.md",
+            "skills/solution-first/SKILL.md",
+            "skills/task-workflow/SKILL.md",
+        ):
+            text = " ".join(read(relative).split())
+            for phrase in (
+                "New code is a build too",
+                "reuse-versus-build",
+                "write a script that does X",
+                "covers code as well as tools",
+                "No new script",
+                "runs on a free model",
+            ):
+                with self.subTest(file=relative, phrase=phrase):
+                    self.assertNotIn(phrase, text, "%s restates %s" % (relative, phrase))
+
 
 class CatalogueAndDocs(unittest.TestCase):
     def test_the_catalogue_lists_every_shipped_skill_by_name(self):
@@ -359,7 +377,7 @@ class CatalogueAndDocs(unittest.TestCase):
                     data.get("description"),
                     "%s: frontmatter has no description" % skill,
                 )
-        for dependency in ("superpowers", "security-audit", "modern-web-guidance"):
+        for dependency in ("superpowers", "security-audit", "modern-web-guidance", "find-skills"):
             self.assertIn(dependency, page)
 
     def test_every_docs_page_carries_the_five_part_banner(self):
@@ -420,7 +438,7 @@ class CatalogueAndDocs(unittest.TestCase):
         agents = text.find("## For agents")
         self.assertGreater(humans, 0, "no human section")
         self.assertGreater(agents, humans, "agents section must come after humans")
-        for dependency in ("superpowers", "security-audit", "modern-web-guidance"):
+        for dependency in ("superpowers", "security-audit", "modern-web-guidance", "find-skills"):
             self.assertIn(dependency, text)
         self.assertIn("docs/", text)
 

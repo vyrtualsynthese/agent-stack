@@ -114,8 +114,8 @@ probe comes back cancelled or fails to start — dispatch is unavailable, not a 
 block — do not spend the batch on retries: run the remaining lenses in this session, as one context,
 load the skill each lens names before reading that lens, and say so in the report.
 
-**The pass weighs the repository and stores the weight** in §8's block; the maintenance lens consumes
-it. Every lens passes through `solution-first` before it files a card that adopts or replaces
+**The pass weighs the repository and stores the weight** in §8's block; the dev lens consumes the
+churn ranking. Every lens passes through `solution-first` before it files a card that adopts or replaces
 a tool or dependency: the candidates, the criterion, the licence.
 
 ## 5. Triage review
