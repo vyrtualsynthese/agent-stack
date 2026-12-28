@@ -17,7 +17,7 @@ A skill or a workflow uses these verbs and nothing else. It never names a tool.
 | read a file | open a path and take its contents |
 | create a file | write a new path |
 | edit a file | change part of an existing path |
-| run a shell command | execute a command line |
+| run a shell command | execute a command line in its working directory, never with a `cd` prefix |
 | search file contents | find a string across paths |
 | find files by name | match paths by a pattern |
 | fetch a URL | download one address |

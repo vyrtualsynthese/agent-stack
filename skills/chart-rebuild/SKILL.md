@@ -88,8 +88,10 @@ Run `helm template` and compare the rendered object names with the live ones.
 10. The chart contract — the app's row in the probe, hardening and UID table,
     and one paragraph in "What good looks like".
 
+Run these from the chart directory (`cluster/helm/<area>/<app>`), passing it as the shell tool's
+`workdir`:
+
 ```bash
-cd cluster/helm/<area>/<app>
 helm lint . --namespace <ns>
 helm template <release> . --namespace <ns> | kubeconform -strict -summary
 
