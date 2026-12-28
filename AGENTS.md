@@ -80,6 +80,13 @@ blocking the session. Do this without being asked.
 - Long but bounded work that is needed this turn → run it in the foreground with a time limit
   instead.
 
+## Shell working directory: pass workdir, not cd
+
+Pass the command's directory in the shell tool's `workdir` argument instead of prefixing a command
+with `cd <path> &&`: the prefix repeats on every call in a worktree and adds noise and tokens.
+Reserve `cd` for a command that must change directory inside one shell, such as a script that moves
+between folders.
+
 ## Scratch files: one private path per session
 
 `/tmp/opencode` is shared by every session on the host. A fixed file name there is a race: another

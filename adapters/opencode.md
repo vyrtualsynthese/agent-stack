@@ -9,6 +9,7 @@ Used daily on this machine; the acceptance transcript is written when the pull r
 | dispatch | the `subagent` tool, with `agent` and `prompt` |
 | nesting | no: a child cannot dispatch another child |
 | permissions | ordered `{action, resource, effect}` rules; last match wins |
+| working directory | the shell tool's `workdir` argument, not a `cd` prefix |
 | instructions | `AGENTS.md` |
 
 No dispatcher? Say "running inline" once, then run the step inline — see `dispatch-roles` § When there is no dispatcher.
