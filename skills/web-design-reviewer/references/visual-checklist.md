@@ -12,6 +12,8 @@ This document is a comprehensive checklist of items to verify during web design 
 - [6. Images & Media Verification](#6-images--media-verification)
 - [7. Accessibility Verification](#7-accessibility-verification)
 - [8. Performance-related Visual Issues](#8-performance-related-visual-issues)
+- [9. Hierarchy & Content Verification](#9-hierarchy--content-verification)
+- [10. Interaction & Usability Verification](#10-interaction--usability-verification)
 - [Priority Matrix](#priority-matrix)
 - [Verification Tools](#verification-tools)
 
@@ -43,6 +45,12 @@ This document is a comprehensive checklist of items to verify during web design 
 - [ ] Icons and text are vertically aligned
 - [ ] Form labels and input fields are correctly positioned
 
+### Reading order
+
+- [ ] Priority-ordered two-column lists read left column top-down, then right
+- [ ] CSS multi-column and grid flows match the intended priority order
+- [ ] Multi-column lists collapse to one column on narrow screens
+
 ---
 
 ## 2. Typography Verification
@@ -51,16 +59,21 @@ This document is a comprehensive checklist of items to verify during web design 
 
 - [ ] Body text font size is sufficient (minimum 16px recommended)
 - [ ] Line height is appropriate (1.5-1.8 recommended)
-- [ ] Characters per line is appropriate (40-80 characters recommended)
+- [ ] Measure is 45–75 characters per line
 - [ ] Spacing between paragraphs is sufficient
 - [ ] Heading size hierarchy is clear
+- [ ] Headings use `text-wrap: balance` or `pretty` and do not wrap awkwardly
+- [ ] Numeric columns use `tabular-nums`
 
 ### Text Handling
 
 - [ ] Long words wrap appropriately
+- [ ] Long user or content strings are handled (`overflow-wrap: anywhere`, clamped or scrolled)
 - [ ] URLs and code are handled properly
 - [ ] No text clipping occurs
-- [ ] Ellipsis (...) displays correctly
+- [ ] The ellipsis character (`…`) is used, not three periods
+- [ ] Curly quotes are used where the intended style calls for quotes
+- [ ] Non-breaking spaces prevent bad breaks where needed
 - [ ] Language-specific line breaking rules work correctly
 
 ### Fonts
@@ -99,12 +112,14 @@ This document is a comprehensive checklist of items to verify during web design 
 
 ## 4. Responsive Verification
 
-### Mobile (~640px)
+### Mobile (~320–640px)
 
+- [ ] Rendered page checked at 320–390px as well as desktop width
 - [ ] Content fits within screen width
 - [ ] Touch targets are 44x44px or larger
 - [ ] Text is readable size
 - [ ] No horizontal scrolling occurs
+- [ ] Multi-column lists collapse to one column
 - [ ] Navigation is mobile-friendly (hamburger menu, etc.)
 - [ ] Form inputs are easy to use
 
@@ -164,6 +179,7 @@ This document is a comprehensive checklist of items to verify during web design 
 ### Images
 
 - [ ] Images display at appropriate size
+- [ ] Images carry explicit `width`/`height` or `aspect-ratio`
 - [ ] Aspect ratio is maintained
 - [ ] High resolution display support (@2x)
 - [ ] Display when image fails to load
@@ -215,6 +231,66 @@ This document is a comprehensive checklist of items to verify during web design 
 - [ ] Animations are smooth (60fps)
 - [ ] No performance issues when scrolling
 - [ ] Transitions are natural
+
+---
+
+## 9. Hierarchy & Content Verification
+
+- [ ] One clear subject per heading; no long concatenated heading line
+- [ ] No heading repeats a visible control near the top and none wraps awkwardly
+- [ ] Primary subject is prominent; secondary metadata is visibly quieter
+- [ ] Long advice or rules sentence is a short labelled list or callout with 2–4 items
+- [ ] Plain-language source text matches the rendered list when shared with a CLI or report
+- [ ] No empty or irrelevant data block is rendered instead of being omitted
+- [ ] Cards show only identifying facts; breakdowns sit in detail sections
+- [ ] Distinct text styles stay few and purposeful; no one-off sizes, colours or all-caps labels
+- [ ] One primary emphasis per view; no badge, card or callout on every field
+- [ ] No wall of text: summaries first, details on demand, repeated blocks removed
+
+---
+
+## 10. Interaction & Usability Verification
+
+### System Status & Feedback
+
+- [ ] Actions give visible feedback; no click appears to do nothing
+- [ ] 0.1–1s delays show a busy/pending state; over 1s shows progress
+- [ ] Success and failure both state what happened
+- [ ] Submit controls show pending/disabled state and prevent double submission
+
+### Loading, Empty & Error States
+
+- [ ] Every data view has loading, empty and error states
+- [ ] Empty state explains why it is empty and what to do next
+- [ ] Error state says what failed and offers retry or recovery
+- [ ] Loading keeps layout stable; no blank screen or lone spinner
+
+### Forms & Validation
+
+- [ ] Every field has an always-visible label and correct input type/autocomplete
+- [ ] Placeholders are not used as labels
+- [ ] Errors are prevented where possible; input formats are flexible
+- [ ] Invalid submit shows an error summary linked to fields
+- [ ] Each error message says what is wrong and how to fix it
+- [ ] Focus moves to the summary or first error and the message is announced
+- [ ] Typed values are preserved after an error
+
+### Navigation & Control
+
+- [ ] Current location is visible
+- [ ] Options and required information are visible, not memorised
+- [ ] The same action uses the same word throughout
+- [ ] Back, cancel or undo is available where expected
+- [ ] Destructive or irreversible actions require confirmation
+- [ ] One clear primary action per screen; no dead ends
+
+### Mobile & Input
+
+- [ ] Touch targets are at least 44×44 CSS px, with spacing against accidental taps
+- [ ] Required content and actions are not hover-only
+- [ ] Narrow-viewport keyboard and submit flow works
+- [ ] Inline help appears before the user fails
+- [ ] Messages use plain language and name the fix, not a code
 
 ---
 

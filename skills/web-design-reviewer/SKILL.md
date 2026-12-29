@@ -1,6 +1,6 @@
 ---
 name: web-design-reviewer
-description: 'This skill enables visual inspection of websites running locally or remotely to identify and fix design issues. Triggers on requests like "review website design", "check the UI", "fix the layout", "find design problems", before calling front-end work complete, or after a readability or UI/UX complaint. Detects issues with responsive design, accessibility, visual consistency, and layout breakage, then performs fixes at the source code level.'
+description: 'This skill enables visual and interaction inspection of websites or web apps running locally or remotely to identify and fix design issues. Triggers on requests like "review website design", "check the UI", "fix the layout", "find design problems", "check usability", before calling front-end work complete, or after a readability or UI/UX complaint. Detects issues with responsive design, accessibility, visual consistency, layout breakage, form feedback, loading/empty/error states and navigation flow, then performs fixes at the source code level.'
 ---
 
 # Web Design Reviewer
@@ -112,6 +112,8 @@ Detection targets:
 2. Capture screenshots
 3. Retrieve DOM structure/snapshot (if possible)
 4. If additional pages exist, traverse through navigation
+5. Exercise the main flow: submit forms with invalid and valid input, trigger loading, empty and
+   error states where reachable, and use back, cancel and retry
 
 ### 2.2 Inspection Items
 
@@ -151,13 +153,76 @@ Work through [references/visual-checklist.md](references/visual-checklist.md) du
 | Color Inconsistency | Non-unified brand colors | Medium |
 | Spacing Inconsistency | Non-uniform spacing between similar elements | Low |
 
-### 2.3 Viewport Testing (Responsive)
+### 2.3 Readability, Hierarchy and Typography Pass
+
+These checks sit on top of the layout tables and the visual checklist. The `site-design` skill owns
+fonts, colours and the type scale; this pass tunes measure (45–75ch), wrapping, line height and
+hierarchy only. Do not split it into a separate overlapping guideline skill.
+
+- **Headings:** one clear subject per heading. Never repeat a control already visible near the top
+  (selected mode, trainee name) as the page heading, and never join mode, name, scenario, bracket
+  and style into one long concatenated line. Confirm no heading wraps awkwardly.
+- **Primary versus secondary:** keep the primary subject (the chosen scenario) prominent and demote
+  secondary targeting metadata (such as "Team Trials target: Dirt Front") to quiet muted text beside
+  the goal. Confirm the secondary information is visibly quieter.
+- **Multi-column reading order:** CSS multi-column (`columns: 2`) flows top-down the left column,
+  then top-down the right. CSS grid (`grid-template-columns: 1fr 1fr`) flows row-first, left to
+  right. When priority order matters, use multi-column or explicitly order the items, verify the
+  rendered visual order in the browser (not only DOM order), and collapse to one column on narrow
+  screens.
+- **Long explanatory text:** turn a long single-line advice or rules sentence into a short labelled
+  list or callout with a title and 2–4 concise items. Keep plain-language source text shared with a
+  CLI or report consistent with the rendered list.
+- **Irrelevant content:** do not render a block just because a data field exists. If the source has
+  no data for that context (guest parents have no succession data), omit the block instead of
+  showing "Not in export". Show only identifying facts per card; push breakdowns to detail
+  sections.
+- **Typography details:** use the ellipsis character (`…`), curly quotes, non-breaking spaces where
+  they prevent a bad break, `tabular-nums` for numeric columns, `text-wrap: balance` or `pretty`
+  for headings, overflow handling (`overflow-wrap: anywhere`, clamp or scroll) for long
+  user/content strings, and explicit `width`/`height` or `aspect-ratio` on images.
+- **Visual noise and text density:** keep distinct text styles few and purposeful (heading levels,
+  body, muted, link/accent) and drop one-off sizes, weights, colours and all-caps labels. Allow one
+  primary emphasis per view; do not wrap every field in a badge, card or callout. Prefer a summary
+  first with breakdowns disclosed on demand, and cut repeated or purely decorative blocks. A
+  convoluted screen with competing emphasis is a finding, not a detail.
+
+Do not install a separate overlapping guideline skill such as `vercel-labs` `web-design-guidelines`:
+it assumes React/Tailwind and asks for Title Case, which conflicts with sentence-case UI.
+
+### 2.4 Interaction and Usability Checks
+
+The automated harness cannot judge most of these; exercise the flows yourself while reading
+screenshots and DOM state. Check the matching section of the visual checklist too.
+
+- **Feedback and timing:** respond visibly within 0.1s; give a busy or pending indication for
+  0.1–1s; show progress for anything over 1s. Every action tells the user what happened or what
+  failed. Never leave a click with no visible result.
+- **Loading, empty and error states:** every data view has all three. An empty state explains why it
+  is empty and offers a next step; an error names what failed and offers retry; a loading state keeps
+  the layout stable rather than showing a lone spinner on an otherwise blank screen.
+- **Forms and validation:** always-visible labels, one primary action per screen, correct input
+  types and autocomplete hints. Prevent errors where possible, accept realistic input formats, and
+  preserve typed values on error. On submit, show an error summary linked to the fields, put a
+  specific message beside each bad field saying what is wrong and how to fix it, move focus to the
+  summary or first error, and announce the summary or message to assistive tech.
+- **Navigation and control:** show where the user is, keep options visible instead of forcing recall,
+  use consistent words for the same action, provide back/cancel/undo, and confirm destructive or
+  irreversible actions. One primary action per screen; no dead ends.
+- **Mobile and input:** touch targets are at least 44×44 CSS px with spacing that prevents
+  accidental taps (WCAG 2.2 AA minimum is 24×24px, Android recommends 48dp, Apple 44pt); never hide
+  required information or actions behind hover only. Check keyboard/submit flow and native input
+  types on a narrow viewport.
+- **Content and help:** plain language, concrete messages, inline help before the user fails, and
+  errors that name the fix rather than a code. Avoid technical jargon and blame.
+
+### 2.5 Viewport Testing (Responsive)
 
 Test at the following viewports:
 
 | Name | Width | Representative Device |
 |------|-------|----------------------|
-| Mobile | 375px | iPhone SE/12 mini |
+| Mobile | 320–390px | Smallest supported phone |
 | Tablet | 768px | iPad |
 | Desktop | 1280px | Standard PC |
 | Wide | 1920px | Large display |

@@ -41,7 +41,7 @@ disagree, the skill wins.
 | `solution-first` | Before adopting or recommending a tool, dependency, licence, service account, alert route or exporter, or choosing one in a design. |
 | `task-workflow` | The operator hands over a technical task through a Vikunja card URL or name — read, prerequisites, claim, plan, build, hand back. |
 | `vikunja-board` | Reading or writing the Vikunja board through REST v2 — cards, moves, comments, labels, relations, waiting or frozen, handover, audit — or a call answers 405/422 or Markdown landed literal. |
-| `web-design-reviewer` | Inspecting a running website's visual design, layout, responsiveness or accessibility, or before calling front-end work done. |
+| `web-design-reviewer` | Inspecting a running website's visual design, layout, responsiveness, accessibility or interaction usability, or before calling front-end work done. |
 | `workflow-review` | Asked to review recent sessions for workflow cost or repeated work, or to turn repeated findings into improvement cards. |
 
 One row is marked *harness-coupled*: the launch line it contains is this instance's own runner,
