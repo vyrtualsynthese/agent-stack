@@ -86,8 +86,13 @@ Triaging the cards is the pass's first spend, because a stale card sends the nex
 problem that no longer exists. An empty `Backlog` proceeds to the lenses, and the report says triage
 found nothing.
 
-**Dedupe.** An existing card is cited by id in the report, not filed again. A finding that matches a
-`Done` card may be a regression: confirm the problem is back, then say so in the card with the old id.
+**Dedupe.** Before a finding is written as a candidate or sent for a priority 5/3 second read,
+search the project's cards in every status — `Idea`, `Shaping`, `Backlog`, `Doing`, `Validation` and
+`Done` — for its symptom, by the failing command, error string, component or file, not just this
+pass's already-filed cards.
+An existing card is cited by id in the report, not filed again; an open matching card is updated
+instead. A finding that matches a `Done` card may be a regression: confirm the problem is back, then
+say so in the card with the old id; a matching `Done` card is a regression or duplicate.
 A resemblance is not a regression. A finding this pass would file that a prior pass already filed is
 evidence the first card did not hold: do not file it a second time, file one card whose work is the
 gate that would have caught it — a name in the repository's `.opencode/pack.json` and the check behind
@@ -154,13 +159,8 @@ One per card, and the choice is yours: **5 for critical**, 3 for high, 2 for med
 
 ## 7. Filing
 
-**Search every status before drafting.** Before a finding is written as a candidate or sent for the
-priority 5/3 second read below, search the project's cards in every status — `Idea`, `Shaping`,
-`Backlog`, `Doing`, `Validation` and `Done` — for its symptom, by the failing command, error string,
-component or file, not just this pass's already-filed cards. An open matching card is updated or cited
-instead of filing a duplicate; a matching `Done` card is a regression or duplicate, so confirm the
-regression and cite the old id per §3. Record the search and each candidate it dropped, with the
-matching card.
+**Dedupe before drafting.** Apply the all-status search in §3 before drafting any candidate or
+sending it for the priority 5/3 second read.
 
 **Cluster before filing.** A lens's `Cards:` are candidates, not filings: before the first POST
 that block makes, the session clusters its candidates by subject — the same file, component or
