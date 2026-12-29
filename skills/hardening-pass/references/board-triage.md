@@ -8,9 +8,9 @@ proposing changes nobody reads.
 
 ## Scope and order
 
-- The `Backlog` column only. `Idea`, `Doing`, `Validation` and `Done` are not read as columns and not
-touched. One exception: a single `Done` card is read by its id when dedupe asks whether a finding is a
-regression.
+- Triage and card writes are `Backlog`-only; `Idea`, `Doing`, `Validation` and `Done` are not
+  touched. The dedupe search in the skill's §3 may read all six statuses for a finding's symptom, and
+  another session's card is never modified.
 - At most 10 cards on `quick`, 25 on `standard`, 50 on `deep`.
 - Native priority 5 → 0, and within one priority the oldest first.
 - An empty `Backlog` makes the gate vacuous: go on to the lenses, and the report says triage found

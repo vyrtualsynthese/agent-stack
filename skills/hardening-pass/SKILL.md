@@ -86,8 +86,13 @@ Triaging the cards is the pass's first spend, because a stale card sends the nex
 problem that no longer exists. An empty `Backlog` proceeds to the lenses, and the report says triage
 found nothing.
 
-**Dedupe.** An existing card is cited by id in the report, not filed again. A finding that matches a
-`Done` card may be a regression: confirm the problem is back, then say so in the card with the old id.
+**Dedupe.** Before a finding is written as a candidate or sent for a priority 5/3 second read,
+search the project's cards in every status — `Idea`, `Shaping`, `Backlog`, `Doing`, `Validation` and
+`Done` — for its symptom, by the failing command, error string, component or file, not just this
+pass's already-filed cards.
+An existing card is cited by id in the report, not filed again; an open matching card is updated
+instead. A finding that matches a `Done` card may be a regression: confirm the problem is back, then
+say so in the card with the old id; a matching `Done` card is a regression or duplicate.
 A resemblance is not a regression. A finding this pass would file that a prior pass already filed is
 evidence the first card did not hold: do not file it a second time, file one card whose work is the
 gate that would have caught it — a name in the repository's `.opencode/pack.json` and the check behind
@@ -153,6 +158,9 @@ One per card, and the choice is yours: **5 for critical**, 3 for high, 2 for med
 `priority/*` labels are retired, and a pass never attaches one.
 
 ## 7. Filing
+
+**Dedupe before drafting.** Apply the all-status search in §3 before drafting any candidate or
+sending it for the priority 5/3 second read.
 
 **Cluster before filing.** A lens's `Cards:` are candidates, not filings: before the first POST
 that block makes, the session clusters its candidates by subject — the same file, component or
@@ -289,10 +297,10 @@ The report's first line names the profile, and it carries counts per priority, t
 this pass filed against the ceiling (for example `Cards filed: 12 of 12 (11 findings + 1 roll-up)`),
 the four weight numbers, the product format chosen for the churn filter, the card titles, the triage ledger (card id,
 verdict, action), each audit finding and its card, the lenses read and those not read with the
-reason, the cards the triage reviewer dropped with its reason, what you deliberately skipped, and the
-existing cards you cited instead of duplicating. The report check fails when the count exceeds the
-ceiling without the priority-5 overflow named, or when a remaining candidate has no place in the
-roll-up. It also carries
+reason, the cards the triage reviewer dropped with its reason, what you deliberately skipped, the
+existing cards you cited instead of duplicating, and each candidate the all-status search dropped
+with the card that matched it. The report check fails when the count exceeds the ceiling without the
+priority-5 overflow named, or when a remaining candidate has no place in the roll-up. It also carries
 the second read: one line per card at priority 5 or 3, `re-read — confirm`,
 `re-read — rejected, <what changed>` or `not re-read — <why>`, and one line naming the cards at
 priority 2 or 1 that were not re-read because severity does not fund it.
