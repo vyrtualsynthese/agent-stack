@@ -40,7 +40,8 @@ file named by `BOARD_ENV` (default `~/.config/secrets/homelab.env`). It never us
 
 **Exit codes.** `0` with the response body on stdout (empty for a `204`); `1` for an HTTP error, a
 timeout or a network failure, with the status and body on stderr; `2` for bad arguments, a missing
-token, a bad base URL or an unreadable `--data` file. No error prints a traceback.
+token, a bad base URL or an unreadable `--data` file. No error prints a traceback. A reader that
+closes the pipe early (`vjk … | head`) ends the command with `SIGPIPE`, the way `curl` and `grep` do.
 
 **Redirects are refused.** A `3xx` answers as an error and the target is never called, so the bot
 token cannot follow a redirect to another host. Use the canonical host (`vikunja.kub.internal`).

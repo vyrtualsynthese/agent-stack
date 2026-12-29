@@ -4,6 +4,7 @@ import ast
 import http.server
 import os
 import pathlib
+import signal
 import subprocess
 import threading
 import time
@@ -337,6 +338,28 @@ class VjkTests(unittest.TestCase):
             assert done.stderr.startswith("vjk:")
             assert "timed out" in done.stderr
             assert "Traceback" not in done.stderr
+
+    def test_closed_stdout_pipe_exits_without_traceback(self):
+        env = clean_env(
+            {
+                "VIKUNJA_BASE": self.vikunja.base,
+                "VIKUNJA_MCP_TOKEN": "s3cret",
+            }
+        )
+        self.vikunja.reply = (200, JSON, b'{"ok":true}' * 4096)
+        proc = subprocess.Popen(
+            [str(VJK), "GET", "/tasks/1466"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env=env,
+        )
+        proc.stdout.close()
+        stderr = proc.stderr.read().decode("utf-8", "replace")
+        proc.stderr.close()
+        returncode = proc.wait(timeout=10)
+        assert "Traceback" not in stderr
+        assert "BrokenPipeError" not in stderr
+        assert returncode == -signal.SIGPIPE
 
     def test_invalid_input_exits_2_cleanly(self):
         with self.subTest(case="missing-data-file"):
