@@ -131,8 +131,10 @@ merge-and-trash — and the report lists every dropped card with its reason.
 priority-5 cards alone exceed it, every 5 is kept and the report states the overflow.
 
 **The roll-up takes a slot.** It counts inside the ceiling like any other card, so a reviewer holding
-the full ceiling either drops its weakest finding to make room or the pass reports the one-card
-overflow with its reason. Neither is silent.
+the full ceiling either drops its weakest non-priority-5 finding to make room or, when the ceiling is
+already full and candidates remain without a roll-up, the session drops it through this section's
+drop-and-trash procedure before filing the roll-up. Priority 5 cards still follow the overflow rule
+above.
 
 This replaces any operator-approval gate: the operator's check is the report and the board, and the
 ceiling is the reviewer's.
@@ -171,13 +173,15 @@ relation with `POST /tasks/{id}/relations`, then write the real position with
 `PUT /tasks/{id}/position` — below what it waits on, or inside its band. The recipes are in the
 `vikunja-board` skill.
 
-**Stop at the ceiling before the next `POST`.** Count the cards filed after the triage review,
-including the roll-up, against the profile's ceiling in §8 before every create. When that count is
-already the ceiling, issue no create: fold every remaining candidate into the one priority 1
-"Hardening pass `<date>` — remaining findings" roll-up card, or append to it if it exists. When more
-candidates remain and the count is one below the ceiling, reserve the last slot for that roll-up
-instead of filing another finding card. Priority 5 findings follow §5 and outrank the ceiling; the
-ceiling still bounds the rest. A pass never files past its ceiling, whatever candidates remain.
+**Stop at the ceiling before the next `POST`.** Count every card this pass has filed so far,
+including the roll-up, against the profile's ceiling in §8 before every create. A pass never files
+past its ceiling, except for the priority 5 overflow in §5. When more candidates remain and the count
+is one below the ceiling, reserve the last slot for the one priority 1 "Hardening pass `<date>` —
+remaining findings" roll-up card instead of filing another finding card. If the count is already the
+ceiling, no roll-up exists yet, and candidates remain, first drop the weakest non-priority-5 card
+through §5's drop-and-trash procedure to free the slot, then file the roll-up in it. Once the roll-up
+exists, append every remaining candidate to it, one line each, instead of issuing another create.
+Priority 5 findings follow §5 and outrank the ceiling; the ceiling still bounds the rest.
 
 The order the API accepts is not proof the card sits in its band: a pass that reimplemented the rule
 landed a batch upside down on `ashudev-website`, so read the column back, or run the audit in §9, and
@@ -282,8 +286,8 @@ skipped, tagged `hardening-pass` and the repository name. The next pass reads th
 pass that leaves none is the reason December re-files June.
 
 The report's first line names the profile, and it carries counts per priority, the count of cards
-filed against the ceiling (for example `Cards filed: 11 of 12 plus the roll-up`), the four weight
-numbers, the product format chosen for the churn filter, the card titles, the triage ledger (card id,
+this pass filed against the ceiling (for example `Cards filed: 12 of 12 (11 findings + 1 roll-up)`),
+the four weight numbers, the product format chosen for the churn filter, the card titles, the triage ledger (card id,
 verdict, action), each audit finding and its card, the lenses read and those not read with the
 reason, the cards the triage reviewer dropped with its reason, what you deliberately skipped, and the
 existing cards you cited instead of duplicating. The report check fails when the count exceeds the
