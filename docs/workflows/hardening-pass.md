@@ -25,9 +25,9 @@ skill; this page is its shape.
 | 2 | `vikunja-board`, `hardening-pass` | every card in the `Backlog` scope has a verdict, and every change carries its `Pass:` comment | the triage ledger | — |
 | 3 | `hardening-pass` | every declared domain lens is named, or the report says none is declared | the lens list | — |
 | 4 | `vikunja-board`, the skill each lens names | a block carries `Not read:`; each priority 5 or 3 card is read once **before** it is filed; overlapping findings are clustered by subject into one card per distinct cluster before a block's POSTs; each filed card passes `audit.py --task` | one findings block per lens, and one card per cluster | `axis-reader`, `critic`, `general` |
-| 5 | `hardening-pass` | the ceiling holds, and every drop has its reason | the kept cards, the dropped and merged ones | `critic` |
+| 5 | `hardening-pass` | the ceiling holds, including the roll-up, and every drop has its reason | the kept cards, the dropped and merged ones | `critic` |
 | 6 | `vikunja-board` | `audit.py --project <id> --task <card>` exits 0 on every card the pass touched | the final positions | `general` |
-| 7 | `vikunja-board`, `hardening-pass` | the audit is re-run and every finding it prints has a card | the report, the memory record, the improvement card | — |
+| 7 | `vikunja-board`, `hardening-pass` | the audit is re-run, every finding it prints has a card, and the report states the cards filed against the ceiling | the report, the memory record, the improvement card | — |
 
 ## Flow
 
