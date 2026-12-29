@@ -185,6 +185,33 @@ average (789 calls, 8,281 s) against 2.3 s for an in-place edit (3,216 calls, 7,
 - Change an existing file with an in-place edit, not a whole-file write.
 - Rewrite whole only for a new file or a real whole-file rewrite, not for a change in one spot.
 
+## Makefiles: every app ships one
+
+Every application repository carries a `Makefile` at its root with a short, curated set of
+commands, so someone can start work without knowing its language or framework. A recipe calls the
+project's real tool (`pnpm dev`, `uv run …`, `docker compose up`); it does not reimplement it.
+
+- One target per job, named in plain words: `help` as the default goal, then `dev`, `build`,
+  `test`, `lint` and `clean` only where the project has that job.
+- Every target is `.PHONY` and carries a `## description` on its own line, so running `make`
+  with no arguments prints the commands and what each does. `make <Tab>` completes target names
+  in zsh.
+- Start from this template; keep only the targets the project has:
+
+```make
+.DEFAULT_GOAL := help
+.PHONY: help dev test
+
+help: ## List the available commands
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
+
+dev: ## Start the app in development mode
+	…
+
+test: ## Run the test suite
+	…
+```
+
 ## Solution before build: reuse first, standard second
 
 Before recommending or adopting a tool, a product, a service, a dependency or a design of its own
