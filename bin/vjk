@@ -10,6 +10,7 @@ vikunja-board skill.
 
 import http.client
 import os
+import signal
 import sys
 import urllib.error
 import urllib.request
@@ -186,4 +187,8 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    # A reader that closes the pipe early (`vjk ... | head`) is normal and ends
+    # the process with SIGPIPE, the way curl and grep do, without a traceback.
+    if hasattr(signal, "SIGPIPE"):
+        signal.signal(signal.SIGPIPE, signal.SIG_DFL)
     sys.exit(main(sys.argv[1:]))
