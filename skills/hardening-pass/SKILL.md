@@ -171,6 +171,14 @@ relation with `POST /tasks/{id}/relations`, then write the real position with
 `PUT /tasks/{id}/position` — below what it waits on, or inside its band. The recipes are in the
 `vikunja-board` skill.
 
+**Stop at the ceiling before the next `POST`.** Count the cards filed after the triage review,
+including the roll-up, against the profile's ceiling in §8 before every create. When that count is
+already the ceiling, issue no create: fold every remaining candidate into the one priority 1
+"Hardening pass `<date>` — remaining findings" roll-up card, or append to it if it exists. When more
+candidates remain and the count is one below the ceiling, reserve the last slot for that roll-up
+instead of filing another finding card. Priority 5 findings follow §5 and outrank the ceiling; the
+ceiling still bounds the rest. A pass never files past its ceiling, whatever candidates remain.
+
 The order the API accepts is not proof the card sits in its band: a pass that reimplemented the rule
 landed a batch upside down on `ashudev-website`, so read the column back, or run the audit in §9, and
 require check 11 to pass — priority 5 before 3, then 2, 1 and 0, and a card nothing blocks inside its
@@ -273,11 +281,14 @@ repository, the card ids filed and changed, the weight, the card ids triaged, an
 skipped, tagged `hardening-pass` and the repository name. The next pass reads that record first, so a
 pass that leaves none is the reason December re-files June.
 
-The report's first line names the profile, and it carries counts per priority, the four weight
+The report's first line names the profile, and it carries counts per priority, the count of cards
+filed against the ceiling (for example `Cards filed: 11 of 12 plus the roll-up`), the four weight
 numbers, the product format chosen for the churn filter, the card titles, the triage ledger (card id,
 verdict, action), each audit finding and its card, the lenses read and those not read with the
 reason, the cards the triage reviewer dropped with its reason, what you deliberately skipped, and the
-existing cards you cited instead of duplicating. It also carries
+existing cards you cited instead of duplicating. The report check fails when the count exceeds the
+ceiling without the priority-5 overflow named, or when a remaining candidate has no place in the
+roll-up. It also carries
 the second read: one line per card at priority 5 or 3, `re-read — confirm`,
 `re-read — rejected, <what changed>` or `not re-read — <why>`, and one line naming the cards at
 priority 2 or 1 that were not re-read because severity does not fund it.
