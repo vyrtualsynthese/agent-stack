@@ -1,0 +1,66 @@
+# Woodpecker CI replaces the GitHub Actions workflows.
+#
+# Events and branches mirror the old workflows:
+#   - test:   pull_request, push to main
+#   - codeql: pull_request, push to main, weekly cron named "codeql"
+#
+# The cron job itself is configured in Woodpecker (repository settings, not in
+# this file): name "codeql", schedule "30 2 * * 1" (Monday 02:30 UTC).
+when:
+  - event: pull_request
+  - event: push
+    branch: main
+  - event: cron
+    cron: codeql
+
+steps:
+  - name: test
+    image: python:3.12-bookworm
+    depends_on: []
+    when:
+      - event: pull_request
+      - event: push
+        branch: main
+    commands:
+      - python3 -m unittest discover -s tests -v
+      - python3 -m pip install uv==0.10.7
+      - uvx ruff@0.14.5 check bin/vjk skills/vikunja-board/audit.py
+      - python3 skills/vikunja-board/audit.py --help > /dev/null
+
+  # The GH Actions CodeQL workflow uploaded SARIF to GitHub code scanning. This
+  # runs the same CodeQL CLI analysis and uploads to the same API. The secret
+  # "codeql_github_token" holds a GitHub token allowed to write code scanning
+  # results (security_events for a classic token, or Code scanning: write for a
+  # fine-grained token).
+  - name: codeql
+    image: ubuntu:24.04
+    depends_on: []
+    when:
+      - event: pull_request
+      - event: push
+        branch: main
+      - event: cron
+        cron: codeql
+    environment:
+      CODEQL_GITHUB_TOKEN:
+        from_secret: codeql_github_token
+    commands:
+      - apt-get update
+      - apt-get install -y --no-install-recommends ca-certificates curl gzip unzip
+      - curl -fsSL -o /tmp/codeql.zip https://github.com/github/codeql-cli-binaries/releases/download/v2.27.7/codeql-linux64.zip
+      - unzip -q /tmp/codeql.zip -d /opt
+      - export PATH="/opt/codeql:$PATH"
+      - codeql database create /tmp/codeql-db --language=python --source-root=. --build-mode=none --overwrite
+      - codeql database analyze /tmp/codeql-db codeql/python-queries:codeql-suites/python-code-scanning.qls --format=sarif-latest --output=/tmp/codeql.sarif --download
+      - |
+        REF="${CI_COMMIT_REF}"
+        if [ -n "${CI_COMMIT_PULL_REQUEST}" ]; then
+          REF="refs/pull/${CI_COMMIT_PULL_REQUEST}/head"
+        fi
+        SARIF="$(gzip -c /tmp/codeql.sarif | base64 -w0)"
+        curl -fsS -X POST \
+          -H "Authorization: Bearer ${CODEQL_GITHUB_TOKEN}" \
+          -H "Accept: application/vnd.github+json" \
+          -H "X-GitHub-Api-Version: 2022-11-28" \
+          -d "{\"commit_sha\":\"${CI_COMMIT_SHA}\",\"ref\":\"${REF}\",\"sarif\":\"${SARIF}\",\"tool_name\":\"CodeQL\"}" \
+          "https://api.github.com/repos/${CI_REPO_OWNER}/${CI_REPO_NAME}/code-scanning/sarifs"
