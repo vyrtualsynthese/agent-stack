@@ -445,7 +445,7 @@ class CatalogueAndDocs(unittest.TestCase):
     def test_the_test_commands_are_named_and_ci_runs_them(self):
         text = read("README.md")
         block = re.search(r"```bash\n([\s\S]*?)```", text).group(1)
-        workflow = read(".github/workflows/test.yml")
+        workflow = read(".woodpecker.yml")
         commands = [line.strip() for line in block.splitlines() if line.strip()]
         self.assertEqual(len(commands), 3)
         self.assertIn("python3 -m unittest discover -s tests", block)
