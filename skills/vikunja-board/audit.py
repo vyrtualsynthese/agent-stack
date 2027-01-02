@@ -85,6 +85,9 @@ CHANGE_DATE = "2026-11-26"
 # The handover-facts rule ships after the cards already in Validation wrote
 # theirs, so it judges only what is written from 2026-12-01 on.
 HANDOVER_FACTS_DATE = "2026-11-30"
+# The human-readable summary rule ships after the cards and handovers already
+# written, so it judges only what is created or handed over from this date on.
+SUMMARY_RULE_SINCE = "2027-01-15"
 ALERTS = ("alerts", 9)
 EMPTY_DATE = "0001-"
 FROZEN_COLOUR = "6e7781"
@@ -184,6 +187,8 @@ def normalize_task(
         "due_date": _date_value(raw.get("due_date")),
         "done": bool(raw.get("done")),
         "done_at": _date_value(raw.get("done_at")),
+        "created": _date_value(raw.get("created")),
+        "created_by": raw.get("created_by") or {},
         "reminders": _as_list(raw.get("reminders")),
         "assignees": _as_list(raw.get("assignees")),
         "labels": _as_list(raw.get("labels")),
@@ -355,6 +360,42 @@ def check_10(card: Dict[str, Any], _ctx: Optional[AuditContext] = None) -> List[
     # so the fallback lives there once rather than again here.
     found = cardbody.problem(card["description_markdown"])
     return [Finding(card["id"], 10, found)] if found else []
+
+
+def check_19(card: Dict[str, Any], _ctx: Optional[AuditContext] = None) -> List[Finding]:
+    """A new handover opens with a Summary a reader can judge without the diff.
+
+    Shape only: `cardbody.summary_problem` asks for a prose paragraph of at
+    least 120 characters, wrapped lines joined, never a bullet list, a link or
+    a code block. Whether the prose is readable is the reader's call.
+    """
+    if card["bucket"] != "Validation" or not is_task(card):
+        return []
+    found = []
+    for comment in handover_comments(card):
+        if (comment.get("created") or "")[:10] < SUMMARY_RULE_SINCE:
+            continue
+        problem = cardbody.summary_problem(stored_text(comment.get("comment") or ""))
+        if problem:
+            found.append(Finding(card["id"], 19, problem))
+    return found
+
+
+def check_20(card: Dict[str, Any], _ctx: Optional[AuditContext] = None) -> List[Finding]:
+    """A new bot-written card opens with a Summary a reader can judge.
+
+    The operator's own cards are exempt: a card a person wrote is theirs to
+    shape. Cards created before the rule are history.
+    """
+    if not _open_task(card):
+        return []
+    creator = (card.get("created_by") or {}).get("username") or ""
+    if creator != "bot-opencode":
+        return []
+    if (card.get("created") or "")[:10] < SUMMARY_RULE_SINCE:
+        return []
+    problem = cardbody.summary_problem(card["description_markdown"])
+    return [Finding(card["id"], 20, problem)] if problem else []
 
 
 def check_18(card: Dict[str, Any], _ctx: Optional[AuditContext] = None) -> List[Finding]:
@@ -889,6 +930,8 @@ CHECKS: Tuple[Check, ...] = (
     Check(16, "stale-handover", check_16, ("Doing",)),
     Check(17, "waiting-label", check_17, NON_DONE_BUCKETS),
     Check(18, "placeholder-body", check_18, OPEN_COLUMNS),
+    Check(19, "handover-summary", check_19, ("Validation",)),
+    Check(20, "body-summary", check_20, OPEN_COLUMNS),
 )
 
 CHECKS_BY_NUMBER: Dict[int, Check] = {check.number: check for check in CHECKS}

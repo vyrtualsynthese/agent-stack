@@ -125,6 +125,8 @@ the buckets each applies to:
 | 16 | `stale-handover` | `Doing` | carries a handover and was not claimed or parked since |
 | 17 | `waiting-label` | every card except `Done` | the `waiting` label and its `Waiting:` reason disagree |
 | 18 | `placeholder-body` | open task cards | the body is only the Markdown placeholder |
+| 19 | `handover-summary` | `Validation` | a new handover without a Summary prose paragraph |
+| 20 | `body-summary` | open task cards | a new bot card without a Summary prose paragraph |
 
 ## Board conventions
 
