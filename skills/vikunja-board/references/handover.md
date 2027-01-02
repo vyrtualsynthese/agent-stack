@@ -11,13 +11,28 @@ card to `Validation`, and set `percent_done` to 1.0 with
 `vjk PATCH '/tasks/{id}' --data '{"percent_done": 1.0}'`:
 
 ```text
-Handover
+## Summary
+Two to four sentences of prose, in plain words: what was asked, what changed and why.
+A reader who never opens the diff can judge the change from this paragraph alone.
+
+## What changed
+- <the files or behaviour that changed; decisions and traps named>
+
+Verification: <the command you ran and what it printed>
+
 PR: [#123](https://github.com/vyrtualsynthese/config/pull/123)
 Cards: [/tasks/704](/tasks/704)
 Memory: the hook-surface probe and what it settled
-Verification: <what you ran and what it printed>
 Improvements: <what stood out> — <the improvement you offer>
 ```
+
+The comment opens with the human-readable part — a Summary paragraph, what changed, and the
+Verification line — and ends with the machine facts (`PR:`, `Cards:`, `Memory:`, plus `Security:`,
+`Observability:` and `Improvements:` when the change needs them). Tools check shape and presence,
+not readability: the audit's `handover-summary` check asks for a Summary prose paragraph of at least
+120 characters (wrapped lines count joined; bullets, links alone and code blocks do not). The shared
+shape is documented in the handbook:
+https://docs.kub.internal/handbook/sessions/handing-over/.
 
 A `Memory:` line names the session's summary, and a `Verification` line names what proved the
 change — the command and its result. The specimen puts all four gated facts in the comment, so
